@@ -20,6 +20,10 @@ export type NoticeId =
   | 'reask'
   | 'storageFailed'
   | 'deleted'
+  | 'deleteFailed'
+  | 'tapOptions'
+  | 'recognitionError'
+  | 'replayHint'
 
 export interface FlowState {
   step: Step
@@ -38,6 +42,8 @@ export interface FlowState {
   emergencyFromTranscript: boolean
   /** Consecutive recognition failures; 3 or more shows the icon grid. */
   failures: number
+  /** Icon grid stays visible once shown (not understood, 3 failures, repeated silence) until restart. */
+  showGrid: boolean
   notice: NoticeId | null
   demo: DemoId | null
 }
@@ -56,6 +62,7 @@ export type FlowEvent =
   | { type: 'ANSWER'; question: 'severity'; value: Severity | 'unknown' }
   | { type: 'FAILURE'; notice: NoticeId }
   | { type: 'NOTICE'; notice: NoticeId | null }
+  | { type: 'SHOW_GRID' }
   | { type: 'LOAD_DEMO'; scenario: DemoId }
   | { type: 'BACK_TO_DESCRIBE' }
   | { type: 'RESTART' }
@@ -77,6 +84,7 @@ export const initialFlowState: FlowState = {
   result: null,
   emergencyFromTranscript: false,
   failures: 0,
+  showGrid: false,
   notice: null,
   demo: null,
 }
@@ -91,12 +99,17 @@ function advance(state: FlowState): FlowState {
 }
 
 function notUnderstood(state: FlowState): FlowState {
-  return { ...state, step: 'describe', notice: 'notUnderstood', failures: state.failures + 1 }
+  return { ...state, step: 'describe', notice: 'notUnderstood', failures: state.failures + 1, showGrid: true }
+}
+
+/** Anything worth confirming: symptoms, unclear pain, or a negated red flag (the questions will re-ask it). */
+function hasContent(s: { symptoms: readonly unknown[]; negated: readonly unknown[]; uncertainPain: boolean }): boolean {
+  return s.symptoms.length > 0 || s.negated.length > 0 || s.uncertainPain
 }
 
 function applyTranscript(state: FlowState, text: string): FlowState {
   const parsed = parseTranscript(text)
-  if (parsed.symptoms.length === 0 && parsed.uncertain.length === 0) {
+  if (!hasContent({ symptoms: parsed.symptoms, negated: parsed.negated, uncertainPain: parsed.uncertain.length > 0 })) {
     return notUnderstood({ ...state, transcript: text })
   }
   const answers: Answers = {}
@@ -155,24 +168,29 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
     case 'CONFIRM':
       if (!event.ok) return { ...state, step: 'describe', notice: null }
       if (state.uncertainPain) return { ...state, step: 'clarify', notice: null }
-      if (state.symptoms.length === 0) return notUnderstood(state)
+      if (!hasContent(state)) return notUnderstood(state)
       return advance({ ...state, notice: null })
 
     case 'CLARIFY': {
       const symptoms =
         event.symptom && !state.symptoms.includes(event.symptom) ? [...state.symptoms, event.symptom] : state.symptoms
       const next = { ...state, symptoms, uncertainPain: false, notice: null }
-      return symptoms.length === 0 ? notUnderstood(next) : advance(next)
+      return hasContent(next) ? advance(next) : notUnderstood(next)
     }
 
     case 'ANSWER':
       return advance({ ...state, answers: { ...state.answers, [event.question]: event.value }, notice: null })
 
-    case 'FAILURE':
-      return { ...state, failures: state.failures + 1, notice: event.notice }
+    case 'FAILURE': {
+      const failures = state.failures + 1
+      return { ...state, failures, notice: event.notice, showGrid: state.showGrid || failures >= MAX_FAILURES_BEFORE_GRID }
+    }
 
     case 'NOTICE':
       return { ...state, notice: event.notice }
+
+    case 'SHOW_GRID':
+      return { ...state, showGrid: true }
 
     case 'LOAD_DEMO': {
       const base: FlowState = { ...initialFlowState, consent: state.consent, patient: 'self', step: 'describe', demo: event.scenario }

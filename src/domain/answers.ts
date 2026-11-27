@@ -1,5 +1,6 @@
 import { containsTerm, isLatin, latinWordRegex, normalize } from './normalize'
-import { extractDuration, extractSeverity } from './parser'
+import { extractDuration, extractSeverity, parseTranscript } from './parser'
+import { isEmergencySymptom } from './symptoms'
 import type { Duration, Patient, Severity, SymptomId, YesNo } from './types'
 
 const UNKNOWN_TERMS = ['తెలియదు', 'తెలీదు', 'తెలియట్లేదు', 'తెలియడం లేదు', 'చెప్పలేను', "don't know", 'dont know', 'do not know', 'not sure', 'no idea', 'unknown', 'telidu', 'teliyadu', 'theliyadu']
@@ -34,6 +35,15 @@ export function interpretYesNo(raw: string): YesNo | null {
   if (yes) return 'yes'
   if (no) return 'no'
   return null
+}
+
+/**
+ * Answer to a red-flag question (breathing; chest/dizziness/fainting). A spoken emergency phrase
+ * counts as YES even if it contains "లేదు": "ఊపిరి ఆడటం లేదు" means "I can't breathe", not "no".
+ */
+export function interpretRedFlagAnswer(raw: string): YesNo | null {
+  if (parseTranscript(raw).symptoms.some(isEmergencySymptom)) return 'yes'
+  return interpretYesNo(raw)
 }
 
 const PATIENT_TERMS: [Patient, string[]][] = [

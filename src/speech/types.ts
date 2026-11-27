@@ -5,12 +5,21 @@ export type SpeechLang = 'te-IN' | 'en-IN'
 export type RecognitionErrorKind = string
 
 export interface RecognitionCallbacks {
+  /** The microphone is actually capturing (after any permission prompt). */
+  onStart?(): void
   onInterim(text: string): void
   /** confidence is null when the browser does not report a meaningful value. */
   onFinal(text: string, confidence: number | null): void
   onError(kind: RecognitionErrorKind): void
   onEnd(): void
 }
+
+/**
+ * 'spoken'  – finished normally
+ * 'skipped' – no matching voice, empty text, or cancelled/interrupted
+ * 'blocked' – the browser refused to speak (e.g. Chrome before the first user tap)
+ */
+export type SpeakResult = 'spoken' | 'skipped' | 'blocked'
 
 /**
  * Thin boundary around browser speech APIs, so the app logic and tests never touch
@@ -20,9 +29,11 @@ export interface SpeechAdapter {
   readonly recognitionSupported: boolean
   startRecognition(lang: SpeechLang, callbacks: RecognitionCallbacks): void
   stopRecognition(): void
-  /** Resolves when the sentence has been spoken, failed, or there is no suitable voice. Never rejects. */
-  speak(sentence: string, lang: SpeechLang): Promise<void>
+  /** Never rejects. */
+  speak(sentence: string, lang: SpeechLang): Promise<SpeakResult>
   cancelSpeech(): void
   /** Whether a voice for this language exists (waits briefly for voices to load). */
   hasVoice(lang: SpeechLang): Promise<boolean>
+  /** Notifies when the browser's voice list changes (voices can load late). Returns an unsubscribe. */
+  subscribeVoices?(onChange: () => void): () => void
 }

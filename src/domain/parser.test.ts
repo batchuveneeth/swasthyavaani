@@ -73,6 +73,60 @@ describe('parseTranscript: negation', () => {
   })
 })
 
+describe('parseTranscript: negation must not drop real emergencies (review findings)', () => {
+  it.each([
+    ['ఛాతీ నొప్పి తగ్గడం లేదు', 'chest_pain'], // chest pain is not easing
+    ['రక్తస్రావం ఆగడం లేదు', 'bleeding'], // bleeding won't stop
+    ['ఫిట్స్ ఆగడం లేదు', 'seizure'], // fits won't stop
+    ['ఛాతీలో నొప్పి లేదా బరువుగా ఉంది', 'chest_pain'], // "or", not "no"
+    ['ఛాతీ నొప్పి ఉంది ఆకలి లేదు', 'chest_pain'], // no appetite, not no chest pain
+    ['ఛాతీ నొప్పి ఉంది డబ్బులు లేవు', 'chest_pain'],
+    ["i've never had chest pain like this before", 'chest_pain'],
+    ['not feeling well chest pain since morning', 'chest_pain'],
+    ['పాము కాటు లేదు', 'snake_bite'], // emergencies not re-asked later are never auto-negated
+  ])('"%s" keeps %s', (text, id) => {
+    expect(parseTranscript(text).symptoms).toContain(id)
+  })
+
+  it('still negates a symptom when the negation directly follows it', () => {
+    expect(parseTranscript('జ్వరం ఉంది దగ్గు ఏమీ లేదు').negated).toEqual(['cough'])
+  })
+})
+
+describe('parseTranscript: more emergency phrasings (review findings)', () => {
+  it.each([
+    ['ఊపిరి ఆడటంలేదు', 'breathing'],
+    ['ఊపిరి అందటం లేదు', 'breathing'],
+    ['ఊపిరి సరిగా ఆడటం లేదు', 'breathing'],
+    ['not able to breathe', 'breathing'],
+    ['it is hard to breathe', 'breathing'],
+    ['గుండెపోటు వచ్చినట్లుంది', 'chest_pain'],
+    ['heart attack', 'chest_pain'],
+    ['స్పృహలో లేడు', 'fainting'],
+    ['not responding', 'fainting'],
+    ['ఒక వైపు చచ్చుబడింది', 'stroke'],
+    ['చేయి పడిపోయింది', 'stroke'],
+    ['his arm is suddenly weak', 'stroke'],
+    ['పక్షవాతం', 'stroke'],
+    ['చనిపోవాలని ఉంది', 'self_harm'],
+    ['i want to kill myself', 'self_harm'],
+  ])('"%s" → %s', (text, id) => {
+    expect(parseTranscript(text).symptoms).toContain(id)
+  })
+})
+
+describe('parseTranscript: severity only when next to a symptom (review findings)', () => {
+  it('ignores severity words that are not about a symptom', () => {
+    expect(parseTranscript('my little son has fever').severity).toBeUndefined()
+    expect(parseTranscript('కొంచెం కూడా తగ్గలేదు జ్వరం').severity).toBeUndefined()
+    expect(parseTranscript('ఆహారం తక్కువ తిన్నాను, తలనొప్పి ఈరోజు').severity).toBeUndefined()
+  })
+
+  it('reads "more than three days" as over 3 days', () => {
+    expect(parseTranscript('మూడు రోజుల కంటే ఎక్కువ రోజులుగా దగ్గు').duration).toBe('over3')
+  })
+})
+
 describe('parseTranscript: uncertain matches', () => {
   it('flags generic pain that is not tied to a body part', () => {
     const r = parseTranscript('నొప్పిగా ఉంది')
@@ -119,7 +173,7 @@ describe('parseTranscript: severity', () => {
     ['కొంచెం తలనొప్పి', 'mild'],
     ['భరించలేని తలనొప్పి', 'severe'],
     ['severe headache', 'severe'],
-    ['మధ్యస్థంగా ఉంది', 'moderate'],
+    ['తలనొప్పి మధ్యస్థంగా ఉంది', 'moderate'],
   ])('reads "%s" as %s', (text, level) => {
     expect(parseTranscript(text).severity).toBe(level)
   })

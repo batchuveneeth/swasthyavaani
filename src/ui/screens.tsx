@@ -65,6 +65,7 @@ export function DescribeScreen({
   onDraftChange,
   onSubmit,
   onKeyboard,
+  onTypingStart,
   onTapSymptom,
 }: {
   lang: Lang
@@ -75,6 +76,8 @@ export function DescribeScreen({
   onDraftChange: (text: string) => void
   onSubmit: () => void
   onKeyboard: () => void
+  /** Typing stops listening, so speech never overwrites what the user types. */
+  onTypingStart: () => void
   onTapSymptom: (s: SymptomId) => void
 }) {
   const shown = voice.listening && voice.interim ? voice.interim : draft
@@ -105,7 +108,7 @@ export function DescribeScreen({
         value={shown}
         placeholder={t(lang, 'transcriptPlaceholder')}
         onChange={(e) => onDraftChange(e.target.value)}
-        aria-live="polite"
+        onFocus={onTypingStart}
         data-testid="transcript"
       />
       <BigButton icon="➡️" label={t(lang, 'continue')} variant="primary" onClick={onSubmit} testId="submit-transcript" />
@@ -258,6 +261,11 @@ export function ResultScreen({
       {result.tier === 'emergency' && (
         <>
           <Call108 lang={lang} size="big" />
+          {state.symptoms.includes('self_harm') && (
+            <a className="call108 call108-normal tele-manas" href="tel:14416" data-testid="tele-manas">
+              <span aria-hidden="true">💬</span> {t(lang, 'teleManas')}
+            </a>
+          )}
           {state.emergencyFromTranscript && <BigButton icon="↩️" label={t(lang, 'misheard')} variant="ghost" onClick={onMisheard} />}
         </>
       )}

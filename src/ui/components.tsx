@@ -122,7 +122,16 @@ export function VoiceBar({
   )
 }
 
-const ERROR_NOTICES: ReadonlySet<NoticeId> = new Set(['noise', 'permissionDenied', 'unsupported', 'network', 'storageFailed', 'notUnderstood'])
+const ERROR_NOTICES: ReadonlySet<NoticeId> = new Set([
+  'noise',
+  'permissionDenied',
+  'unsupported',
+  'network',
+  'storageFailed',
+  'notUnderstood',
+  'recognitionError',
+  'deleteFailed',
+])
 
 export function Notice({ notice, lang }: { notice: NoticeId | null; lang: Lang }) {
   if (!notice) return null
@@ -187,7 +196,8 @@ export function TierCard({ result, lang }: { result: TriageResult; lang: Lang })
   const tier = TIERS[result.tier]
   return (
     <section className={`tier tier-${result.tier}`} data-testid={`tier-${result.tier}`}>
-      <p className="tier-title" aria-live={result.tier === 'emergency' ? 'assertive' : 'polite'}>
+      {/* No aria-live: the focused screen heading already announces the result */}
+      <p className="tier-title">
         <span className="tier-icon" aria-hidden="true">
           {tier.icon}
         </span>{' '}

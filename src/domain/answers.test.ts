@@ -3,6 +3,7 @@ import {
   interpretDuration,
   interpretPainLocation,
   interpretPatient,
+  interpretRedFlagAnswer,
   interpretSeverity,
   interpretYesNo,
   isReplayCommand,
@@ -31,6 +32,20 @@ describe('interpretYesNo', () => {
     expect(interpretYesNo('హాస్పిటల్')).toBeNull()
     expect(interpretYesNo('అవును లేదు')).toBeNull()
     expect(interpretYesNo('')).toBeNull()
+  })
+})
+
+describe('interpretRedFlagAnswer (breathing / chest questions)', () => {
+  it.each([
+    ['ఊపిరి ఆడటం లేదు', 'yes'], // the emergency idiom contains "లేదు" but means YES
+    ['ఊపిరి ఆడడం లేదు', 'yes'],
+    ['not able to breathe', 'yes'],
+    ['ఛాతీలో నొప్పిగా ఉంది', 'yes'],
+    ['లేదు', 'no'],
+    ['అవును', 'yes'],
+    ['తెలియదు', 'unknown'],
+  ])('%s → %s', (text, expected) => {
+    expect(interpretRedFlagAnswer(text)).toBe(expected)
   })
 })
 

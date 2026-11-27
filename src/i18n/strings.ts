@@ -73,6 +73,11 @@ const UI = {
   demoTitle: { te: 'డెమో దృశ్యాలు (SIMULATED)', en: 'Demo scenarios (SIMULATED)' },
   demoHint: { te: 'మైక్ లేకుండా ప్రతి మార్గాన్ని చూడండి', en: 'See every pathway without a microphone' },
   close: { te: 'మూసివేయి', en: 'Close' },
+  listenNow: { te: 'వినండి', en: 'Listen' },
+  teleManas: {
+    te: 'మానసిక ఆరోగ్య సహాయం: Tele-MANAS 14416 (ఉచితం, 24 గంటలు)',
+    en: 'Mental health support: Tele-MANAS 14416 (free, 24×7)',
+  },
   voiceMissing: { te: 'ఈ పరికరంలో తెలుగు వాయిస్ లేదు – దయచేసి చదవండి.', en: 'No English voice on this device – please read the text.' },
 } satisfies Record<string, Dict>
 
@@ -140,7 +145,8 @@ export const TIERS: Record<Tier, { icon: string; title: Dict; message: Dict; nex
   },
   nonurgent: {
     icon: '✅',
-    title: { te: 'సాధారణం', en: 'Non-urgent' },
+    // Not "సాధారణం" (normal): that sounds like a reassuring diagnosis
+    title: { te: 'అత్యవసరం కాదు', en: 'Not an emergency' },
     message: {
       te: 'విశ్రాంతి తీసుకోండి, నీళ్లు ఎక్కువగా తాగండి. లక్షణాలు ఎక్కువైతే డాక్టర్‌ని కలవండి.',
       en: 'Rest and drink plenty of fluids. If symptoms get worse, see a doctor.',
@@ -159,6 +165,10 @@ export const WARNING_SIGNS: Dict[] = [
   { te: 'ఊపిరి ఆడకపోవడం', en: 'Trouble breathing' },
   { te: 'ఛాతీ నొప్పి లేదా బరువు', en: 'Chest pain or heaviness' },
   { te: 'స్పృహ తప్పడం లేదా ఫిట్స్', en: 'Fainting or fits' },
+  { te: 'ఎక్కువ రక్తస్రావం', en: 'Heavy bleeding' },
+  { te: 'గందరగోళం లేదా బాగా మగతగా ఉండటం', en: 'Confusion or being very drowsy' },
+  { te: 'ముఖం వంకర, ఒక వైపు బలహీనత, మాట ముద్దగా రావడం', en: 'Face drooping, one-sided weakness or slurred speech' },
+  { te: 'పిల్లలు నీళ్లు తాగకపోవడం లేదా బాగా నిద్రమత్తుగా ఉండటం', en: 'A child not drinking or very sleepy' },
 ]
 
 /** Clearly fictional sample centres (SIMULATED). Never present these as real facilities. */
@@ -196,12 +206,34 @@ export const NOTICES: Record<NoticeId, Dict> = {
   reask: { te: 'అర్థం కాలేదు, మళ్లీ చెప్పండి లేదా బటన్ నొక్కండి.', en: 'Sorry, I didn’t catch that. Say it again or tap a button.' },
   storageFailed: { te: 'వివరాలు సేవ్ కాలేదు. యాప్ మామూలుగానే పనిచేస్తుంది.', en: 'Could not save your details. The app still works.' },
   deleted: { te: 'మీ వివరాలు తొలగించాం.', en: 'Your data has been deleted.' },
+  deleteFailed: {
+    te: 'వివరాలు తొలగించలేకపోయాం. బ్రౌజర్ సెట్టింగ్స్‌లో ఈ సైట్ డేటాను తొలగించండి.',
+    en: 'Could not delete your data. Please clear this site’s data in your browser settings.',
+  },
+  tapOptions: {
+    te: 'తెరపై ఉన్న బటన్ నొక్కండి, లేదా మైక్ నొక్కి మళ్లీ చెప్పండి.',
+    en: 'Tap an option on the screen, or tap the mic to try again.',
+  },
+  recognitionError: {
+    te: 'మాట గుర్తింపులో సమస్య వచ్చింది. మైక్ నొక్కి మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.',
+    en: 'Something went wrong with voice recognition. Tap the mic to try again, or type.',
+  },
+  replayHint: {
+    te: 'మళ్లీ వినడానికి "మళ్లీ చెప్పు" అనండి లేదా బటన్ నొక్కండి.',
+    en: 'Say “repeat” to hear it again, or tap a button.',
+  },
+}
+
+/** Shown (with a Listen button) when the browser blocked speech until the user taps. */
+export const AUDIO_BLOCKED: Dict = {
+  te: 'బ్రౌజర్ ఆడియోను ఆపింది – వినడానికి నొక్కండి.',
+  en: 'The browser blocked audio – tap to hear it.',
 }
 
 export const DEMO_LABELS: Record<DemoId, Dict> = {
   emergency: { te: 'అత్యవసరం', en: 'Emergency' },
   urgent: { te: 'త్వరగా', en: 'Urgent' },
-  nonurgent: { te: 'సాధారణం', en: 'Non-urgent' },
+  nonurgent: { te: 'అత్యవసరం కాదు', en: 'Not an emergency' },
   negation: { te: '"లేదు" పరీక్ష', en: 'Negation check' },
 }
 
@@ -223,9 +255,16 @@ const REASONS: Record<ReasonId, Dict> = {
   'urgent.duration_unknown': { te: 'ఎప్పటి నుంచో తెలియదన్నారు – జాగ్రత్త కోసం', en: 'You weren’t sure how long – to be safe' },
   'urgent.gi_weakness': { te: 'వాంతులు లేదా విరేచనాలతో పాటు నీరసం', en: 'Vomiting or diarrhoea with weakness' },
   'urgent.fever_vulnerable': { te: 'పిల్లలకు లేదా గర్భిణీకి జ్వరం', en: 'Fever in a child or pregnant woman' },
+  'urgent.pregnancy_warning': { te: 'గర్భిణీకి తలనొప్పి, కడుపు నొప్పి లేదా వాంతులు', en: 'Headache, stomach pain or vomiting in pregnancy' },
+  'urgent.child_dehydration': {
+    te: 'పిల్లలకు వాంతులు లేదా విరేచనాలు – ఒంట్లో నీరు తగ్గే ప్రమాదం',
+    en: 'Vomiting or diarrhoea in a child – risk of dehydration',
+  },
+  'urgent.injury_warning': { te: 'దెబ్బతో పాటు వాంతులు లేదా తలనొప్పి', en: 'Injury with vomiting or headache' },
+  'urgent.elderly_fever': { te: 'పెద్దవారికి జ్వరం', en: 'Fever in an elderly person' },
   'nonurgent.default': {
-    te: 'అత్యవసర లేదా త్వరిత లక్షణాలు ఏవీ లేవు; తక్కువ ఇబ్బంది, 3 రోజుల లోపు',
-    en: 'No emergency or urgent signs; mild and under 3 days',
+    te: 'మీ సమాధానాల్లో అత్యవసర లేదా త్వరిత లక్షణాలు కనిపించలేదు',
+    en: 'No emergency or urgent signs were found in your answers',
   },
 }
 

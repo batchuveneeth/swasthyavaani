@@ -3,6 +3,7 @@ import {
   interpretDuration,
   interpretPainLocation,
   interpretPatient,
+  interpretRedFlagAnswer,
   interpretSeverity,
   interpretYesNo,
   isReplayCommand,
@@ -10,9 +11,9 @@ import {
 import { demoById } from './domain/demo'
 import { MAX_FAILURES_BEFORE_GRID, flowReducer, initialFlowState, type AnswerEvent, type QuestionId, type Step } from './domain/flow'
 import type { DemoId, Lang, SymptomId, TriageResult } from './domain/types'
-import { NOTICES, t } from './i18n/strings'
+import { AUDIO_BLOCKED, NOTICES, t } from './i18n/strings'
 import { VoiceController, createSpeechAdapter, type ListenOutcome, type SpeechLang } from './speech'
-import { createSessionRecord, deleteAllData, saveConsent, saveSession, storedConsent } from './storage/history'
+import { createSessionRecord, deleteAllData, removeSession, saveConsent, saveSession, storedConsent } from './storage/history'
 import { DemoPanel, Header, Notice } from './ui/components'
 import { promptSentences } from './ui/prompts'
 import {
@@ -35,38 +36,47 @@ export default function App() {
   const [lang, setLang] = useState<Lang>('te')
   const [controller] = useState(() => new VoiceController(createSpeechAdapter()))
   const [voiceAvailable, setVoiceAvailable] = useState<boolean | null>(null)
+  const [audioBlocked, setAudioBlocked] = useState(false)
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState('')
   const [draft, setDraft] = useState('')
   const [micUnlocked, setMicUnlocked] = useState(false)
   const [micBlocked, setMicBlocked] = useState(false)
-  const [gridForcedAt, setGridForcedAt] = useState<Step | null>(null)
   const [demoOpen, setDemoOpen] = useState(false)
   const [hasSavedData, setHasSavedData] = useState(() => storedConsent())
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const focusBeforeDemo = useRef<HTMLElement | null>(null)
   const silenceCount = useRef(0)
+  const listenSeq = useRef(0)
   const savedResult = useRef<TriageResult | null>(null)
+  const savedRecordId = useRef<string | null>(null)
 
   const speechLang: SpeechLang = lang === 'te' ? 'te-IN' : 'en-IN'
   const recognitionSupported = controller.recognitionSupported
 
-  // Latest values for async speech callbacks (avoids stale closures).
-  const latest = useRef({ state, lang, speechLang, micUnlocked, micBlocked, demoOpen })
+  // Latest values for async speech callbacks (avoids stale closures). Declared first so it runs first.
+  const latest = useRef({ state, lang, speechLang, micUnlocked, micBlocked, demoOpen, voiceAvailable })
   useEffect(() => {
-    latest.current = { state, lang, speechLang, micUnlocked, micBlocked, demoOpen }
+    latest.current = { state, lang, speechLang, micUnlocked, micBlocked, demoOpen, voiceAvailable }
   })
 
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
 
+  // Is there a voice for this language? Re-check when the browser's voice list changes (it can load late).
   useEffect(() => {
     let alive = true
-    void controller.hasVoice(speechLang).then((v) => {
-      if (alive) setVoiceAvailable(v)
-    })
+    const check = () => {
+      void controller.hasVoice(speechLang).then((v) => {
+        if (alive) setVoiceAvailable(v)
+      })
+    }
+    check()
+    const unsubscribe = controller.subscribeVoices(check)
     return () => {
       alive = false
+      unsubscribe()
     }
   }, [controller, speechLang])
 
@@ -81,21 +91,28 @@ export default function App() {
   const handleOutcome = useRef<(o: ListenOutcome) => void>(() => {})
 
   const listenOnce = useCallback(async () => {
+    const seq = ++listenSeq.current
     setInterim('')
     setListening(true)
     const outcome = await controller.listen(latest.current.speechLang, setInterim)
+    if (seq !== listenSeq.current) return // superseded by a newer listen
     setListening(false)
     handleOutcome.current(outcome)
   }, [controller])
 
-  /** Speak, then (if appropriate) listen again. */
+  /** Speak, then (if appropriate) listen again. Shows a "tap to hear" control if the browser blocks audio. */
   const sayThenListen = useCallback(
     async (sentences: string[], listenAfter: boolean) => {
-      const { speechLang: sl } = latest.current
-      const finished = await controller.say(voiceAvailable ? sentences : [], sl)
-      if (finished && listenAfter && shouldAutoListen()) void listenOnce()
+      const { speechLang: sl, voiceAvailable: va } = latest.current
+      const res = await controller.say(va ? sentences : [], sl)
+      if (res.blocked) {
+        setAudioBlocked(true)
+        return
+      }
+      setAudioBlocked(false)
+      if (res.finished && listenAfter && shouldAutoListen()) void listenOnce()
     },
-    [controller, voiceAvailable, shouldAutoListen, listenOnce],
+    [controller, shouldAutoListen, listenOnce],
   )
 
   const reask = useCallback(() => {
@@ -116,7 +133,8 @@ export default function App() {
     (question: QuestionId | null, text: string) => {
       let event: AnswerEvent | null = null
       if (question === 'breathing' || question === 'chestOrDizzy') {
-        const v = interpretYesNo(text)
+        // "ఊపిరి ఆడటం లేదు" (can't breathe) contains "లేదు" but means YES
+        const v = interpretRedFlagAnswer(text)
         if (v) event = { type: 'ANSWER', question, value: v }
       } else if (question === 'duration') {
         const v = interpretDuration(text)
@@ -133,12 +151,16 @@ export default function App() {
 
   const handleFinal = useCallback(
     (text: string, confidence: number | null) => {
-      const s = latest.current.state
+      const { state: s, lang: l } = latest.current
       const lowConfidence = confidence !== null && confidence < LOW_CONFIDENCE
       if (s.step === 'describe') {
         setDraft(text)
-        if (lowConfidence) dispatch({ type: 'NOTICE', notice: 'lowConfidence' })
-        else dispatch({ type: 'TRANSCRIPT', text })
+        if (lowConfidence) {
+          dispatch({ type: 'NOTICE', notice: 'lowConfidence' })
+          void sayThenListen([NOTICES.lowConfidence[l]], false)
+        } else {
+          dispatch({ type: 'TRANSCRIPT', text })
+        }
         return
       }
       if (lowConfidence) return reask()
@@ -171,7 +193,8 @@ export default function App() {
           answerByVoice(s.question, text)
           return
         case 'result':
-          if (isReplayCommand(text)) void sayThenListen(promptSentences(s, latest.current.lang), false)
+          if (isReplayCommand(text)) void sayThenListen(promptSentences(s, l), false)
+          else dispatch({ type: 'NOTICE', notice: 'replayHint' })
           return
       }
     },
@@ -180,7 +203,7 @@ export default function App() {
 
   useEffect(() => {
     handleOutcome.current = (outcome: ListenOutcome) => {
-      const { state: s, lang: l } = latest.current
+      const { lang: l } = latest.current
       switch (outcome.kind) {
         case 'cancelled':
           return
@@ -194,14 +217,17 @@ export default function App() {
             dispatch({ type: 'NOTICE', notice: 'silence' })
             void sayThenListen([NOTICES.silence[l]], true)
           } else {
-            // Second silence in a row: stop listening and show tap options
+            // Second silence in a row: stop listening and point to the tap options
             silenceCount.current = 0
-            dispatch({ type: 'FAILURE', notice: 'silence' })
-            setGridForcedAt(s.step)
+            dispatch({ type: 'FAILURE', notice: 'tapOptions' })
+            dispatch({ type: 'SHOW_GRID' })
+            void sayThenListen([NOTICES.tapOptions[l]], false)
           }
           return
         case 'error':
-          if (outcome.notice !== 'noise') setMicBlocked(true)
+          // Only a blocked/missing mic or an unsupported browser stops automatic listening;
+          // network blips and noise keep the mic available for another tap.
+          if (outcome.notice === 'permissionDenied' || outcome.notice === 'unsupported') setMicBlocked(true)
           dispatch({ type: 'FAILURE', notice: outcome.notice })
           void sayThenListen([NOTICES[outcome.notice][l]], false)
           return
@@ -228,11 +254,14 @@ export default function App() {
     const record = createSessionRecord(state, lang)
     if (!record) return
     const res = saveSession(record, state.consent)
+    if (res.saved) savedRecordId.current = record.id
     if (!res.ok) dispatch({ type: 'NOTICE', notice: 'storageFailed' })
   }, [state, lang])
 
   // ---- user actions ----
   const stopVoice = () => {
+    listenSeq.current++
+    setListening(false)
     controller.stopListening()
     controller.cancelSpeech()
   }
@@ -254,7 +283,7 @@ export default function App() {
   }
 
   const onKeyboard = () => {
-    controller.stopListening()
+    stopVoice()
     textareaRef.current?.focus()
   }
 
@@ -264,11 +293,23 @@ export default function App() {
     dispatch({ type: 'TAP_SYMPTOM', symptom })
   }
 
+  const onOpenDemo = () => {
+    focusBeforeDemo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    stopVoice()
+    setDemoOpen(true)
+  }
+
+  const onCloseDemo = () => {
+    setDemoOpen(false)
+    requestAnimationFrame(() => focusBeforeDemo.current?.focus())
+  }
+
   const onPickDemo = (id: DemoId) => {
     stopVoice()
     setDemoOpen(false)
     setDraft(demoById(id).transcript)
-    setGridForcedAt(null)
+    savedResult.current = null
+    savedRecordId.current = null
     dispatch({ type: 'LOAD_DEMO', scenario: id })
   }
 
@@ -276,101 +317,116 @@ export default function App() {
     stopVoice()
     setDraft('')
     setInterim('')
-    setGridForcedAt(null)
     silenceCount.current = 0
     savedResult.current = null
+    savedRecordId.current = null
     dispatch({ type: 'RESTART' })
+  }
+
+  const onMisheard = () => {
+    // The emergency came from misheard speech: don't keep it as a real session
+    if (savedRecordId.current) removeSession(savedRecordId.current)
+    savedRecordId.current = null
+    savedResult.current = null
+    dispatch({ type: 'BACK_TO_DESCRIBE' })
   }
 
   const onDelete = () => {
     const res = deleteAllData()
     if (res.ok) {
       setHasSavedData(false)
+      savedRecordId.current = null
       dispatch({ type: 'REVOKE_CONSENT' })
     }
-    dispatch({ type: 'NOTICE', notice: res.ok ? 'deleted' : 'storageFailed' })
+    dispatch({ type: 'NOTICE', notice: res.ok ? 'deleted' : 'deleteFailed' })
   }
 
   const onToggleLang = () => {
     stopVoice()
+    setVoiceAvailable(null) // re-checked for the new language before anything is spoken
     setLang((l) => (l === 'te' ? 'en' : 'te'))
   }
 
-  const voice: VoiceProps = {
-    available: recognitionSupported && !micBlocked,
-    listening,
-    interim,
-    onMic,
+  const onListenNow = () => {
+    setAudioBlocked(false)
+    void sayThenListen(promptSentences(state, lang), true)
   }
 
-  const showGrid =
-    state.failures >= MAX_FAILURES_BEFORE_GRID ||
-    gridForcedAt === 'describe' ||
-    state.notice === 'notUnderstood' ||
-    !recognitionSupported ||
-    micBlocked
-
-  // Explain once on screen why the mic is missing.
+  const voice: VoiceProps = { available: recognitionSupported, listening, interim, onMic }
+  const showGrid = state.showGrid || !recognitionSupported || micBlocked
+  // Explain on screen why the mic is missing.
   const notice = state.notice ?? (!recognitionSupported && state.step === 'describe' ? 'unsupported' : null)
 
   return (
     <div className="app" lang={lang}>
-      <Header lang={lang} onToggleLang={onToggleLang} onOpenDemo={() => setDemoOpen(true)} />
-      <main className="main">
-        {voiceAvailable === false && (
-          <p className="voice-note small" data-testid="voice-missing">
-            🔇 {t(lang, 'voiceMissing')}
-          </p>
-        )}
-        <Notice notice={notice} lang={lang} />
-        {state.step === 'welcome' && <WelcomeScreen lang={lang} voice={voice} onConsent={giveConsent} />}
-        {state.step === 'who' && <WhoScreen lang={lang} voice={voice} onPatient={(patient) => dispatch({ type: 'PATIENT', patient })} />}
-        {state.step === 'describe' && (
-          <DescribeScreen
-            lang={lang}
-            voice={voice}
-            draft={draft}
-            showGrid={showGrid}
-            textareaRef={textareaRef}
-            onDraftChange={setDraft}
-            onSubmit={onSubmitDraft}
-            onKeyboard={onKeyboard}
-            onTapSymptom={onTapSymptom}
-          />
-        )}
-        {state.step === 'confirm' && (
-          <ConfirmScreen
-            lang={lang}
-            voice={voice}
-            state={state}
-            onConfirm={(ok) => dispatch({ type: 'CONFIRM', ok })}
-            onRemove={(symptom) => dispatch({ type: 'REMOVE_SYMPTOM', symptom })}
-            onSayAgain={() => {
-              dispatch({ type: 'CONFIRM', ok: false })
-              setMicUnlocked(true)
-            }}
-            onEdit={() => dispatch({ type: 'CONFIRM', ok: false })}
-          />
-        )}
-        {state.step === 'clarify' && <ClarifyScreen lang={lang} voice={voice} onClarify={(symptom) => dispatch({ type: 'CLARIFY', symptom })} />}
-        {state.step === 'followup' && state.question && (
-          <FollowupScreen lang={lang} voice={voice} question={state.question} onAnswer={dispatch} />
-        )}
-        {state.step === 'result' && (
-          <ResultScreen
-            lang={lang}
-            state={state}
-            voice={voice}
-            canReplay={voiceAvailable === true}
-            canDelete={hasSavedData}
-            onReplay={() => void sayThenListen(promptSentences(state, lang), false)}
-            onRestart={onRestart}
-            onDelete={onDelete}
-            onMisheard={() => dispatch({ type: 'BACK_TO_DESCRIBE' })}
-          />
-        )}
-      </main>
-      <DemoPanel lang={lang} open={demoOpen} onPick={onPickDemo} onClose={() => setDemoOpen(false)} />
+      <div className="app-body" inert={demoOpen}>
+        <Header lang={lang} onToggleLang={onToggleLang} onOpenDemo={onOpenDemo} />
+        <main className="main">
+          {voiceAvailable === false && (
+            <p className="voice-note small" data-testid="voice-missing">
+              🔇 {t(lang, 'voiceMissing')}
+            </p>
+          )}
+          {audioBlocked && voiceAvailable && (
+            <div className="notice notice-info audio-blocked" role="status" data-testid="audio-blocked">
+              <span>🔇 {AUDIO_BLOCKED[lang]}</span>
+              <button type="button" className="chip-btn" onClick={onListenNow}>
+                <span aria-hidden="true">🔊</span> {t(lang, 'listenNow')}
+              </button>
+            </div>
+          )}
+          <Notice notice={notice} lang={lang} />
+          {state.step === 'welcome' && <WelcomeScreen lang={lang} voice={voice} onConsent={giveConsent} />}
+          {state.step === 'who' && <WhoScreen lang={lang} voice={voice} onPatient={(patient) => dispatch({ type: 'PATIENT', patient })} />}
+          {state.step === 'describe' && (
+            <DescribeScreen
+              lang={lang}
+              voice={voice}
+              draft={draft}
+              showGrid={showGrid}
+              textareaRef={textareaRef}
+              onDraftChange={setDraft}
+              onSubmit={onSubmitDraft}
+              onKeyboard={onKeyboard}
+              onTypingStart={() => controller.stopListening()}
+              onTapSymptom={onTapSymptom}
+            />
+          )}
+          {state.step === 'confirm' && (
+            <ConfirmScreen
+              lang={lang}
+              voice={voice}
+              state={state}
+              onConfirm={(ok) => dispatch({ type: 'CONFIRM', ok })}
+              onRemove={(symptom) => dispatch({ type: 'REMOVE_SYMPTOM', symptom })}
+              onSayAgain={() => {
+                dispatch({ type: 'CONFIRM', ok: false })
+                setMicUnlocked(true)
+              }}
+              onEdit={() => dispatch({ type: 'CONFIRM', ok: false })}
+            />
+          )}
+          {state.step === 'clarify' && <ClarifyScreen lang={lang} voice={voice} onClarify={(symptom) => dispatch({ type: 'CLARIFY', symptom })} />}
+          {state.step === 'followup' && state.question && (
+            // key: remount per question so focus moves to the new question for screen readers
+            <FollowupScreen key={state.question} lang={lang} voice={voice} question={state.question} onAnswer={dispatch} />
+          )}
+          {state.step === 'result' && (
+            <ResultScreen
+              lang={lang}
+              state={state}
+              voice={voice}
+              canReplay={voiceAvailable === true}
+              canDelete={hasSavedData}
+              onReplay={() => void sayThenListen(promptSentences(state, lang), false)}
+              onRestart={onRestart}
+              onDelete={onDelete}
+              onMisheard={onMisheard}
+            />
+          )}
+        </main>
+      </div>
+      <DemoPanel lang={lang} open={demoOpen} onPick={onPickDemo} onClose={onCloseDemo} />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import type { RecognitionCallbacks, SpeechAdapter, SpeechLang } from './types'
+import type { RecognitionCallbacks, SpeakResult, SpeechAdapter, SpeechLang } from './types'
 
 /** Minimal typings: SpeechRecognition is not in every TypeScript DOM lib and is prefixed in Chrome/Safari. */
 interface RecognitionAlternative {
@@ -22,6 +22,7 @@ interface BrowserRecognition {
   interimResults: boolean
   continuous: boolean
   maxAlternatives: number
+  onstart: (() => void) | null
   onresult: ((e: RecognitionEvent) => void) | null
   onerror: ((e: RecognitionErrorEvent) => void) | null
   onend: (() => void) | null
@@ -35,6 +36,10 @@ function recognitionCtor(): RecognitionCtor | undefined {
   if (typeof window === 'undefined') return undefined
   const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
+}
+
+function synth(): SpeechSynthesis | undefined {
+  return typeof window !== 'undefined' ? window.speechSynthesis : undefined
 }
 
 const VOICE_WAIT_MS = 1500
@@ -56,6 +61,7 @@ export class WebSpeechAdapter implements SpeechAdapter {
     rec.interimResults = true
     rec.continuous = false
     rec.maxAlternatives = 1
+    rec.onstart = () => cb.onStart?.()
     rec.onresult = (e) => {
       let interim = ''
       let final = ''
@@ -83,8 +89,9 @@ export class WebSpeechAdapter implements SpeechAdapter {
     this.recognition = rec
     try {
       rec.start()
-    } catch {
-      cb.onError('other')
+    } catch (err) {
+      console.error('[SwasthyaVaani] could not start speech recognition', err)
+      cb.onError('start-failed')
     }
   }
 
@@ -95,12 +102,12 @@ export class WebSpeechAdapter implements SpeechAdapter {
     try {
       rec.abort()
     } catch {
-      // already stopped
+      // already stopped: nothing to do
     }
   }
 
   private voices(): SpeechSynthesisVoice[] {
-    return typeof window !== 'undefined' && window.speechSynthesis ? window.speechSynthesis.getVoices() : []
+    return synth()?.getVoices() ?? []
   }
 
   private pickVoice(lang: SpeechLang): SpeechSynthesisVoice | undefined {
@@ -112,48 +119,67 @@ export class WebSpeechAdapter implements SpeechAdapter {
   }
 
   async hasVoice(lang: SpeechLang): Promise<boolean> {
-    const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
-    if (!synth) return false
+    const s = synth()
+    if (!s) return false
     if (this.voices().length === 0) {
       // Chrome loads voices asynchronously
       await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, VOICE_WAIT_MS)
-        synth.addEventListener(
-          'voiceschanged',
-          () => {
-            clearTimeout(timer)
-            resolve()
-          },
-          { once: true },
-        )
+        const onChange = () => {
+          clearTimeout(timer)
+          resolve()
+        }
+        const timer = setTimeout(() => {
+          s.removeEventListener('voiceschanged', onChange)
+          resolve()
+        }, VOICE_WAIT_MS)
+        s.addEventListener('voiceschanged', onChange, { once: true })
       })
     }
     return this.pickVoice(lang) !== undefined
   }
 
-  speak(sentence: string, lang: SpeechLang): Promise<void> {
-    const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
+  subscribeVoices(onChange: () => void): () => void {
+    const s = synth()
+    if (!s) return () => {}
+    s.addEventListener('voiceschanged', onChange)
+    return () => s.removeEventListener('voiceschanged', onChange)
+  }
+
+  speak(sentence: string, lang: SpeechLang): Promise<SpeakResult> {
+    const s = synth()
     const voice = this.pickVoice(lang)
     // Never read Telugu with an English voice: without a matching voice, the text is shown only
-    if (!synth || !voice || !sentence.trim()) return Promise.resolve()
-    return new Promise<void>((resolve) => {
+    if (!s || !voice || !sentence.trim()) return Promise.resolve('skipped')
+    return new Promise<SpeakResult>((resolve) => {
       const u = new SpeechSynthesisUtterance(sentence)
       u.lang = lang
       u.voice = voice
       u.rate = 0.9
-      // Safety net: some Chrome versions never fire 'end' for long utterances
-      const safety = setTimeout(resolve, 8000 + sentence.length * 120)
-      const done = () => {
+      // Safety net: some Chrome versions never fire 'end'. Cancel so it can't talk over the mic later.
+      const safety = setTimeout(() => {
+        s.cancel()
+        resolve('skipped')
+      }, 8000 + sentence.length * 120)
+      u.onend = () => {
         clearTimeout(safety)
-        resolve()
+        resolve('spoken')
       }
-      u.onend = done
-      u.onerror = done
-      synth.speak(u)
+      u.onerror = (e) => {
+        clearTimeout(safety)
+        if (e.error === 'not-allowed') {
+          resolve('blocked') // autoplay policy: needs a user tap first
+          return
+        }
+        if (e.error !== 'canceled' && e.error !== 'interrupted') {
+          console.warn('[SwasthyaVaani] speech synthesis error:', e.error)
+        }
+        resolve('skipped')
+      }
+      s.speak(u)
     })
   }
 
   cancelSpeech(): void {
-    if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel()
+    synth()?.cancel()
   }
 }

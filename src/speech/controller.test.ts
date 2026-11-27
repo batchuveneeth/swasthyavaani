@@ -25,6 +25,7 @@ describe('VoiceController: turn-taking', () => {
     void c.say(['చాలా పొడవైన వాక్యం'], 'te-IN')
     const outcome = await c.listen('te-IN', () => {})
     expect(outcome).toEqual({ kind: 'final', text: 'సరే', confidence: null })
+    // (say() is still pending here; it resolves as interrupted)
     const speakAt = fake.log.indexOf('speak:చాలా పొడవైన వాక్యం')
     const cancelAfterSpeak = fake.log.indexOf('cancel', speakAt)
     expect(cancelAfterSpeak).toBeGreaterThan(speakAt)
@@ -47,7 +48,9 @@ describe('VoiceController: outcomes', () => {
     [{ error: 'not-allowed' }, { kind: 'error', notice: 'permissionDenied' }],
     [{ error: 'network' }, { kind: 'error', notice: 'network' }],
     [{ error: 'audio-capture' }, { kind: 'error', notice: 'permissionDenied' }],
-    [{ error: 'something-else' }, { kind: 'error', notice: 'noise' }],
+    [{ error: 'no-match' }, { kind: 'error', notice: 'noise' }],
+    [{ error: 'something-else' }, { kind: 'error', notice: 'recognitionError' }],
+    [{ interim: 'జ్వరం ఉం' }, { kind: 'final', text: 'జ్వరం ఉం', confidence: null }],
   ])('maps %o to %o', async (result, expected) => {
     const fake = new FakeSpeechAdapter({ supported: true, results: [result] })
     await expect(new VoiceController(fake).listen('te-IN', () => {})).resolves.toEqual(expected)
@@ -68,6 +71,24 @@ describe('VoiceController: outcomes', () => {
     await vi.advanceTimersByTimeAsync(6000)
     await expect(pending).resolves.toEqual({ kind: 'silence' })
     expect(fake.log).toContain('stop')
+  })
+
+  it('reports when the browser blocks speech, and stops speaking the rest', async () => {
+    const fake = new FakeSpeechAdapter({ supported: true, voice: true, blockSpeech: true })
+    const result = await new VoiceController(fake).say(['ఒకటి', 'రెండు'], 'te-IN')
+    expect(result).toEqual({ finished: false, blocked: true })
+    expect(fake.log).not.toContain('speak:రెండు')
+  })
+
+  it('reports a mic problem if recognition never starts', async () => {
+    vi.useFakeTimers()
+    const fake = new FakeSpeechAdapter({ supported: true, results: [] })
+    // Simulate a browser that never fires onstart (stuck permission prompt)
+    fake.startRecognition = () => {}
+    const pending = new VoiceController(fake, 6000, 15000).listen('te-IN', () => {})
+    await vi.advanceTimersByTimeAsync(6000)
+    await vi.advanceTimersByTimeAsync(9000)
+    await expect(pending).resolves.toEqual({ kind: 'error', notice: 'permissionDenied' })
   })
 
   it('stopListening resolves the pending listen as cancelled', async () => {

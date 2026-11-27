@@ -1,5 +1,5 @@
 import { containsTerm, findTerm, normalize } from './normalize'
-import { GENERIC_PAIN, SYMPTOMS } from './symptoms'
+import { GENERIC_PAIN, SYMPTOMS, isNegatable } from './symptoms'
 import type { Duration, Severity, SymptomId } from './types'
 
 export interface ParseResult {
@@ -19,11 +19,18 @@ interface Span {
   end: number
 }
 
-/** Telugu negation stems, checked at the start of the words right after a symptom. */
-const TE_NEGATION_STEMS = ['లేద', 'లేవు', 'లేని', 'కాదు', 'ledu', 'levu', 'ledhu', 'kadu']
-/** English negations, checked in the words right before a symptom. */
-const EN_NEGATION_BEFORE = new Set(['no', 'not', "don't", 'dont', "doesn't", "didn't", 'without', 'never', 'nil'])
-const NEGATION_WINDOW = 3
+/**
+ * Whole Telugu/transliterated negation words that may follow a symptom.
+ * Matched exactly (so "లేదా" = "or" and "తగ్గలేదు" = "not easing" do NOT negate).
+ */
+const TE_NEGATIONS = new Set(['లేదు', 'లేవు', 'లేదండి', 'లేవండి', 'లేనేలేదు', 'కాదు', 'కాదండి', 'ledu', 'levu', 'ledhu', 'kadu'])
+/** Words allowed between a symptom and its negation ("దగ్గు ఏమీ లేదు"). Any other word breaks the link. */
+const NEGATION_FILLERS = new Set(['ఏమీ', 'ఏమి', 'ఏం', 'ఏదీ', 'అసలు', 'కూడా', 'అంటూ'])
+/** English negations directly before a symptom ("no fever", "without cough"). */
+const EN_NEGATION_BEFORE = new Set(['no', 'not', 'without', 'nil'])
+/** "don't have fever" style: auxiliary + have. "never had X like this" is NOT a negation. */
+const EN_NEGATED_AUX = new Set(["don't", 'dont', "doesn't", 'doesnt', "didn't", 'didnt'])
+const EN_HAVE = new Set(['have', 'has', 'had', 'get', 'feel'])
 
 const CLAUSE_SEPARATORS = /,|(?<=^|\s)(?:కానీ|కాని|మరియు|but|and)(?=\s|$)/g
 
@@ -53,23 +60,37 @@ function findSymptomSpans(text: string): Span[] {
 }
 
 function isNegated(text: string, span: Span, others: Span[], breaks: { start: number; end: number }[]): boolean {
+  if (span.id !== 'pain' && !isNegatable(span.id)) return false
+
   const clauseStart = Math.max(0, ...breaks.filter((b) => b.end <= span.start).map((b) => b.end))
   const clauseEnd = Math.min(text.length, ...breaks.filter((b) => b.start >= span.end).map((b) => b.start))
   const nextStart = Math.min(clauseEnd, ...others.filter((o) => o.start >= span.end).map((o) => o.start))
   const prevEnd = Math.max(clauseStart, ...others.filter((o) => o.end <= span.start).map((o) => o.end))
 
-  const after = words(text.slice(span.end, nextStart)).slice(0, NEGATION_WINDOW)
-  if (after.some((w) => TE_NEGATION_STEMS.some((stem) => w.startsWith(stem)))) return true
+  // Telugu: the negation must follow the symptom directly (fillers like "ఏమీ" allowed).
+  for (const w of words(text.slice(span.end, nextStart)).slice(0, 3)) {
+    if (TE_NEGATIONS.has(w)) return true
+    if (!NEGATION_FILLERS.has(w)) break
+  }
 
-  const before = words(text.slice(prevEnd, span.start)).slice(-NEGATION_WINDOW)
-  return before.some((w) => EN_NEGATION_BEFORE.has(w))
+  // English: the negation must come directly before the symptom.
+  const before = words(text.slice(prevEnd, span.start))
+  let i = before.length - 1
+  if (before[i] === 'any') i--
+  const last = before[i]
+  if (last && EN_NEGATION_BEFORE.has(last)) return true
+  const prev = before[i - 1]
+  return Boolean(last && prev && EN_HAVE.has(last) && EN_NEGATED_AUX.has(prev))
 }
 
 const DURATION_RANK: Record<Duration, number> = { today: 0, days2to3: 1, over3: 2 }
 
 const TODAY_TERMS = ['ఈరోజు', 'ఈ రోజు', 'ఇవాళ', 'ఇవ్వాళ', 'ఇప్పుడే', 'ఉదయం నుంచి', 'ఉదయం నుండి', 'గంట', 'today', 'this morning', 'since morning', 'hour', 'hours', 'ivala']
 const DAYS2TO3_TERMS = ['నిన్న', 'మొన్న', 'yesterday', 'ninna']
-const OVER3_TERMS = ['వారం', 'వారాలు', 'నెల', 'నెలలు', 'చాలా రోజు', 'చాలా కాలం', 'పైగా', 'week', 'weeks', 'month', 'months', 'many days', 'long time', 'more than']
+const OVER3_TERMS = [
+  'వారం', 'వారాలు', 'నెల', 'నెలలు', 'చాలా రోజు', 'చాలా కాలం', 'పైగా', 'రోజుల కంటే ఎక్కువ', 'రోజులు దాటి',
+  'week', 'weeks', 'month', 'months', 'many days', 'long time', 'more than',
+]
 
 const TE_NUMBER_STEMS: [string, number][] = [
   ['ఒక్క', 1], ['ఒక', 1], ['రెండ', 2], ['మూడ', 3], ['నాలుగ', 4], ['ఐద', 5], ['అయిద', 5],
@@ -77,7 +98,8 @@ const TE_NUMBER_STEMS: [string, number][] = [
 ]
 const EN_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }
 
-const TE_DAYS = new RegExp(`(${TE_NUMBER_STEMS.map(([s]) => s).join('|')}|\\d+)[^\\s,]{0,4}\\s?రోజ`, 'g')
+// Number words must start a word (lookbehind: not preceded by a Telugu letter).
+const TE_DAYS = new RegExp(`(?<![\\u0C00-\\u0C7F])(${TE_NUMBER_STEMS.map(([s]) => s).join('|')}|\\d+)[^\\s,]{0,4}\\s?రోజ`, 'g')
 const EN_DAYS = /(?<![a-z0-9])(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s*days?(?![a-z])/g
 
 function bucketForDays(n: number): Duration {
@@ -107,20 +129,43 @@ export function extractDuration(text: string): Duration | undefined {
 
 const SEVERITY_RANK: Record<Severity, number> = { mild: 0, moderate: 1, severe: 2 }
 const SEVERITY_TERMS: Record<Severity, string[]> = {
-  mild: ['కొంచెం', 'కొద్దిగా', 'కాస్త', 'తక్కువ', 'తేలిక', 'mild', 'slight', 'slightly', 'little', 'konchem'],
+  mild: ['కొంచెం', 'కొద్దిగా', 'కాస్త', 'తక్కువ', 'తేలిక', 'mild', 'slight', 'slightly', 'konchem'],
   moderate: ['మధ్యస్థ', 'ఓ మాదిరి', 'ఒక మాదిరి', 'మామూలు', 'moderate', 'medium'],
   severe: ['చాలా ఎక్కువ', 'ఎక్కువ', 'తీవ్ర', 'భరించలేని', 'భరించలేక', 'చాలా నొప్పి', 'చాలా బాధ', 'severe', 'very bad', 'unbearable', 'terrible', 'extreme', 'ekkuva'],
 }
 
-/** Highest severity mentioned in already-normalised text. Plain "చాలా" (very) alone is not a severity answer. */
+function maxSeverity(levels: Severity[]): Severity | undefined {
+  return levels.reduce<Severity | undefined>((best, l) => (!best || SEVERITY_RANK[l] > SEVERITY_RANK[best] ? l : best), undefined)
+}
+
+/** Highest severity word anywhere in the text: used for a direct answer to "how bad is it?". */
 export function extractSeverity(text: string): Severity | undefined {
-  let best: Severity | undefined
+  const found = (Object.keys(SEVERITY_TERMS) as Severity[]).filter((level) =>
+    SEVERITY_TERMS[level].some((t) => containsTerm(text, normalize(t))),
+  )
+  return maxSeverity(found)
+}
+
+/**
+ * Severity from a free description: only words right next to a symptom count
+ * ("కొంచెం జలుబు", "severe headache"), so "my little son", "ate less food" don't skip the question.
+ */
+function severityNearSymptoms(text: string, spans: Span[]): Severity | undefined {
+  const found: Severity[] = []
   for (const level of Object.keys(SEVERITY_TERMS) as Severity[]) {
-    if (SEVERITY_TERMS[level].some((t) => containsTerm(text, normalize(t)))) {
-      if (!best || SEVERITY_RANK[level] > SEVERITY_RANK[best]) best = level
+    for (const raw of SEVERITY_TERMS[level]) {
+      const term = normalize(raw)
+      for (const start of findTerm(text, term)) {
+        const end = start + term.length
+        const adjacent = spans.some((s) => {
+          const gap = end <= s.start ? text.slice(end, s.start) : s.end <= start ? text.slice(s.end, start) : ''
+          return !gap.includes(',') && words(gap).length <= 1
+        })
+        if (adjacent) found.push(level)
+      }
     }
   }
-  return best
+  return maxSeverity(found)
 }
 
 export function parseTranscript(raw: string): ParseResult {
@@ -152,7 +197,7 @@ export function parseTranscript(raw: string): ParseResult {
 
   const duration = extractDuration(text)
   if (duration) result.duration = duration
-  const severity = extractSeverity(text)
+  const severity = severityNearSymptoms(text, spans)
   if (severity) result.severity = severity
   return result
 }

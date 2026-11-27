@@ -1,6 +1,6 @@
 import type { RecognitionErrorKind, SpeechAdapter, SpeechLang } from './types'
 
-export type ListenErrorNotice = 'noise' | 'permissionDenied' | 'network' | 'unsupported'
+export type ListenErrorNotice = 'noise' | 'permissionDenied' | 'network' | 'unsupported' | 'recognitionError'
 
 export type ListenOutcome =
   | { kind: 'final'; text: string; confidence: number | null }
@@ -8,12 +8,23 @@ export type ListenOutcome =
   | { kind: 'error'; notice: ListenErrorNotice }
   | { kind: 'cancelled' }
 
+export interface SayResult {
+  /** All sentences were handled without being interrupted. */
+  finished: boolean
+  /** The browser refused to speak (needs a user tap first). */
+  blocked: boolean
+}
+
 export const DEFAULT_SILENCE_MS = 6000
+/** Time allowed for the mic to actually start (permission prompt) before reporting a mic problem. */
+export const DEFAULT_STARTUP_MS = 15000
 
 function mapError(kind: RecognitionErrorKind): ListenOutcome {
   switch (kind) {
     case 'no-speech':
       return { kind: 'silence' }
+    case 'no-match':
+      return { kind: 'error', notice: 'noise' }
     case 'not-allowed':
     case 'service-not-allowed':
     case 'audio-capture':
@@ -25,7 +36,8 @@ function mapError(kind: RecognitionErrorKind): ListenOutcome {
     case 'aborted':
       return { kind: 'cancelled' }
     default:
-      return { kind: 'error', notice: 'noise' }
+      console.warn('[SwasthyaVaani] speech recognition error:', kind)
+      return { kind: 'error', notice: 'recognitionError' }
   }
 }
 
@@ -45,11 +57,12 @@ export class VoiceController {
   private speechToken = 0
   private listenSeq = 0
   private pending: PendingListen | null = null
-  private silenceTimer: ReturnType<typeof setTimeout> | null = null
+  private timer: ReturnType<typeof setTimeout> | null = null
 
   constructor(
     private readonly adapter: SpeechAdapter,
     private readonly silenceMs: number = DEFAULT_SILENCE_MS,
+    private readonly startupMs: number = DEFAULT_STARTUP_MS,
   ) {}
 
   get recognitionSupported(): boolean {
@@ -60,18 +73,23 @@ export class VoiceController {
     return this.adapter.hasVoice(lang)
   }
 
-  /** Speaks sentences in order. Returns false if interrupted by newer speech or by listening. */
-  async say(sentences: readonly string[], lang: SpeechLang): Promise<boolean> {
+  subscribeVoices(onChange: () => void): () => void {
+    return this.adapter.subscribeVoices?.(onChange) ?? (() => {})
+  }
+
+  /** Speaks sentences in order. Stops early if interrupted or if the browser blocks speech. */
+  async say(sentences: readonly string[], lang: SpeechLang): Promise<SayResult> {
     this.stopListening()
     const token = ++this.speechToken
     this.adapter.cancelSpeech()
     this.speaking = true
     try {
       for (const sentence of sentences) {
-        if (token !== this.speechToken) return false
-        await this.adapter.speak(sentence, lang)
+        if (token !== this.speechToken) return { finished: false, blocked: false }
+        const result = await this.adapter.speak(sentence, lang)
+        if (result === 'blocked') return { finished: false, blocked: true }
       }
-      return token === this.speechToken
+      return { finished: token === this.speechToken, blocked: false }
     } finally {
       if (token === this.speechToken) this.speaking = false
     }
@@ -94,19 +112,26 @@ export class VoiceController {
       const id = ++this.listenSeq
       this.pending = { id, resolve }
       this.listening = true
+      let lastInterim = ''
       const finish = (outcome: ListenOutcome) => this.settle(id, outcome)
-      const armSilenceTimer = () => {
+      const arm = (ms: number, outcome: ListenOutcome) => {
         this.clearTimer()
-        this.silenceTimer = setTimeout(() => {
+        this.timer = setTimeout(() => {
           this.adapter.stopRecognition()
-          finish({ kind: 'silence' })
-        }, this.silenceMs)
+          finish(outcome)
+        }, ms)
       }
-      armSilenceTimer()
+      const armSilence = () => arm(this.silenceMs, { kind: 'silence' })
+      // Until the mic really starts (permission prompt), wait longer; then count silence.
+      arm(this.startupMs, { kind: 'error', notice: 'permissionDenied' })
       this.adapter.startRecognition(lang, {
+        onStart: () => {
+          if (this.pending?.id === id) armSilence()
+        },
         onInterim: (text) => {
           if (this.pending?.id !== id) return
-          armSilenceTimer()
+          lastInterim = text
+          armSilence()
           onInterim(text)
         },
         onFinal: (text, confidence) => {
@@ -114,7 +139,8 @@ export class VoiceController {
           finish(trimmed ? { kind: 'final', text: trimmed, confidence } : { kind: 'error', notice: 'noise' })
         },
         onError: (kind) => finish(mapError(kind)),
-        onEnd: () => finish({ kind: 'silence' }),
+        // Ended without a final result: keep what was heard instead of calling it silence.
+        onEnd: () => finish(lastInterim.trim() ? { kind: 'final', text: lastInterim.trim(), confidence: null } : { kind: 'silence' }),
       })
     })
   }
@@ -137,7 +163,7 @@ export class VoiceController {
   }
 
   private clearTimer(): void {
-    if (this.silenceTimer !== null) clearTimeout(this.silenceTimer)
-    this.silenceTimer = null
+    if (this.timer !== null) clearTimeout(this.timer)
+    this.timer = null
   }
 }

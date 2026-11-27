@@ -29,6 +29,8 @@ export type SymptomId =
   | 'snake_bite'
   | 'poison'
   | 'severe_injury'
+  | 'stroke'
+  | 'self_harm'
 
 /** Answers to the follow-up questions. `undefined` = not asked yet; `'unknown'` = user said "don't know". */
 export interface Answers {
@@ -50,6 +52,10 @@ export type ReasonId =
   | 'urgent.duration_unknown'
   | 'urgent.gi_weakness'
   | 'urgent.fever_vulnerable'
+  | 'urgent.pregnancy_warning'
+  | 'urgent.child_dehydration'
+  | 'urgent.injury_warning'
+  | 'urgent.elderly_fever'
   | 'nonurgent.default'
 
 export interface Reason {

@@ -4,6 +4,7 @@ type FakeResult = { final: string; confidence?: number } | { error: string } | {
 interface FakeConfig {
   supported: boolean
   voice: boolean
+  blockSpeech?: boolean
   results?: FakeResult[]
 }
 
@@ -84,7 +85,7 @@ test('demo mode in English reaches every pathway, including the negation check',
   await page.getByTestId('confirm-yes').click()
   await page.getByTestId('answer-breathing-no').click()
   await page.getByTestId('answer-chestOrDizzy-no').click()
-  await expect(page.getByTestId('tier-nonurgent')).toContainText('Non-urgent')
+  await expect(page.getByTestId('tier-nonurgent')).toContainText('Not an emergency')
 })
 
 test('"don\'t know" on the chest question is treated as an emergency', async ({ page }) => {
@@ -133,14 +134,57 @@ test('two silences in a row stop listening and show tap options', async ({ page 
   await expect(page.getByTestId('icon-grid')).toHaveCount(0)
   await page.getByTestId('mic').click()
   await expect(page.getByTestId('icon-grid')).toBeVisible()
-  await expect(page.getByTestId('notice')).toContainText('చెప్పండి, నేను వింటున్నాను')
+  // After the second silence the app no longer claims to be listening
+  await expect(page.getByTestId('notice')).toContainText('తెరపై ఉన్న బటన్ నొక్కండి')
 })
 
 test('noisy or failed recognition asks to repeat in a quiet place', async ({ page }) => {
-  await boot(page, { supported: true, voice: false, results: [{ error: 'other' }] })
+  await boot(page, { supported: true, voice: false, results: [{ error: 'no-match' }] })
   await toDescribe(page)
   await page.getByTestId('mic').click()
   await expect(page.getByTestId('notice')).toContainText('శబ్దం ఎక్కువగా ఉంది')
+  await expect(page.getByTestId('mic')).toBeVisible() // can retry
+})
+
+test('a network error keeps the mic available for another try', async ({ page }) => {
+  await boot(page, { supported: true, voice: false, results: [{ error: 'network' }, { final: 'దగ్గు' }] })
+  await toDescribe(page)
+  await page.getByTestId('mic').click()
+  await expect(page.getByTestId('notice')).toContainText('ఇంటర్నెట్ లేదు')
+  await page.getByTestId('mic').click()
+  await expect(page.getByTestId('readback')).toContainText('దగ్గు')
+})
+
+test('"bleeding won\'t stop" is an emergency, not dropped by "లేదు"', async ({ page }) => {
+  await boot(page)
+  await toDescribe(page)
+  await page.getByTestId('transcript').fill('దెబ్బ తగిలింది, రక్తస్రావం ఆగడం లేదు')
+  await page.getByTestId('submit-transcript').click()
+  await expect(page.getByTestId('tier-emergency')).toBeVisible()
+})
+
+test('spoken "can\'t breathe" answer to the breathing question is a YES', async ({ page }) => {
+  await boot(page, {
+    supported: true,
+    voice: false,
+    results: [{ final: 'వద్దు' }, { final: 'నాకు' }, { final: 'దగ్గు' }, { final: 'అవును' }, { final: 'ఊపిరి ఆడటం లేదు' }],
+  })
+  await page.getByTestId('mic').click()
+  await expect(page.getByTestId('tier-emergency')).toBeVisible({ timeout: 15_000 })
+})
+
+test('thoughts of self-harm show 108 and Tele-MANAS 14416', async ({ page }) => {
+  await boot(page)
+  await toDescribe(page)
+  await page.getByTestId('transcript').fill('చనిపోవాలని ఉంది')
+  await page.getByTestId('submit-transcript').click()
+  await expect(page.getByTestId('tier-emergency')).toBeVisible()
+  await expect(page.getByTestId('tele-manas')).toHaveAttribute('href', 'tel:14416')
+})
+
+test('when the browser blocks audio, a "Listen" button appears', async ({ page }) => {
+  await boot(page, { supported: true, voice: true, blockSpeech: true } as FakeConfig)
+  await expect(page.getByTestId('audio-blocked')).toBeVisible()
 })
 
 test('an emergency heard by mistake can be corrected', async ({ page }) => {

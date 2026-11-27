@@ -9,10 +9,13 @@ declare global {
   }
 }
 
+/** The test hook only exists in dev and in the e2e build (`vite build --mode e2e`), never in production. */
+const TEST_HOOK_ENABLED = import.meta.env.MODE !== 'production'
+
 export function createSpeechAdapter(): SpeechAdapter {
-  const fake = typeof window !== 'undefined' ? window.__SV_FAKE_SPEECH__ : undefined
+  const fake = TEST_HOOK_ENABLED && typeof window !== 'undefined' ? window.__SV_FAKE_SPEECH__ : undefined
   return fake ? new FakeSpeechAdapter(fake) : new WebSpeechAdapter()
 }
 
-export { VoiceController, type ListenOutcome } from './controller'
+export { VoiceController, type ListenOutcome, type SayResult } from './controller'
 export type { SpeechLang } from './types'

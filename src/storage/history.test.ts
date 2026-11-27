@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  BACKUP_KEY,
   HISTORY_KEY,
+  removeSession,
   MAX_SESSIONS,
   deleteAllData,
   loadHistory,
@@ -46,12 +48,26 @@ describe('history storage', () => {
     expect(ids[0]).toBe(String(MAX_SESSIONS + 4))
   })
 
-  it('backs up corrupt data instead of silently dropping it', () => {
+  it('backs up corrupt data instead of silently dropping it (one backup key only)', () => {
     localStorage.setItem(HISTORY_KEY, '{not json')
     expect(loadHistory()).toEqual([])
-    const backups = Object.keys(localStorage).filter((k) => k.startsWith(`${HISTORY_KEY}.corrupt-`))
-    expect(backups).toHaveLength(1)
-    expect(localStorage.getItem(backups[0]!)).toBe('{not json')
+    localStorage.setItem(HISTORY_KEY, '{still not json')
+    expect(loadHistory()).toEqual([])
+    expect(localStorage.getItem(BACKUP_KEY)).toBe('{still not json')
+    expect(Object.keys(localStorage).filter((k) => k.startsWith(HISTORY_KEY))).toEqual([BACKUP_KEY])
+  })
+
+  it('keeps valid records when only some are invalid', () => {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify([record('good'), { broken: true }]))
+    expect(loadHistory().map((r) => r.id)).toEqual(['good'])
+    expect(localStorage.getItem(BACKUP_KEY)).toContain('broken')
+  })
+
+  it('removes a single session', () => {
+    saveSession(record('a'), true)
+    saveSession(record('b'), true)
+    expect(removeSession('b')).toEqual({ ok: true })
+    expect(loadHistory().map((r) => r.id)).toEqual(['a'])
   })
 
   it('stores and reads consent', () => {

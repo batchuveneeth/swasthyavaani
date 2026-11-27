@@ -59,10 +59,24 @@ describe('triage: urgent', () => {
     expect(triage({ ...base, symptoms: ['vomiting'] }).tier).toBe('nonurgent')
   })
 
-  it('fever in a child or pregnant woman is urgent; in an elderly adult with mild symptoms it is not', () => {
+  it('fever in a child or pregnant woman is urgent; a mild fever in an adult is not', () => {
     expect(triage({ ...base, patient: 'child', symptoms: ['fever'] }).tier).toBe('urgent')
     expect(triage({ ...base, patient: 'pregnant', symptoms: ['fever'] }).tier).toBe('urgent')
-    expect(triage({ ...base, patient: 'elderly', symptoms: ['fever'] }).tier).toBe('nonurgent')
+    expect(triage({ ...base, patient: 'self', symptoms: ['fever'] }).tier).toBe('nonurgent')
+  })
+
+  it.each([
+    ['pregnant', ['headache'], 'urgent.pregnancy_warning'],
+    ['pregnant', ['stomach_pain'], 'urgent.pregnancy_warning'],
+    ['child', ['diarrhoea'], 'urgent.child_dehydration'],
+    ['child', ['vomiting'], 'urgent.child_dehydration'],
+    ['self', ['injury', 'vomiting'], 'urgent.injury_warning'],
+    ['self', ['injury', 'headache'], 'urgent.injury_warning'],
+    ['elderly', ['fever'], 'urgent.elderly_fever'],
+  ] as const)('%s with %o → urgent (%s)', (patient, symptoms, reason) => {
+    const r = triage({ ...base, patient, symptoms })
+    expect(r.tier).toBe('urgent')
+    expect(r.reasons.map((x) => x.id)).toContain(reason)
   })
 
   it('collects every matching urgent reason', () => {

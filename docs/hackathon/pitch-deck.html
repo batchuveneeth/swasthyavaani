@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SwasthyaVaani – Pitch Deck</title>
+<style>
+  @font-face { font-family: 'Noto Sans Telugu'; font-weight: 400; src: url('../../node_modules/@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Noto Sans Telugu'; font-weight: 700; src: url('../../node_modules/@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-700-normal.woff2') format('woff2'); }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', sans-serif; color: #1a1a1a; }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px; page-break-after: always; break-after: page; background: #fffbf5; position: relative; overflow: hidden; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-size: 54px; margin: 0 0 12px; color: #0b57d0; }
+  h2 { font-size: 38px; margin: 0 0 24px; color: #0b57d0; }
+  p, li { font-size: 22px; line-height: 1.5; }
+  ul, ol { margin: 0; padding-left: 28px; }
+  li { margin-bottom: 8px; }
+  .te { font-family: 'Noto Sans Telugu', sans-serif; }
+  .lead { font-size: 29px; }
+  .muted { color: #4a4a4a; }
+  .foot { position: absolute; bottom: 24px; left: 72px; right: 72px; font-size: 15px; color: #4a4a4a; display: flex; justify-content: space-between; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .box { background: #fff; border: 2px solid #d6d0c4; border-radius: 16px; padding: 18px 22px; }
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+  .tier { border-radius: 16px; padding: 14px 18px; color: #fff; font-size: 21px; }
+  .t-e { background: #b3261e; } .t-u { background: #c2410c; } .t-n { background: #1b5e20; }
+  .warn { background: #1a1a1a; color: #fff; display: inline-block; padding: 6px 14px; border-radius: 8px; font-size: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 19px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d6d0c4; vertical-align: top; }
+  th { color: #4a4a4a; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <h1>స్వాస్థ్యవాణి · SwasthyaVaani</h1>
+  <p class="lead"><strong>Speak your symptoms in Telugu. Hear one clear next step.</strong></p>
+  <p class="lead te">“నాకు fever గా ఉంది” → అత్యవసరం / త్వరగా డాక్టర్ / ఇంట్లో విశ్రాంతి</p>
+  <p>A voice-first health guidance assistant for Telugu speakers: elderly people, people who can't read well, caregivers and ASHA workers in Andhra Pradesh and Telangana. It asks up to four short spoken questions and routes the person to one of three care pathways: <strong>Emergency (call 108)</strong>, <strong>Urgent (see a PHC doctor soon)</strong> or <strong>Non-urgent (rest and watch)</strong>.</p>
+  <p><strong>It never diagnoses and never names medicines.</strong></p>
+  <p class="warn">Working prototype · triage rules are SIMULATED, not clinically validated · not medical advice</p>
+  <div class="foot"><span>Hackathon Round 1 · 2026</span><span>docker compose up → http://localhost:3000</span></div>
+</section>
+
+<section class="slide">
+  <h2>Problem: who has it</h2>
+  <ul>
+    <li><strong>Telugu is the first language of about 83 million people</strong> (Census 2011), most of them in Andhra Pradesh and Telangana.</li>
+    <li>When someone falls ill at night, the family has to decide quickly: <strong>call 108, see a doctor tomorrow, or rest at home?</strong></li>
+    <li>Today they guess. They ask a neighbour, a pharmacist or a WhatsApp group, or they wait. Some travel hours for a cold and lose a day's wages. Others wait at home with chest pain or a snake bite.</li>
+    <li>Symptom checkers are English text apps (Ada: 7 languages, none Indian). They assume you can read and type.</li>
+    <li>Free services exist (108, 104, eSanjeevani). <strong>The gap is choosing the right one, right now, in my own language, by voice.</strong></li>
+  </ul>
+  <div class="foot"><span>Sources: Census 2011; Ada app listing; eSanjeevani (Rajya Sabha reply, Nov 2025)</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <h2>Solution: how it works</h2>
+  <div class="cols">
+    <div>
+      <ol>
+        <li><strong>Greeting and consent</strong>, spoken and shown</li>
+        <li><strong>Who is unwell?</strong> me / child / elderly / pregnant</li>
+        <li><strong>Describe in your own words</strong>, in any dialect, mixing in English words</li>
+        <li><strong>Read-back:</strong> <span class="te">“జ్వరం, 2–3 రోజులు. సరేనా?”</span></li>
+        <li><strong>Up to 4 questions:</strong> breathing, chest pain, how long, how bad</li>
+        <li><strong>Spoken guidance</strong>, a <strong>"Why?" panel</strong> and a summary card</li>
+      </ol>
+    </div>
+    <div class="box">
+      <p><strong>Built for real conditions</strong></p>
+      <ul>
+        <li>Noise → asks to repeat in a quiet place</li>
+        <li>Silence → "I'm listening", then tap options</li>
+        <li>3 failures → picture grid and text</li>
+        <li>"No chest pain" → negation is detected and the chest question is asked</li>
+        <li>"Don't know" → the safer pathway</li>
+        <li>108 button on every screen</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tiers">
+    <div class="tier t-e">🚨 Emergency: call 108 now</div>
+    <div class="tier t-u">⚠️ Urgent: PHC doctor soon</div>
+    <div class="tier t-n">✅ Non-urgent: rest and watch</div>
+  </div>
+  <div class="foot"><span>Every result ends with “ఇది రోగ నిర్ధారణ కాదు” (this is not a diagnosis)</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <h2>What we built (working prototype)</h2>
+  <div class="cols">
+    <ul>
+      <li>Mobile-first web app with 7 screens, in Telugu by default, with an English toggle</li>
+      <li>Voice in and voice out through the browser's speech recognition and speech synthesis</li>
+      <li>Telugu–English symptom dictionary with dialect spellings, transliterations and negation handling</li>
+      <li>Transparent, ordered triage rules (no AI model decides the pathway)</li>
+      <li>Demo mode: 4 scripted scenarios with English subtitles, so it works without a mic</li>
+      <li>Privacy: no server; history is saved only after consent; "Delete my data"</li>
+    </ul>
+    <div class="box">
+      <p><strong>Engineering evidence</strong></p>
+      <ul>
+        <li>~2,600 lines of our own TypeScript/React</li>
+        <li>Unit tests and end-to-end browser tests passing (counts in README)</li>
+        <li>One command: <code>docker compose up</code> → port 3000</li>
+        <li>No API keys, no backend, ₹0 running cost</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>React + TypeScript + Vite · nginx in Docker</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <h2>Who it is for, and how many</h2>
+  <table>
+    <tr><th>Group</th><th>Why they need it</th><th>How many</th></tr>
+    <tr><td><strong>Elderly and low-literacy Telugu speakers</strong></td><td>Can speak but not type; English apps don't work for them</td><td>Part of ~83M first-language Telugu speakers</td></tr>
+    <tr><td><strong>Family caregivers</strong></td><td>Decide for a child or parent, often at night</td><td>Most households in the same population</td></tr>
+    <tr><td><strong>ASHA community health workers</strong></td><td>Asked every day "should we go to the hospital?"; need a consistent checklist</td><td>NHM norm: about 1 ASHA per 1,000 people. A 100-ASHA district pilot ≈ 100,000 people</td></tr>
+  </table>
+  <p class="muted">Rural India makes up about 57% of India's ~950M internet users (IAMAI 2025), and smartphones are often shared. That's why we built voice first, with no login and no typing.</p>
+  <div class="foot"><span>Sources: Census 2011; IAMAI 2025; NHM ASHA guideline</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <h2>What it depends on, and what if it gets costly or stops</h2>
+  <table>
+    <tr><th>Dependency</th><th>Today</th><th>If it gets costly or stops working</th></tr>
+    <tr><td><strong>Speech recognition</strong> (browser Web Speech API; Chrome uses Google's service)</td><td>Free, no key, Telugu (te-IN) and English (en-IN)</td><td>Text and picture-grid input already work. Speech sits behind one adapter, so we can switch to <strong>Sarvam STT (~₹30 per audio hour)</strong>, <strong>Bhashini</strong> (Government of India) or self-hosted <strong>AI4Bharat IndicConformer</strong> (open source, MIT)</td></tr>
+    <tr><td><strong>Spoken replies</strong> (browser speechSynthesis)</td><td>Free; uses the phone's Telugu voice</td><td>No Telugu voice → large text is shown instead (never read by a wrong-language voice). Option: pre-recorded Telugu audio clips</td></tr>
+    <tr><td><strong>AI models</strong></td><td><strong>None.</strong> Triage is our own deterministic rules running in the browser</td><td>No model cost, no outage risk, works offline once loaded</td></tr>
+    <tr><td><strong>Hosting</strong></td><td>Static files (nginx / any free static host)</td><td>₹0 at 0, 100 or 1,000 users</td></tr>
+  </table>
+  <div class="foot"><span>Sarvam pricing: docs.sarvam.ai · IndicConformer: AI4Bharat (MIT)</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <h2>Launch plan: first users, then growth</h2>
+  <ol>
+    <li><strong>Validate (weeks 1–3):</strong> 10 interviews with Telugu families, including elderly people and caregivers. Voice tests with scripted scenarios. Two doctors review our rules on 30 test cases; target: zero emergencies sent home.</li>
+    <li><strong>First users through people they trust:</strong> partner with ASHA supervisors, NGOs and medical-college community-medicine departments in AP/TS. Run a supervised pilot in one district: 100 ASHAs, about 100,000 people.</li>
+    <li><strong>Meet users where they are:</strong> add WhatsApp voice notes and a phone-call (IVR) line for shared and basic phones, next to the web app.</li>
+    <li><strong>Grow with the public system:</strong> offer it to the state 104 helpline and NHM programmes. Free for users, funded by grants, CSR or programme partners.</li>
+    <li><strong>Before any real patient use:</strong> doctor sign-off, CDSCO medical-device-software guidance, and consent and retention under the DPDP Act.</li>
+  </ol>
+  <div class="foot"><span>Success targets: 0 emergency under-triage · ≥70% finish by voice alone in &lt;3 min · ≥80% repeat the next step correctly</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <h2>Why us: competition and edge</h2>
+  <div class="cols">
+    <div>
+      <p><strong>Others in the space</strong> (Jivi, Bharosa AI, Symtho, Gemini Live) also speak Telugu. Most are "AI doctor" chatbots or general assistants.</p>
+      <p><strong>None we found publish how they decide, or any clinical validation, for Indian-language triage.</strong></p>
+    </div>
+    <div class="box">
+      <p><strong>Our edge</strong></p>
+      <ul>
+        <li><strong>Transparent rules:</strong> every result shows <em>why</em>, so doctors can review and change them</li>
+        <li><strong>Safe by design:</strong> "don't know" goes to the safer pathway; 108 is always one tap away</li>
+        <li><strong>Telugu-first:</strong> dialect spellings, English mixing, negation</li>
+        <li><strong>Private:</strong> no server; nothing saved without consent</li>
+        <li><strong>Built for intermediaries:</strong> ASHA and clinic use, where it can be supervised</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Competitor claims are mostly self-reported (see docs/discovery/COMPETITOR_ANALYSIS.md)</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <h2>Main risk, stated honestly</h2>
+  <p class="lead"><strong>Unsafe reassurance:</strong> if speech recognition mishears a dialect, or a warning sign is missed, someone with a real emergency could be told to rest at home.</p>
+  <ul>
+    <li>Telugu speech recognition is unproven on noisy, accented, mixed-language audio.</li>
+    <li>Our rules are a simulation. They have not been checked by doctors yet.</li>
+  </ul>
+  <p><strong>How we reduce it:</strong></p>
+  <ul>
+    <li>The app always confirms what it heard.</li>
+    <li>Uncertain answers go to the safer pathway.</li>
+    <li>Emergencies short-circuit the questions.</li>
+    <li>108 is on every screen.</li>
+    <li>Everything is labelled SIMULATED.</li>
+  </ul>
+  <p><strong>Until doctors review it and regulatory clearance is in place, this is a demonstration, not a medical service.</strong></p>
+  <div class="foot"><span>SwasthyaVaani · Prototype – not medical advice · Emergency: 108</span><span>9</span></div>
+</section>
+
+</body>
+</html>

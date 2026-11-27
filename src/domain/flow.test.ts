@@ -61,6 +61,31 @@ describe('flow: describe and confirm', () => {
     expect(s.notice).toBe('notUnderstood')
   })
 
+  it('a transcript with only a negated red-flag symptom still continues (questions will ask it)', () => {
+    const s = run([...toDescribe, { type: 'TRANSCRIPT', text: 'ఛాతీ నొప్పి లేదు' }])
+    expect(s.step).toBe('confirm')
+    expect(s.negated).toEqual(['chest_pain'])
+    const s2 = flowReducer(s, { type: 'CONFIRM', ok: true })
+    expect(s2.step).toBe('followup')
+    expect(s2.question).toBe('breathing')
+  })
+
+  it('latches the icon grid once shown, until restart', () => {
+    const s1 = run([...toDescribe, { type: 'TRANSCRIPT', text: 'ఏమో' }])
+    expect(s1.showGrid).toBe(true)
+    const s2 = flowReducer(s1, { type: 'NOTICE', notice: 'silence' })
+    expect(s2.showGrid).toBe(true)
+    expect(flowReducer(s2, { type: 'RESTART' }).showGrid).toBe(false)
+    const s3 = run([...toDescribe, { type: 'SHOW_GRID' }])
+    expect(s3.showGrid).toBe(true)
+  })
+
+  it('shows the grid after three failures', () => {
+    const fail = { type: 'FAILURE', notice: 'noise' } as const
+    expect(run([...toDescribe, fail, fail]).showGrid).toBe(false)
+    expect(run([...toDescribe, fail, fail, fail]).showGrid).toBe(true)
+  })
+
   it('a tapped icon from the grid goes to confirm with that symptom', () => {
     const s = run([...toDescribe, { type: 'TAP_SYMPTOM', symptom: 'cough' }])
     expect(s.step).toBe('confirm')

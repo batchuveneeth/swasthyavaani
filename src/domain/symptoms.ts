@@ -65,6 +65,8 @@ const RAW_SYMPTOMS: SymptomDef[] = [
     id: 'breathing', emergency: true, icon: '🫁', label: { te: 'ఊపిరి ఇబ్బంది', en: 'Breathing difficulty' },
     variants: [
       'ఊపిరి ఆడటం లేదు', 'ఊపిరి ఆడట్లేదు', 'ఊపిరి ఆడడం లేదు', 'ఊపిరి అందడం లేదు', 'ఊపిరి అందట్లేదు',
+      'ఊపిరి ఆడటంలేదు', 'ఊపిరి ఆడడంలేదు', 'ఊపిరి అందటం లేదు', 'ఊపిరి అందటంలేదు', 'ఊపిరి సరిగా ఆడటం లేదు', 'ఊపిరి సరిగ్గా ఆడటం లేదు',
+      'hard to breathe', 'difficult to breathe', 'unable to breathe', 'not able to breathe', 'not breathing',
       'ఊపిరి ఇబ్బంది', 'ఊపిరి కష్టం', 'ఊపిరి తీసుకోవడం కష్టం', 'శ్వాస తీసుకోవడం కష్టం', 'శ్వాస ఇబ్బంది', 'ఆయాసం',
       'breathing problem', 'breathing difficulty', 'breathing trouble', 'difficulty breathing', 'trouble breathing',
       "can't breathe", 'cannot breathe', 'short of breath', 'shortness of breath', 'breathless', 'breathlessness',
@@ -74,13 +76,17 @@ const RAW_SYMPTOMS: SymptomDef[] = [
     id: 'chest_pain', emergency: true, icon: '💔', label: { te: 'ఛాతీ నొప్పి / బరువు', en: 'Chest pain / heaviness' },
     variants: [
       'ఛాతీ నొప్పి', 'ఛాతి నొప్పి', 'ఛాతీలో నొప్పి', 'ఛాతిలో నొప్పి', 'ఛాతీ బరువు', 'ఛాతీలో బరువు', 'ఛాతిలో బరువు',
-      'గుండె నొప్పి', 'గుండెలో నొప్పి', 'గుండెలో బరువు', 'గుండె బరువు', 'గుండె పట్టేసినట్లు',
-      'chest pain', 'chest heaviness', 'chest tightness', 'heavy chest', 'heart pain',
+      'గుండె నొప్పి', 'గుండెలో నొప్పి', 'గుండెలో బరువు', 'గుండె బరువు', 'గుండె పట్టేసినట్లు', 'గుండెపోటు', 'గుండె పోటు',
+      'chest pain', 'chest heaviness', 'chest tightness', 'heavy chest', 'heart pain', 'heart attack',
     ],
   },
   {
     id: 'fainting', emergency: true, icon: '😶', label: { te: 'స్పృహ తప్పడం', en: 'Fainting / unconscious' },
-    variants: ['స్పృహ తప్ప', 'స్పృహ లేదు', 'స్పృహ కోల్పో', 'స్పృహలో లేరు', 'కళ్ళు తిరిగి పడిపో', 'కళ్లు తిరిగి పడిపో', 'fainted', 'fainting', 'faint', 'unconscious', 'passed out'],
+    variants: [
+      'స్పృహ తప్ప', 'స్పృహ లేదు', 'స్పృహ కోల్పో', 'స్పృహలో లేరు', 'స్పృహలో లేడు', 'స్పృహలో లేదు', 'స్పృహ లేకుండా',
+      'కళ్ళు తిరిగి పడిపో', 'కళ్లు తిరిగి పడిపో', 'పలకడం లేదు',
+      'fainted', 'fainting', 'faint', 'unconscious', 'passed out', 'not responding', 'unresponsive',
+    ],
   },
   {
     id: 'seizure', emergency: true, icon: '⚡', label: { te: 'ఫిట్స్ / మూర్ఛ', en: 'Seizure / fits' },
@@ -110,6 +116,20 @@ const RAW_SYMPTOMS: SymptomDef[] = [
     id: 'severe_injury', emergency: true, icon: '🚑', label: { te: 'తీవ్రమైన గాయం / కాలిన గాయం', en: 'Severe injury / burn' },
     variants: ['తీవ్ర గాయం', 'తీవ్రమైన గాయం', 'పెద్ద గాయం', 'కాలిన గాయ', 'కాలిపోయ', 'యాక్సిడెంట్', 'ప్రమాదం జరిగ', 'severe injury', 'burn', 'burns', 'accident'],
   },
+  {
+    id: 'stroke', emergency: true, icon: '🧠', label: { te: 'పక్షవాతం లక్షణాలు (ఒక వైపు బలహీనత)', en: 'Stroke signs (one-sided weakness)' },
+    variants: [
+      'పక్షవాతం', 'చేయి పడిపోయ', 'కాలు పడిపోయ', 'చెయ్యి పడిపోయ', 'చచ్చుబడ',
+      'stroke', 'paralysis', 'paralysed', 'paralyzed', 'suddenly weak', 'one side weak', 'one-sided weakness', 'arm weakness',
+    ],
+  },
+  {
+    id: 'self_harm', emergency: true, icon: '🆘', label: { te: 'తనకు హాని చేసుకోవాలనే ఆలోచనలు', en: 'Thoughts of self-harm' },
+    variants: [
+      'చనిపోవాలని', 'చచ్చిపోవాలని', 'ఆత్మహత్య', 'బతకాలని లేదు', 'బ్రతకాలని లేదు',
+      'kill myself', 'suicide', 'suicidal', 'end my life', 'want to die', 'self harm', 'hurt myself',
+    ],
+  },
 ]
 
 export const SYMPTOMS: readonly SymptomDef[] = RAW_SYMPTOMS.map((s) => ({
@@ -121,6 +141,18 @@ export const SYMPTOM_BY_ID = Object.fromEntries(SYMPTOMS.map((s) => [s.id, s])) 
 
 export function isEmergencySymptom(id: SymptomId): boolean {
   return SYMPTOM_BY_ID[id].emergency
+}
+
+/** Emergency signs the follow-up questions always ask about again (breathing; chest/dizziness/fainting). */
+const REASKED_BY_FOLLOWUP: ReadonlySet<SymptomId> = new Set(['breathing', 'chest_pain', 'dizziness', 'fainting'])
+
+/**
+ * Whether a negation word may cancel this symptom. Safety rule: an emergency sign that no later
+ * question re-asks (bleeding, fits, snake bite, poison, stroke, severe injury, self-harm) is never
+ * dropped because of a nearby "లేదు"/"no"; a false alarm is safer than a missed emergency.
+ */
+export function isNegatable(id: SymptomId): boolean {
+  return !SYMPTOM_BY_ID[id].emergency || REASKED_BY_FOLLOWUP.has(id)
 }
 
 /** Icons shown when voice keeps failing (3 failures, unsupported browser, not understood). */

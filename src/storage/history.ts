@@ -46,20 +46,59 @@ function isSessionRecord(v: unknown): v is SessionRecord {
   )
 }
 
-/** Saved sessions, newest first. Corrupt data is copied to a backup key, never silently dropped. */
+/** Single backup slot for unreadable data (overwritten, so health data does not pile up). */
+export const BACKUP_KEY = `${HISTORY_KEY}.corrupt`
+
+function backUp(storage: Storage, raw: string): void {
+  try {
+    storage.setItem(BACKUP_KEY, raw)
+  } catch (err) {
+    console.warn('[SwasthyaVaani] could not back up unreadable history', err)
+  }
+}
+
+/**
+ * Saved sessions, newest first. Invalid records are dropped individually; the original data is
+ * kept in one backup key rather than silently lost. Never throws.
+ */
 export function loadHistory(storage: Storage | null = defaultStorage()): SessionRecord[] {
   if (!storage) return []
-  const raw = storage.getItem(HISTORY_KEY)
-  if (raw === null) return []
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (Array.isArray(parsed) && parsed.every(isSessionRecord)) return parsed
-  } catch {
-    // fall through to backup
+    const raw = storage.getItem(HISTORY_KEY)
+    if (raw === null) return []
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(raw)
+    } catch {
+      parsed = null
+    }
+    if (!Array.isArray(parsed)) {
+      backUp(storage, raw)
+      storage.removeItem(HISTORY_KEY)
+      return []
+    }
+    const valid = parsed.filter(isSessionRecord)
+    if (valid.length !== parsed.length) {
+      backUp(storage, raw)
+      storage.setItem(HISTORY_KEY, JSON.stringify(valid))
+    }
+    return valid
+  } catch (err) {
+    console.warn('[SwasthyaVaani] could not read history', err)
+    return []
   }
-  storage.setItem(`${HISTORY_KEY}.corrupt-${Date.now()}`, raw)
-  storage.removeItem(HISTORY_KEY)
-  return []
+}
+
+/** Removes one session (e.g. an emergency that was misheard). */
+export function removeSession(id: string, storage: Storage | null = defaultStorage()): StorageResult {
+  if (!storage) return { ok: false }
+  try {
+    const next = loadHistory(storage).filter((r) => r.id !== id)
+    storage.setItem(HISTORY_KEY, JSON.stringify(next))
+    return { ok: true }
+  } catch {
+    return { ok: false }
+  }
 }
 
 /** Saves a session only when the user consented. Never throws. */
