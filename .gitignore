@@ -1,0 +1,17 @@
+# Stack-specific entries are added in Phase 03/04.
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+
+# Vite / test outputs (Phase 03 stack)
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local tool folders
+.serena/
