@@ -1,0 +1,17 @@
+:root {
+  --bg: #fffbf5;
+  --surface: #ffffff;
+  --text: #1a1a1a;
+  --text-muted: #4a4a4a;
+  --primary: #0b57d0;
+  --emergency: #b3261e;
+  --urgent: #c2410c;
+  --nonurgent: #1b5e20;
+  --focus: #000000;
+  --radius: 16px;
+  font-family: 'Noto Sans Telugu', system-ui, sans-serif;
+  font-size: 20px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg);
+}
