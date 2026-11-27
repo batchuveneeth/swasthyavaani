@@ -1,6 +1,6 @@
 import { containsTerm, isLatin, latinWordRegex, normalize } from './normalize'
 import { extractDuration, extractSeverity } from './parser'
-import type { Duration, Patient, Severity, YesNo } from './types'
+import type { Duration, Patient, Severity, SymptomId, YesNo } from './types'
 
 const UNKNOWN_TERMS = ['తెలియదు', 'తెలీదు', 'తెలియట్లేదు', 'తెలియడం లేదు', 'చెప్పలేను', "don't know", 'dont know', 'do not know', 'not sure', 'no idea', 'unknown', 'telidu', 'teliyadu', 'theliyadu']
 // 'అవున' is a stem: matches అవును and the polite అవునండి (the final vowel changes)
@@ -68,7 +68,24 @@ export function interpretSeverity(raw: string): Severity | 'unknown' | null {
   return extractSeverity(text) ?? null
 }
 
-const REPLAY_TERMS = ['మళ్లీ', 'మళ్ళీ', 'repeat', 'again', 'replay', 'malli', 'once more']
+const PAIN_LOCATION_TERMS: [SymptomId, string[]][] = [
+  ['chest_pain', ['ఛాతీ', 'ఛాతి', 'గుండె', 'chest', 'heart']],
+  ['stomach_pain', ['కడుపు', 'పొట్ట', 'stomach', 'belly', 'abdomen']],
+  ['headache', ['తల', 'head']],
+  ['body_pain', ['ఒళ్ళ', 'ఒళ్ల', 'ఒంటి', 'కీళ్ల', 'body', 'joints']],
+]
+
+/** Where the pain is, when the user first said only "నొప్పి". Chest is checked first (most serious). */
+export function interpretPainLocation(raw: string): SymptomId | null {
+  const text = normalize(raw)
+  if (!text) return null
+  for (const [id, terms] of PAIN_LOCATION_TERMS) {
+    if (terms.some((t) => containsTerm(text, t))) return id
+  }
+  return null
+}
+
+const REPLAY_TERMS =['మళ్లీ', 'మళ్ళీ', 'repeat', 'again', 'replay', 'malli', 'once more']
 
 export function isReplayCommand(raw: string): boolean {
   const text = normalize(raw)

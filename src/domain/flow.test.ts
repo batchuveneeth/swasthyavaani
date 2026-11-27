@@ -141,6 +141,12 @@ describe('flow: failures, demo, restart', () => {
     expect(s.patient).toBeNull()
   })
 
+  it('revoking consent (after "Delete my data") stops future saving but keeps the screen', () => {
+    const s = run([{ type: 'CONSENT', granted: true }, { type: 'REVOKE_CONSENT' }])
+    expect(s.consent).toBe(false)
+    expect(s.step).toBe('who')
+  })
+
   it('"misheard" on an emergency result goes back to describe', () => {
     const s = run([...toDescribe, { type: 'TRANSCRIPT', text: 'ఛాతీ నొప్పి' }, { type: 'BACK_TO_DESCRIBE' }])
     expect(s.step).toBe('describe')

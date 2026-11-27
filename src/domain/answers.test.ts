@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   interpretDuration,
+  interpretPainLocation,
   interpretPatient,
   interpretSeverity,
   interpretYesNo,
@@ -67,6 +68,24 @@ describe('interpretDuration / interpretSeverity', () => {
     expect(interpretSeverity('ఎక్కువ')).toBe('severe')
     expect(interpretSeverity('తెలియదు')).toBe('unknown')
     expect(interpretSeverity('ఏమో')).toBeNull()
+  })
+})
+
+describe('interpretPainLocation', () => {
+  it.each([
+    ['తలలో', 'headache'],
+    ['కడుపులో', 'stomach_pain'],
+    ['పొట్ట', 'stomach_pain'],
+    ['ఛాతీలో', 'chest_pain'],
+    ['గుండె దగ్గర', 'chest_pain'],
+    ['ఒళ్ళంతా', 'body_pain'],
+    ['chest', 'chest_pain'],
+  ])('%s → %s', (text, expected) => {
+    expect(interpretPainLocation(text)).toBe(expected)
+  })
+
+  it('returns null when no body part is recognised', () => {
+    expect(interpretPainLocation('ఏమో')).toBeNull()
   })
 })
 

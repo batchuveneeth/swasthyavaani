@@ -44,6 +44,7 @@ export interface FlowState {
 
 export type FlowEvent =
   | { type: 'CONSENT'; granted: boolean }
+  | { type: 'REVOKE_CONSENT' }
   | { type: 'PATIENT'; patient: Patient }
   | { type: 'TRANSCRIPT'; text: string }
   | { type: 'TAP_SYMPTOM'; symptom: SymptomId }
@@ -58,6 +59,8 @@ export type FlowEvent =
   | { type: 'LOAD_DEMO'; scenario: DemoId }
   | { type: 'BACK_TO_DESCRIBE' }
   | { type: 'RESTART' }
+
+export type AnswerEvent = Extract<FlowEvent, { type: 'ANSWER' }>
 
 export const MAX_FAILURES_BEFORE_GRID = 3
 
@@ -121,6 +124,9 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
   switch (event.type) {
     case 'CONSENT':
       return { ...state, consent: event.granted, step: 'who', notice: null }
+
+    case 'REVOKE_CONSENT':
+      return { ...state, consent: false }
 
     case 'PATIENT':
       return { ...state, patient: event.patient, step: 'describe', notice: null }
