@@ -73,6 +73,18 @@ const UI = {
   demoTitle: { te: 'డెమో దృశ్యాలు (SIMULATED)', en: 'Demo scenarios (SIMULATED)' },
   demoHint: { te: 'మైక్ లేకుండా ప్రతి మార్గాన్ని చూడండి', en: 'See every pathway without a microphone' },
   close: { te: 'మూసివేయి', en: 'Close' },
+  brandSub: { te: 'మీ ఆరోగ్య సహాయి', en: 'Your health helper' },
+  progressLabel: { te: 'పురోగతి', en: 'Progress' },
+  howTitle: { te: 'ఇది ఎలా పనిచేస్తుంది', en: 'How it works' },
+  how1: { te: 'మీ ఇబ్బంది చెప్పండి', en: 'Say what is wrong' },
+  how2: { te: 'చిన్న ప్రశ్నలకు జవాబివ్వండి', en: 'Answer a few questions' },
+  how3: { te: 'తదుపరి అడుగు తెలుసుకోండి', en: 'Know your next step' },
+  orType: { te: 'లేదా ఇక్కడ టైప్ చేయండి', en: 'Or type here' },
+  showPictures: { te: 'బొమ్మలతో ఎంచుకోండి', en: 'Choose from pictures' },
+  hidePictures: { te: 'బొమ్మలు దాచు', en: 'Hide pictures' },
+  whatNow: { te: 'ఇప్పుడు ఏం చేయాలి?', en: 'What to do now' },
+  tapMic: { te: 'మైక్ నొక్కి మాట్లాడండి', en: 'Tap the mic and speak' },
+  vaaniSpeaking: { te: 'వాణి మాట్లాడుతోంది…', en: 'Vaani is speaking…' },
   listenNow: { te: 'వినండి', en: 'Listen' },
   teleManas: {
     te: 'మానసిక ఆరోగ్య సహాయం: Tele-MANAS 14416 (ఉచితం, 24 గంటలు)',
@@ -86,6 +98,15 @@ export type UiKey = keyof typeof UI
 export function t(lang: Lang, key: UiKey, params: Record<string, string | number> = {}): string {
   return UI[key][lang].replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`))
 }
+
+/** Journey steps shown in the header progress tracker. */
+export const STEP_LABELS: Dict[] = [
+  { te: 'ఎవరికి', en: 'Who' },
+  { te: 'చెప్పండి', en: 'Describe' },
+  { te: 'సరిచూడండి', en: 'Check' },
+  { te: 'ప్రశ్నలు', en: 'Questions' },
+  { te: 'సలహా', en: 'Guidance' },
+]
 
 export const PATIENT_LABELS: Record<Patient, Dict & { icon: string }> = {
   self: { icon: '🙋', te: 'నాకు', en: 'Me' },

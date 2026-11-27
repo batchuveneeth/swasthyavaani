@@ -1,42 +1,106 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  Check,
+  ChevronDown,
+  Clapperboard,
+  HeartPulse,
+  Info,
+  Languages,
+  Mic,
+  PhoneCall,
+  ShieldCheck,
+  Siren,
+  Square,
+  Stethoscope,
+  TriangleAlert,
+} from 'lucide-react'
 import { DEMO_SCENARIOS } from '../domain/demo'
-import type { NoticeId } from '../domain/flow'
+import type { NoticeId, Step } from '../domain/flow'
 import { GRID_SYMPTOMS, SYMPTOM_BY_ID } from '../domain/symptoms'
-import type { DemoId, Lang, SymptomId, TriageResult } from '../domain/types'
-import { DEMO_LABELS, NOTICES, TIERS, reasonText, symptomLabel, t } from '../i18n/strings'
+import type { DemoId, Lang, SymptomId, Tier, TriageResult } from '../domain/types'
+import { DEMO_LABELS, NOTICES, STEP_LABELS, TIERS, reasonText, symptomLabel, t } from '../i18n/strings'
+
+// ---------------------------------------------------------------- brand & header
+
+export function LogoMark() {
+  return (
+    <span className="logo" aria-hidden="true">
+      <HeartPulse size={24} strokeWidth={2.4} />
+    </span>
+  )
+}
 
 export function Call108({ lang, size = 'normal' }: { lang: Lang; size?: 'compact' | 'normal' | 'big' }) {
   return (
     <a className={`call108 call108-${size}`} href="tel:108" aria-label={t(lang, 'call108')}>
-      <span aria-hidden="true">📞</span> {size === 'compact' ? '108' : t(lang, 'call108')}
+      <PhoneCall size={size === 'big' ? 30 : 18} strokeWidth={2.4} aria-hidden="true" />
+      <span>{size === 'compact' ? '108' : t(lang, 'call108')}</span>
     </a>
   )
 }
 
-export function Header({ lang, onToggleLang, onOpenDemo }: { lang: Lang; onToggleLang: () => void; onOpenDemo: () => void }) {
+const STEP_INDEX: Record<Step, number> = { welcome: -1, who: 0, describe: 1, confirm: 2, clarify: 2, followup: 3, result: 4 }
+
+export function Stepper({ step, lang }: { step: Step; lang: Lang }) {
+  const current = STEP_INDEX[step]
+  if (current < 0) return null
+  return (
+    <ol className="stepper" aria-label={t(lang, 'progressLabel')}>
+      {STEP_LABELS.map((label, i) => (
+        <li key={label.en} className={i < current ? 'done' : i === current ? 'current' : ''} aria-current={i === current ? 'step' : undefined}>
+          <span className="step-dot">{i < current ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : i + 1}</span>
+          <span className="step-label">{label[lang]}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function Header({
+  lang,
+  step,
+  onToggleLang,
+  onOpenDemo,
+}: {
+  lang: Lang
+  step: Step
+  onToggleLang: () => void
+  onOpenDemo: () => void
+}) {
   return (
     <header className="header">
       <p className="banner" role="note">
+        <ShieldCheck size={14} aria-hidden="true" />
         <span>{t(lang, 'banner')}</span> <span className="tag">{t(lang, 'simulated')}</span>
       </p>
       <div className="header-row">
-        <h1 className="brand">
-          <span lang="te">స్వాస్థ్యవాణి</span>
-          {lang === 'en' && <span className="brand-en"> · SwasthyaVaani</span>}
-        </h1>
+        <div className="brand">
+          <LogoMark />
+          <div className="brand-text">
+            <h1 className="brand-name">
+              <span lang="te">స్వాస్థ్యవాణి</span>
+            </h1>
+            <span className="brand-sub">{t(lang, 'brandSub')}</span>
+          </div>
+        </div>
         <div className="header-actions">
-          <button type="button" className="chip-btn" onClick={onToggleLang} aria-label={t(lang, 'langSwitchLabel')}>
-            {t(lang, 'langSwitch')}
+          <button type="button" className="pill-btn" onClick={onToggleLang} aria-label={t(lang, 'langSwitchLabel')}>
+            <Languages size={16} aria-hidden="true" />
+            <span>{lang === 'te' ? 'EN' : 'తె'}</span>
           </button>
-          <button type="button" className="chip-btn" onClick={onOpenDemo}>
-            <span aria-hidden="true">🎬</span> {t(lang, 'demo')}
+          <button type="button" className="pill-btn pill-demo" onClick={onOpenDemo} aria-label={t(lang, 'demo')}>
+            <Clapperboard size={16} aria-hidden="true" />
+            <span>{t(lang, 'demo')}</span>
           </button>
           <Call108 lang={lang} size="compact" />
         </div>
       </div>
+      <Stepper step={step} lang={lang} />
     </header>
   )
 }
+
+// ---------------------------------------------------------------- assistant
 
 /** Screen heading that takes focus when the screen appears (screen readers announce the new step). */
 export function ScreenTitle({ children }: { children: ReactNode }) {
@@ -51,6 +115,79 @@ export function ScreenTitle({ children }: { children: ReactNode }) {
   )
 }
 
+export function SoundBars({ className = '' }: { className?: string }) {
+  return (
+    <span className={`bars ${className}`} aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  )
+}
+
+/** "Vaani", the assistant: an animated avatar plus a speech bubble that holds the screen's question. */
+export function Assistant({
+  title,
+  speaking,
+  listening,
+  hero = false,
+  children,
+}: {
+  title: ReactNode
+  speaking: boolean
+  listening: boolean
+  hero?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <div className={`assistant ${hero ? 'assistant-hero' : ''}`}>
+      <div className={`avatar ${speaking ? 'is-speaking' : ''} ${listening ? 'is-listening' : ''}`} aria-hidden="true">
+        <span className="avatar-ring" />
+        <span className="avatar-face">
+          <HeartPulse size={hero ? 40 : 26} strokeWidth={2.2} />
+        </span>
+      </div>
+      <div className="bubble">
+        <ScreenTitle>{title}</ScreenTitle>
+        {children}
+        {speaking && <SoundBars className="bubble-bars" />}
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- inputs
+
+export type Tone = 'primary' | 'good' | 'warn' | 'danger' | 'neutral' | 'mid'
+
+/** Large tappable answer card with an icon. */
+export function Tile({
+  icon,
+  label,
+  onClick,
+  tone = 'neutral',
+  testId,
+  wide = false,
+}: {
+  icon: ReactNode
+  label: string
+  onClick: () => void
+  tone?: Tone
+  testId?: string
+  wide?: boolean
+}) {
+  return (
+    <button type="button" className={`tile tone-${tone} ${wide ? 'tile-wide' : ''}`} onClick={onClick} data-testid={testId}>
+      <span className="tile-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="tile-label">{label}</span>
+    </button>
+  )
+}
+
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
 export function BigButton({
@@ -60,7 +197,7 @@ export function BigButton({
   variant = 'secondary',
   testId,
 }: {
-  icon?: string
+  icon?: ReactNode
   label: string
   onClick: () => void
   variant?: Variant
@@ -78,20 +215,43 @@ export function BigButton({
   )
 }
 
-export function MicButton({ lang, listening, onClick }: { lang: Lang; listening: boolean; onClick: () => void }) {
+export function MicButton({
+  lang,
+  listening,
+  onClick,
+  giant = false,
+}: {
+  lang: Lang
+  listening: boolean
+  onClick: () => void
+  giant?: boolean
+}) {
   return (
-    <button
-      type="button"
-      className={`mic ${listening ? 'listening' : ''}`}
-      aria-pressed={listening}
-      onClick={onClick}
-      data-testid="mic"
-    >
-      <span className="mic-icon" aria-hidden="true">
-        🎤
+    <div className={`mic-wrap ${giant ? 'mic-wrap-giant' : ''}`}>
+      <button
+        type="button"
+        className={`mic ${giant ? 'mic-giant' : ''} ${listening ? 'listening' : ''}`}
+        aria-pressed={listening}
+        aria-label={listening ? t(lang, 'micListening') : t(lang, 'micSpeak')}
+        onClick={onClick}
+        data-testid="mic"
+      >
+        <span className="mic-pulse" aria-hidden="true" />
+        <span className="mic-pulse delay" aria-hidden="true" />
+        {listening ? <Square size={giant ? 40 : 26} fill="currentColor" aria-hidden="true" /> : <Mic size={giant ? 56 : 28} strokeWidth={2.2} aria-hidden="true" />}
+      </button>
+      <span className="mic-caption">
+        {listening ? (
+          <>
+            <SoundBars className="mic-bars" /> {t(lang, 'micListening')}
+          </>
+        ) : giant ? (
+          t(lang, 'tapMic')
+        ) : (
+          t(lang, 'micSpeak')
+        )}
       </span>
-      <span className="mic-label">{listening ? t(lang, 'micListening') : t(lang, 'micSpeak')}</span>
-    </button>
+    </div>
   )
 }
 
@@ -115,12 +275,14 @@ export function VoiceBar({
       <MicButton lang={lang} listening={listening} onClick={onMic} />
       {listening && interim && (
         <p className="heard" aria-live="polite">
-          {t(lang, 'heard')} <span lang={lang}>{interim}</span>
+          {t(lang, 'heard')} <span lang={lang}>“{interim}”</span>
         </p>
       )}
     </div>
   )
 }
+
+// ---------------------------------------------------------------- feedback
 
 const ERROR_NOTICES: ReadonlySet<NoticeId> = new Set([
   'noise',
@@ -138,25 +300,36 @@ export function Notice({ notice, lang }: { notice: NoticeId | null; lang: Lang }
   const isError = ERROR_NOTICES.has(notice)
   return (
     <p className={`notice ${isError ? 'notice-error' : 'notice-info'}`} role={isError ? 'alert' : 'status'} data-testid="notice">
-      <span aria-hidden="true">{isError ? '⚠️' : 'ℹ️'}</span> {NOTICES[notice][lang]}
+      {isError ? <TriangleAlert size={22} aria-hidden="true" /> : <Info size={22} aria-hidden="true" />}
+      <span>{NOTICES[notice][lang]}</span>
     </p>
   )
 }
 
-export function IconGrid({ lang, onTap }: { lang: Lang; onTap: (s: SymptomId) => void }) {
+export function IconGrid({ lang, onTap, forceOpen }: { lang: Lang; onTap: (s: SymptomId) => void; forceOpen: boolean }) {
+  const [open, setOpen] = useState(false)
+  const shown = forceOpen || open
   return (
     <section className="grid-section" aria-label={t(lang, 'gridTitle')}>
-      <p className="grid-title">{t(lang, 'gridTitle')}</p>
-      <div className="grid" data-testid="icon-grid">
-        {GRID_SYMPTOMS.map((id) => (
-          <button key={id} type="button" className="grid-item" onClick={() => onTap(id)}>
-            <span className="icon" aria-hidden="true">
-              {SYMPTOM_BY_ID[id].icon}
-            </span>
-            <span>{symptomLabel(id, lang)}</span>
-          </button>
-        ))}
-      </div>
+      {!forceOpen && (
+        <button type="button" className={`reveal-btn ${open ? 'open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          <span>{open ? t(lang, 'hidePictures') : t(lang, 'showPictures')}</span>
+          <ChevronDown size={20} aria-hidden="true" />
+        </button>
+      )}
+      {forceOpen && <p className="grid-title">{t(lang, 'gridTitle')}</p>}
+      {shown && (
+        <div className="grid" data-testid="icon-grid">
+          {GRID_SYMPTOMS.map((id, i) => (
+            <button key={id} type="button" className="grid-item" style={{ animationDelay: `${i * 35}ms` }} onClick={() => onTap(id)}>
+              <span className="grid-emoji" aria-hidden="true">
+                {SYMPTOM_BY_ID[id].icon}
+              </span>
+              <span>{symptomLabel(id, lang)}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
@@ -174,9 +347,12 @@ export function SymptomChips({
 }) {
   return (
     <ul className="chips" aria-label={t(lang, 'sumSymptoms')}>
-      {symptoms.map((id) => (
-        <li key={id} className="chip">
-          <span aria-hidden="true">{SYMPTOM_BY_ID[id].icon}</span> {symptomLabel(id, lang)}
+      {symptoms.map((id, i) => (
+        <li key={id} className="chip" style={{ animationDelay: `${i * 60}ms` }}>
+          <span className="chip-emoji" aria-hidden="true">
+            {SYMPTOM_BY_ID[id].icon}
+          </span>
+          <span>{symptomLabel(id, lang)}</span>
           <button
             type="button"
             className="chip-remove"
@@ -192,18 +368,21 @@ export function SymptomChips({
   )
 }
 
-export function TierCard({ result, lang }: { result: TriageResult; lang: Lang }) {
+const TIER_ICONS: Record<Tier, typeof Siren> = { emergency: Siren, urgent: Stethoscope, nonurgent: ShieldCheck }
+
+/** Big coloured result card. Holds the screen heading so the result is announced once. */
+export function TierHero({ result, lang }: { result: TriageResult; lang: Lang }) {
   const tier = TIERS[result.tier]
+  const Icon = TIER_ICONS[result.tier]
   return (
     <section className={`tier tier-${result.tier}`} data-testid={`tier-${result.tier}`}>
-      {/* No aria-live: the focused screen heading already announces the result */}
-      <p className="tier-title">
-        <span className="tier-icon" aria-hidden="true">
-          {tier.icon}
-        </span>{' '}
-        {tier.title[lang]}
-      </p>
-      <p className="tier-message">{tier.message[lang]}</p>
+      <span className="tier-icon" aria-hidden="true">
+        <Icon size={40} strokeWidth={2.2} />
+      </span>
+      <div className="tier-text">
+        <ScreenTitle>{tier.title[lang]}</ScreenTitle>
+        <p className="tier-message">{tier.message[lang]}</p>
+      </div>
     </section>
   )
 }
@@ -211,7 +390,10 @@ export function TierCard({ result, lang }: { result: TriageResult; lang: Lang })
 export function WhyPanel({ result, lang }: { result: TriageResult; lang: Lang }) {
   return (
     <details className="why" data-testid="why">
-      <summary>{t(lang, 'why')}</summary>
+      <summary>
+        <Info size={20} aria-hidden="true" /> {t(lang, 'why')}
+        <ChevronDown className="why-chevron" size={20} aria-hidden="true" />
+      </summary>
       <ul>
         {result.reasons.map((r) => (
           <li key={`${r.id}-${r.symptom ?? ''}`}>{reasonText(r, lang)}</li>
@@ -221,6 +403,8 @@ export function WhyPanel({ result, lang }: { result: TriageResult; lang: Lang })
     </details>
   )
 }
+
+const DEMO_TIER: Record<DemoId, Tier> = { emergency: 'emergency', urgent: 'urgent', nonurgent: 'nonurgent', negation: 'nonurgent' }
 
 export function DemoPanel({
   lang,
@@ -248,22 +432,33 @@ export function DemoPanel({
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
       >
+        <span className="sheet-handle" aria-hidden="true" />
         <div className="demo-head">
-          <h2 id="demo-title">{t(lang, 'demoTitle')}</h2>
-          <button type="button" className="chip-btn" onClick={onClose} ref={closeRef}>
+          <h2 id="demo-title">
+            <Clapperboard size={22} aria-hidden="true" /> {t(lang, 'demoTitle')}
+          </h2>
+          <button type="button" className="pill-btn" onClick={onClose} ref={closeRef}>
             {t(lang, 'close')}
           </button>
         </div>
         <p className="small">{t(lang, 'demoHint')}</p>
-        {DEMO_SCENARIOS.map((d) => (
-          <button key={d.id} type="button" className="demo-item" onClick={() => onPick(d.id)} data-testid={`demo-${d.id}`}>
-            <strong>{DEMO_LABELS[d.id][lang]}</strong>
-            <span lang="te">“{d.transcript}”</span>
-            <span className="subtitle" lang="en">
-              {d.subtitle}
-            </span>
-          </button>
-        ))}
+        {DEMO_SCENARIOS.map((d) => {
+          const Icon = TIER_ICONS[DEMO_TIER[d.id]]
+          return (
+            <button key={d.id} type="button" className={`demo-item demo-${DEMO_TIER[d.id]}`} onClick={() => onPick(d.id)} data-testid={`demo-${d.id}`}>
+              <span className="demo-icon" aria-hidden="true">
+                <Icon size={22} />
+              </span>
+              <span className="demo-body">
+                <strong>{DEMO_LABELS[d.id][lang]}</strong>
+                <span lang="te">“{d.transcript}”</span>
+                <span className="subtitle" lang="en">
+                  {d.subtitle}
+                </span>
+              </span>
+            </button>
+          )
+        })}
       </div>
     </div>
   )

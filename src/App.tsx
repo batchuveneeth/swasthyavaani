@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { Volume2, VolumeX } from 'lucide-react'
 import {
   interpretDuration,
   interpretPainLocation,
@@ -37,6 +38,8 @@ export default function App() {
   const [controller] = useState(() => new VoiceController(createSpeechAdapter()))
   const [voiceAvailable, setVoiceAvailable] = useState<boolean | null>(null)
   const [audioBlocked, setAudioBlocked] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+  const speakSeq = useRef(0)
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState('')
   const [draft, setDraft] = useState('')
@@ -104,7 +107,11 @@ export default function App() {
   const sayThenListen = useCallback(
     async (sentences: string[], listenAfter: boolean) => {
       const { speechLang: sl, voiceAvailable: va } = latest.current
-      const res = await controller.say(va ? sentences : [], sl)
+      const toSay = va ? sentences : []
+      const id = ++speakSeq.current
+      if (toSay.length > 0) setSpeaking(true) // drives Vaani's speaking animation
+      const res = await controller.say(toSay, sl)
+      if (id === speakSeq.current) setSpeaking(false)
       if (res.blocked) {
         setAudioBlocked(true)
         return
@@ -261,7 +268,9 @@ export default function App() {
   // ---- user actions ----
   const stopVoice = () => {
     listenSeq.current++
+    speakSeq.current++
     setListening(false)
+    setSpeaking(false)
     controller.stopListening()
     controller.cancelSpeech()
   }
@@ -352,7 +361,7 @@ export default function App() {
     void sayThenListen(promptSentences(state, lang), true)
   }
 
-  const voice: VoiceProps = { available: recognitionSupported, listening, interim, onMic }
+  const voice: VoiceProps = { available: recognitionSupported, listening, speaking, interim, onMic }
   const showGrid = state.showGrid || !recognitionSupported || micBlocked
   // Explain on screen why the mic is missing.
   const notice = state.notice ?? (!recognitionSupported && state.step === 'describe' ? 'unsupported' : null)
@@ -360,18 +369,18 @@ export default function App() {
   return (
     <div className="app" lang={lang}>
       <div className="app-body" inert={demoOpen}>
-        <Header lang={lang} onToggleLang={onToggleLang} onOpenDemo={onOpenDemo} />
+        <Header lang={lang} step={state.step} onToggleLang={onToggleLang} onOpenDemo={onOpenDemo} />
         <main className="main">
           {voiceAvailable === false && (
-            <p className="voice-note small" data-testid="voice-missing">
-              🔇 {t(lang, 'voiceMissing')}
+            <p className="voice-note" data-testid="voice-missing">
+              <VolumeX size={16} aria-hidden="true" /> {t(lang, 'voiceMissing')}
             </p>
           )}
           {audioBlocked && voiceAvailable && (
             <div className="notice notice-info audio-blocked" role="status" data-testid="audio-blocked">
-              <span>🔇 {AUDIO_BLOCKED[lang]}</span>
-              <button type="button" className="chip-btn" onClick={onListenNow}>
-                <span aria-hidden="true">🔊</span> {t(lang, 'listenNow')}
+              <span>{AUDIO_BLOCKED[lang]}</span>
+              <button type="button" className="pill-btn pill-primary" onClick={onListenNow}>
+                <Volume2 size={18} aria-hidden="true" /> {t(lang, 'listenNow')}
               </button>
             </div>
           )}
