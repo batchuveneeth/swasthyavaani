@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import { parseTranscript } from './parser'
+
+describe('parseTranscript: symptoms', () => {
+  it.each([
+    ['జ్వరం', 'fever'],
+    ['జ్వరము', 'fever'],
+    ['ఫీవర్', 'fever'],
+    ['నాకు fever గా ఉంది', 'fever'],
+    ['తలనొప్పిగా ఉంది', 'headache'],
+    ['తల నొప్పి', 'headache'],
+    ['headache', 'headache'],
+    ['దగ్గు వస్తోంది', 'cough'],
+    ['కడుపులో నొప్పి', 'stomach_pain'],
+    ['వాంతులు అవుతున్నాయి', 'vomiting'],
+    ['loose motions', 'diarrhoea'],
+    ['పాము కరిచింది', 'snake_bite'],
+    ['పురుగుల మందు తాగాడు', 'poison'],
+    ['ఫిట్స్ వచ్చాయి', 'seizure'],
+    ['jwaram undi', 'fever'],
+  ])('detects %s as %s', (text, id) => {
+    expect(parseTranscript(text).symptoms).toContain(id)
+  })
+
+  it('returns symptoms in order of appearance without duplicates', () => {
+    const r = parseTranscript('రెండు రోజులుగా జ్వరం, తలనొప్పిగా ఉంది, జ్వరం ఎక్కువ')
+    expect(r.symptoms).toEqual(['fever', 'headache'])
+  })
+
+  it('does not match English variants inside other words', () => {
+    expect(parseTranscript('do not scold me').symptoms).not.toContain('cold')
+  })
+
+  it('returns nothing for empty or unrelated text', () => {
+    expect(parseTranscript('').symptoms).toEqual([])
+    expect(parseTranscript('ఈరోజు వాతావరణం బాగుంది').symptoms).toEqual([])
+  })
+
+  it('detects chest heaviness and breathing difficulty together', () => {
+    const r = parseTranscript('ఛాతీలో బరువుగా ఉంది, ఊపిరి ఆడటం లేదు')
+    expect(r.symptoms).toEqual(['chest_pain', 'breathing'])
+    expect(r.negated).toEqual([])
+  })
+})
+
+describe('parseTranscript: negation', () => {
+  it('does not count a Telugu-negated symptom', () => {
+    const r = parseTranscript('జ్వరం ఉంది కానీ ఛాతీ నొప్పి లేదు')
+    expect(r.symptoms).toEqual(['fever'])
+    expect(r.negated).toEqual(['chest_pain'])
+  })
+
+  it('handles negation attached without a space', () => {
+    const r = parseTranscript('దగ్గులేదు, జ్వరం ఉంది')
+    expect(r.symptoms).toEqual(['fever'])
+    expect(r.negated).toEqual(['cough'])
+  })
+
+  it('does not count an English-negated symptom', () => {
+    const r = parseTranscript('no chest pain but fever')
+    expect(r.symptoms).toEqual(['fever'])
+    expect(r.negated).toEqual(['chest_pain'])
+  })
+
+  it("treats \"don't have\" as negation", () => {
+    expect(parseTranscript("i don't have fever").negated).toEqual(['fever'])
+  })
+
+  it('does not let a negation inside another symptom phrase negate the previous symptom', () => {
+    const r = parseTranscript('జ్వరం ఊపిరి ఆడటం లేదు')
+    expect(r.symptoms).toEqual(['fever', 'breathing'])
+    expect(r.negated).toEqual([])
+  })
+})
+
+describe('parseTranscript: uncertain matches', () => {
+  it('flags generic pain that is not tied to a body part', () => {
+    const r = parseTranscript('నొప్పిగా ఉంది')
+    expect(r.symptoms).toEqual([])
+    expect(r.uncertain).toEqual(['pain'])
+  })
+
+  it('does not flag pain that is part of a known symptom', () => {
+    expect(parseTranscript('తలనొప్పి').uncertain).toEqual([])
+  })
+
+  it('does not flag negated generic pain', () => {
+    expect(parseTranscript('నొప్పి లేదు').uncertain).toEqual([])
+  })
+})
+
+describe('parseTranscript: duration', () => {
+  it.each([
+    ['ఈరోజు ఉదయం నుంచి జ్వరం', 'today'],
+    ['నిన్నటి నుంచి జలుబు', 'days2to3'],
+    ['రెండు రోజులుగా దగ్గు', 'days2to3'],
+    ['రెండ్రోజులుగా దగ్గు', 'days2to3'],
+    ['2 రోజులు', 'days2to3'],
+    ['నాలుగు రోజులుగా జ్వరం', 'over3'],
+    ['వారం రోజులుగా దగ్గు', 'over3'],
+    ['fever for 5 days', 'over3'],
+    ['3 రోజులకు పైగా', 'over3'],
+    ['since yesterday', 'days2to3'],
+  ])('reads "%s" as %s', (text, bucket) => {
+    expect(parseTranscript(text).duration).toBe(bucket)
+  })
+
+  it('leaves duration undefined when not mentioned', () => {
+    expect(parseTranscript('జ్వరం').duration).toBeUndefined()
+  })
+
+  it('picks the longest duration when several are mentioned', () => {
+    expect(parseTranscript('నిన్న నుంచి దగ్గు, వారం నుంచి జ్వరం').duration).toBe('over3')
+  })
+})
+
+describe('parseTranscript: severity', () => {
+  it.each([
+    ['కొంచెం తలనొప్పి', 'mild'],
+    ['భరించలేని తలనొప్పి', 'severe'],
+    ['severe headache', 'severe'],
+    ['మధ్యస్థంగా ఉంది', 'moderate'],
+  ])('reads "%s" as %s', (text, level) => {
+    expect(parseTranscript(text).severity).toBe(level)
+  })
+
+  it('does not treat "చాలా నీరసం" (very weak) as a severity answer', () => {
+    expect(parseTranscript('చాలా నీరసంగా ఉంది').severity).toBeUndefined()
+  })
+})
