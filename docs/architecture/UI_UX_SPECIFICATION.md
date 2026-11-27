@@ -43,8 +43,7 @@ All screens have the **top banner** (ప్రోటోటైప్ – వై�
 | 3 Describe | Prompt; 128px 🎤 mic (pulsing while listening); ⌨️ button; editable transcript (live interim text) | Listening / idle. Empty → noise notice + Retry. Silence 6 s → nudge; second silence → icon grid. Unsupported or permission denied → notice + text field + icon grid. 3 failures → icon grid |
 | 4 Confirm | Read-back sentence; symptom chips with ✕; duration chip; ✔ అవును / ✖ కాదు; on కాదు: 🎤 re-record / ⌨️ edit | No symptoms found → "అర్థం కాలేదు" + icon grid. Uncertain match → disambiguation question ("జ్వరమా, నొప్పా?") |
 | 5 Follow-up (≤ 4) | Progress "2/4"; question; big options + ❔ తెలియదు; mic always available | Unrecognised answer → re-ask once, then buttons only |
-| 6 Result | Tier card: colour + icon + word (🚨 అత్యవసరం / ⚠️ త్వరగా / ✅ సాధారణం); spoken message; tier actions (big Call 108 / fictional PHC list / home-care tips); disclaimer; ▸ ఎందుకు? (Why) panel | Emergency: 108 button 96px, `aria-live="assertive"` |
-| 7 Summary | Card: patient, symptoms, duration, severity, tier, next step; 🔁 Replay; ↺ Start over; 🗑 Delete my data (if consent) | Storage error → notice "సేవ్ కాలేదు", flow unaffected |
+| 6 Result + summary | Tier card: colour + icon + word (🚨 అత్యవసరం / ⚠️ త్వరగా డాక్టర్‌ను కలవండి / ✅ అత్యవసరం కాదు; not "సాధారణం", which reads like a diagnosis); spoken message; tier actions (big Call 108 + Tele-MANAS 14416 for self-harm / fictional PHC list / home-care tips + warning signs); disclaimer; ▸ ఎందుకు? (Why) panel; **summary card on the same screen** (patient, symptoms, duration, severity, next step); 🔁 Replay; ↺ Start over; 🗑 Delete my data (if consent); mic for "మళ్లీ చెప్పు" | Emergency: 108 button 96px; heading takes focus. Storage error → "సేవ్ కాలేదు" notice, flow unaffected. Audio blocked → "🔊 వినండి" button |
 | Demo panel | 4 scenario buttons, each with Telugu text + English subtitle | — |
 
 ## Critical flows

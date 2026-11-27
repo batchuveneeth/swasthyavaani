@@ -9,7 +9,7 @@ _Phase 03 · swasthayavaani · 2026-11-27_
 ## Migrations
 
 Keys are versioned (`.v1`). Rules:
-- On read, parse JSON and validate its shape. If parsing or validation fails, **copy the raw value to `<key>.corrupt-<timestamp>`** before treating it as empty, so user data is never silently dropped.
+- On read, parse JSON and validate each record. Invalid records are dropped individually. The original raw value is **copied to one backup key, `swasthyavaani.history.v1.corrupt`** (overwritten each time, so health data doesn't pile up), so user data is never silently lost.
 - A future `v2` reads `v1`, writes `v2`, and keeps `v1` until the user deletes their data. This makes migrations idempotent.
 - The only deletion is the user-initiated "Delete my data", which removes every key starting with `swasthyavaani.`.
 
@@ -31,14 +31,14 @@ A JSON array of `SessionRecord`, newest first, **max 20** (oldest trimmed on wri
 | `id` | string | `crypto.randomUUID()` |
 | `at` | ISO string | Completion time |
 | `lang` | `'te' \| 'en'` | |
-| `patient` | `'self' \| 'child' \| 'elderly' \| 'pregnant'` | |
+| `patient` | `'self' \| 'child' \| 'elderly' \| 'pregnant' \| null` | |
 | `symptoms` | `string[]` | Symptom IDs (not the raw transcript) |
-| `duration` | `'today' \| 'days2to3' \| 'over3' \| 'unknown'` | |
-| `severity` | `'mild' \| 'moderate' \| 'severe' \| 'unknown'` | |
+| `duration` | `'today' \| 'days2to3' \| 'over3' \| 'unknown' \| null` | `null` = not asked (emergency found first) |
+| `severity` | `'mild' \| 'moderate' \| 'severe' \| 'unknown' \| null` | `null` = not asked |
 | `tier` | `'emergency' \| 'urgent' \| 'nonurgent'` | |
 | `reasons` | `string[]` | Reason IDs |
 
-The raw transcript is **not stored**, to minimise sensitive free text on shared phones.
+The raw transcript is **not stored**, to minimise sensitive free text on shared phones. If the user taps "నేను అలా చెప్పలేదు" (that's not what I said) on an emergency result, that session is removed again.
 
 ### `swasthyavaani.prefs.v1`
 

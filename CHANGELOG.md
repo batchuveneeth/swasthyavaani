@@ -11,6 +11,12 @@
 
 - Phase 02 docs (PRD, user stories, monetization) and Phase 03 docs (tech stack, system design, storage schema, security, UI/UX) (2026-11-27).
 - Decisions D-003 to D-014 (2026-11-27).
+- **Working prototype** (Phase 04, 2026-11-27):
+  - Telugu voice-first guidance app: 7 screens, speech adapter with turn-taking and failure handling, symptom parser with negation, SIMULATED triage, Demo mode, consent-gated history.
+  - Docker on port 3000.
+  - 191 unit tests and 17 Playwright journeys.
+- Review fixes from the code, React, silent-failure and clinical-safety reviews (D-015 to D-018).
+- Hackathon pitch deck PDF and video shot list (`docs/hackathon/`). Implementation report (`docs/engineering/`).
 
 ### Changed
 - Hackathon prompt cut from ~1,500 to 747 words to meet the 800-word limit and restructured to match the scoring rubric (2026-11-27).

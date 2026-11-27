@@ -59,7 +59,7 @@ npm ci                     # install exact locked deps
 npm run typecheck          # tsc -b --noEmit
 npm run lint               # eslint .
 npm test                   # vitest run (unit + component)
-npm run test:e2e           # playwright test (Chromium, fake speech adapter)
+npm run test:e2e           # playwright test (Chromium, fake speech adapter; builds with --mode e2e)
 npm run build              # tsc -b && vite build → dist/
 npm run check              # typecheck && lint && test && build: run before every milestone commit
 docker compose up --build  # must show the app at http://localhost:3000 with no .env and no keys
