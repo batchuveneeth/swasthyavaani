@@ -30,7 +30,7 @@ Requires Node 20.19+ or 22.12+ (tested on Node 24).
 ## Try it
 
 - **By voice (best on Chrome for Android or desktop):** tap 🎤 మాట్లాడండి and answer in Telugu. After the first tap, the app listens automatically after each question.
-- **Without a microphone or Telugu:** tap **🎬 డెమో / Demo**. It has four scripted scenarios with English subtitles: Emergency, Urgent, Non-urgent, and a negation check ("జ్వరం ఉంది కానీ ఛాతీ నొప్పి లేదు", "fever but no chest pain"). Switch the UI to English with the **English** button.
+- **Without a microphone or Telugu:** tap **🎬 డెమో / Demo**. It has five scripted scenarios with English subtitles: Emergency, blood in vomit, Urgent, Non-urgent, and a negation check ("జ్వరం ఉంది కానీ ఛాతీ నొప్పి లేదు", "fever but no chest pain"). Switch the UI to English with the **English** button.
 - **By typing or tapping:** every voice step also has buttons, a text box, and an icon grid.
 - **Guided start:** the welcome screen shows what you get (one next step, why, 108) and a large demo entry; speech failures offer a **Retry** button; Emergency/Urgent results include a short "before you go" checklist. Layouts adapt to phone, tablet and desktop.
 
@@ -76,9 +76,6 @@ npm run check      # type check + lint + unit tests + build
 npm run test:e2e   # Playwright end-to-end journeys (Chromium)
 ```
 
-## Project docs
+## Submission
 
-- **How we work:** `CLAUDE.md` (8-phase, approval-gated lifecycle)
-- **Where we are:** `ROADMAP.md`
-- **Docs index:** `docs/README.md` (discovery, PRD, architecture, hackathon prompt, impact)
-- **Why things are the way they are:** `DECISIONS.md`
+- **Pitch deck:** `docs/hackathon/SwasthyaVaani-Pitch-Deck.pdf`
