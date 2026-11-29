@@ -29,6 +29,14 @@ test('shows the prototype banner, a 108 link and the Telugu greeting', async ({ 
   await expect(page.getByRole('heading', { level: 2 })).toContainText('నమస్కారం')
 })
 
+test('the welcome screen explains the value and offers a prominent demo entry', async ({ page }) => {
+  await boot(page)
+  await expect(page.getByTestId('demo-cta')).toBeVisible()
+  await expect(page.getByText('ఒక స్పష్టమైన తదుపరి అడుగు')).toBeVisible()
+  await page.getByTestId('demo-cta').click()
+  await expect(page.getByTestId('demo-emergency')).toBeVisible()
+})
+
 test('tap-and-type journey: child with fever for two days → Urgent with reasons', async ({ page }) => {
   await boot(page)
   await toDescribe(page, 'child')
@@ -45,6 +53,7 @@ test('tap-and-type journey: child with fever for two days → Urgent with reason
   await expect(page.getByTestId('why')).toContainText('పిల్లలకు లేదా గర్భిణీకి జ్వరం')
   await expect(page.getByTestId('summary')).toContainText('పిల్లలకు')
   await expect(page.getByText('నమూనా PHC – ఎ (కల్పితం)')).toBeVisible()
+  await expect(page.getByText('వెళ్లే ముందు ఇవి సిద్ధంగా ఉంచండి')).toBeVisible()
 })
 
 test('demo mode in English reaches every pathway, including the negation check', async ({ page }) => {
@@ -138,12 +147,13 @@ test('two silences in a row stop listening and show tap options', async ({ page 
   await expect(page.getByTestId('notice')).toContainText('తెరపై ఉన్న బటన్ నొక్కండి')
 })
 
-test('noisy or failed recognition asks to repeat in a quiet place', async ({ page }) => {
-  await boot(page, { supported: true, voice: false, results: [{ error: 'no-match' }] })
+test('noisy or failed recognition asks to repeat and offers a retry button', async ({ page }) => {
+  await boot(page, { supported: true, voice: false, results: [{ error: 'no-match' }, { final: 'దగ్గు' }] })
   await toDescribe(page)
   await page.getByTestId('mic').click()
   await expect(page.getByTestId('notice')).toContainText('శబ్దం ఎక్కువగా ఉంది')
-  await expect(page.getByTestId('mic')).toBeVisible() // can retry
+  await page.getByTestId('retry-listen').click()
+  await expect(page.getByTestId('readback')).toContainText('దగ్గు')
 })
 
 test('a network error keeps the mic available for another try', async ({ page }) => {

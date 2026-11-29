@@ -75,6 +75,17 @@ const UI = {
   close: { te: 'మూసివేయి', en: 'Close' },
   brandSub: { te: 'మీ ఆరోగ్య సహాయి', en: 'Your health helper' },
   progressLabel: { te: 'పురోగతి', en: 'Progress' },
+  valueTitle: { te: 'ఈ యాప్ మీకు ఏం చేస్తుంది?', en: 'What this gives you' },
+  value1: { te: 'తెలుగులో మాట్లాడండి, ఇంగ్లీష్ పదాలు కలిపినా పర్వాలేదు', en: 'Speak in Telugu, even mixed with English words' },
+  value2: { te: 'రెండు నిమిషాల్లో ఒక స్పష్టమైన తదుపరి అడుగు', en: 'One clear next step in about two minutes' },
+  value3: { te: 'ఎందుకని తెలుసుకోండి; 108 ఎప్పుడూ ఒక నొక్కు దూరంలో', en: 'See why, with 108 always one tap away' },
+  demoCta: { te: '4 నమూనా కథలు చూడండి', en: 'Try 4 sample stories' },
+  demoCtaNote: {
+    te: 'SIMULATED · అత్యవసరం, త్వరిత, అత్యవసరం కాదు, "లేదు" పరీక్ష — 1 నిమిషంలో',
+    en: 'SIMULATED · Emergency, Urgent, Non-urgent, negation — in under 1 minute',
+  },
+  retry: { te: 'మళ్లీ ప్రయత్నించండి', en: 'Retry' },
+  prepTitle: { te: 'వెళ్లే ముందు ఇవి సిద్ధంగా ఉంచండి', en: 'Before you go, keep these ready' },
   howTitle: { te: 'ఇది ఎలా పనిచేస్తుంది', en: 'How it works' },
   how1: { te: 'మీ ఇబ్బంది చెప్పండి', en: 'Say what is wrong' },
   how2: { te: 'చిన్న ప్రశ్నలకు జవాబివ్వండి', en: 'Answer a few questions' },
@@ -180,6 +191,12 @@ export const HOME_CARE: Dict[] = [
   { te: 'విశ్రాంతి తీసుకోండి', en: 'Rest' },
   { te: 'నీళ్లు, ద్రవాలు ఎక్కువగా తాగండి', en: 'Drink plenty of water and fluids' },
   { te: '3 రోజుల్లో తగ్గకపోతే డాక్టర్‌ని కలవండి', en: 'See a doctor if not better in 3 days' },
+]
+
+export const PREP_ITEMS: Dict[] = [
+  { te: 'ఫోన్ ఛార్జ్ అయి ఉండేలా చూడండి', en: 'Keep your phone charged' },
+  { te: 'లక్షణాలు ఎప్పటి నుంచి ఉన్నాయో గుర్తు చేసుకోండి', en: 'Note when the symptoms started' },
+  { te: 'కుటుంబంలో ఒకరు మీతో రావడం మంచిది', en: 'Ask a family member to come with you' },
 ]
 
 export const WARNING_SIGNS: Dict[] = [

@@ -17,6 +17,7 @@
   - 191 unit tests and 17 Playwright journeys.
 - Review fixes from the code, React, silent-failure and clinical-safety reviews (D-015 to D-018).
 - Hackathon pitch deck PDF and video shot list (`docs/hackathon/`). Implementation report (`docs/engineering/`).
+- Engagement/UX pass (2026-11-29): welcome value card and prominent demo entry, Retry button on speech failures, "before you go" checklist on Emergency/Urgent, larger tap targets and responsive layouts for phone/tablet/desktop.
 
 ### Changed
 - Hackathon prompt cut from ~1,500 to 747 words to meet the 800-word limit and restructured to match the scoring rubric (2026-11-27).

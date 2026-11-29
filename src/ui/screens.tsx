@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Check,
   CircleHelp,
+  Clapperboard,
   Hospital,
   House,
   ListChecks,
@@ -13,6 +14,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Stethoscope,
+  Timer,
   Trash2,
   TriangleAlert,
   Undo2,
@@ -26,6 +28,7 @@ import {
   DURATION_LABELS,
   HOME_CARE,
   PATIENT_LABELS,
+  PREP_ITEMS,
   QUESTIONS,
   SAMPLE_PHCS,
   SEVERITY_LABELS,
@@ -48,15 +51,47 @@ export interface VoiceProps {
 
 const emoji = (e: string) => <span className="tile-emoji">{e}</span>
 
-export function WelcomeScreen({ lang, voice, onConsent }: { lang: Lang; voice: VoiceProps; onConsent: (granted: boolean) => void }) {
+export function WelcomeScreen({
+  lang,
+  voice,
+  onConsent,
+  onOpenDemo,
+}: {
+  lang: Lang
+  voice: VoiceProps
+  onConsent: (granted: boolean) => void
+  onOpenDemo: () => void
+}) {
   const how = [
     { icon: <Mic size={22} />, label: t(lang, 'how1') },
     { icon: <ListChecks size={22} />, label: t(lang, 'how2') },
     { icon: <Stethoscope size={22} />, label: t(lang, 'how3') },
   ]
+  const value = [
+    { icon: <Mic size={22} />, label: t(lang, 'value1') },
+    { icon: <Timer size={22} />, label: t(lang, 'value2') },
+    { icon: <ShieldCheck size={22} />, label: t(lang, 'value3') },
+  ]
   return (
     <section className="screen">
       <Assistant hero title={t(lang, 'greeting')} speaking={voice.speaking} listening={voice.listening} />
+      <div className="card value-card">
+        <h3 className="card-title">{t(lang, 'valueTitle')}</h3>
+        <ul className="value-list">
+          {value.map((v) => (
+            <li key={v.label}>
+              <span className="value-icon" aria-hidden="true">
+                {v.icon}
+              </span>
+              <span>{v.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="demo-cta">
+        <BigButton icon={<Clapperboard size={22} />} label={t(lang, 'demoCta')} variant="primary" onClick={onOpenDemo} testId="demo-cta" />
+        <p className="small">{t(lang, 'demoCtaNote')}</p>
+      </div>
       <ol className="how" aria-label={t(lang, 'howTitle')}>
         {how.map((h, i) => (
           <li key={h.label}>
@@ -374,6 +409,19 @@ export function ResultScreen({
           </ul>
         )}
       </div>
+
+      {result.tier !== 'nonurgent' && (
+        <div className="card prep-card">
+          <p className="info-title with-icon">
+            <ListChecks size={22} aria-hidden="true" /> {t(lang, 'prepTitle')}
+          </p>
+          <ul className="list prep-list">
+            {PREP_ITEMS.map((item) => (
+              <li key={item.en}>{item[lang]}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {result.tier === 'emergency' && state.emergencyFromTranscript && (
         <BigButton icon={<Undo2 size={20} />} label={t(lang, 'misheard')} variant="ghost" onClick={onMisheard} />

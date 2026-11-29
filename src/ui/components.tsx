@@ -8,6 +8,7 @@ import {
   Languages,
   Mic,
   PhoneCall,
+  RotateCcw,
   ShieldCheck,
   Siren,
   Square,
@@ -295,14 +296,21 @@ const ERROR_NOTICES: ReadonlySet<NoticeId> = new Set([
   'deleteFailed',
 ])
 
-export function Notice({ notice, lang }: { notice: NoticeId | null; lang: Lang }) {
+const RETRY_NOTICES: ReadonlySet<NoticeId> = new Set(['noise', 'network', 'recognitionError'])
+
+export function Notice({ notice, lang, onRetry }: { notice: NoticeId | null; lang: Lang; onRetry?: () => void }) {
   if (!notice) return null
   const isError = ERROR_NOTICES.has(notice)
   return (
-    <p className={`notice ${isError ? 'notice-error' : 'notice-info'}`} role={isError ? 'alert' : 'status'} data-testid="notice">
+    <div className={`notice ${isError ? 'notice-error' : 'notice-info'}`} role={isError ? 'alert' : 'status'} data-testid="notice">
       {isError ? <TriangleAlert size={22} aria-hidden="true" /> : <Info size={22} aria-hidden="true" />}
       <span>{NOTICES[notice][lang]}</span>
-    </p>
+      {onRetry && RETRY_NOTICES.has(notice) && (
+        <button type="button" className="notice-retry" onClick={onRetry} data-testid="retry-listen">
+          <RotateCcw size={20} aria-hidden="true" /> {t(lang, 'retry')}
+        </button>
+      )}
+    </div>
   )
 }
 

@@ -296,6 +296,13 @@ export default function App() {
     textareaRef.current?.focus()
   }
 
+  const onRetry = () => {
+    setMicUnlocked(true)
+    setMicBlocked(false)
+    silenceCount.current = 0
+    void listenOnce()
+  }
+
   const onTapSymptom = (symptom: SymptomId) => {
     stopVoice()
     setDraft('')
@@ -384,8 +391,10 @@ export default function App() {
               </button>
             </div>
           )}
-          <Notice notice={notice} lang={lang} />
-          {state.step === 'welcome' && <WelcomeScreen lang={lang} voice={voice} onConsent={giveConsent} />}
+          <Notice notice={notice} lang={lang} onRetry={recognitionSupported ? onRetry : undefined} />
+          {state.step === 'welcome' && (
+            <WelcomeScreen lang={lang} voice={voice} onConsent={giveConsent} onOpenDemo={onOpenDemo} />
+          )}
           {state.step === 'who' && <WhoScreen lang={lang} voice={voice} onPatient={(patient) => dispatch({ type: 'PATIENT', patient })} />}
           {state.step === 'describe' && (
             <DescribeScreen
