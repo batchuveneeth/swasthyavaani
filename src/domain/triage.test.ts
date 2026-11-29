@@ -39,6 +39,24 @@ describe('triage: emergency', () => {
     expect(r.tier).toBe('emergency')
     expect(r.reasons.every((x) => x.id.startsWith('emergency'))).toBe(true)
   })
+
+  it.each(['vomiting_blood', 'allergic_swelling', 'sudden_severe_headache'] as const)(
+    '%s is an emergency symptom',
+    (symptom) => {
+      const r = triage({ ...base, symptoms: [symptom] })
+      expect(r.tier).toBe('emergency')
+      expect(r.reasons).toContainEqual({ id: 'emergency.symptom', symptom })
+    },
+  )
+
+  it('fever with neck stiffness is emergency, but either alone is not', () => {
+    expect(triage({ ...base, symptoms: ['fever', 'neck_stiffness'] }).tier).toBe('emergency')
+    expect(triage({ ...base, symptoms: ['fever', 'neck_stiffness'] }).reasons).toContainEqual({
+      id: 'emergency.fever_neck_stiffness',
+    })
+    expect(triage({ ...base, symptoms: ['fever'] }).tier).toBe('nonurgent')
+    expect(triage({ ...base, symptoms: ['neck_stiffness'] }).tier).toBe('nonurgent')
+  })
 })
 
 describe('triage: urgent', () => {
@@ -77,6 +95,36 @@ describe('triage: urgent', () => {
     const r = triage({ ...base, patient, symptoms })
     expect(r.tier).toBe('urgent')
     expect(r.reasons.map((x) => x.id)).toContain(reason)
+  })
+
+  it('high BP with headache, or in pregnancy, is urgent; high BP alone is not', () => {
+    expect(triage({ ...base, symptoms: ['high_bp', 'headache'] }).tier).toBe('urgent')
+    expect(triage({ ...base, symptoms: ['high_bp', 'headache'] }).reasons.map((x) => x.id)).toContain('urgent.bp_warning')
+    expect(triage({ ...base, patient: 'pregnant', symptoms: ['high_bp'] }).tier).toBe('urgent')
+    expect(triage({ ...base, symptoms: ['high_bp'] }).tier).toBe('nonurgent')
+  })
+
+  it('fever with a rash is urgent; fever and neck stiffness is already emergency', () => {
+    expect(triage({ ...base, symptoms: ['fever', 'rash'] }).tier).toBe('urgent')
+    expect(triage({ ...base, symptoms: ['fever', 'rash'] }).reasons.map((x) => x.id)).toContain('urgent.fever_rash')
+    expect(triage({ ...base, symptoms: ['rash'] }).tier).toBe('nonurgent')
+    expect(triage({ ...base, symptoms: ['fever', 'rash', 'neck_stiffness'] }).tier).toBe('emergency')
+  })
+
+  it('dehydration is urgent in a child or elderly person, or with vomiting/diarrhoea', () => {
+    expect(triage({ ...base, patient: 'child', symptoms: ['dehydration'] }).tier).toBe('urgent')
+    expect(triage({ ...base, patient: 'elderly', symptoms: ['dehydration'] }).tier).toBe('urgent')
+    expect(triage({ ...base, symptoms: ['vomiting', 'dehydration'] }).tier).toBe('urgent')
+    expect(triage({ ...base, symptoms: ['dehydration'] }).tier).toBe('nonurgent')
+    expect(triage({ ...base, patient: 'child', symptoms: ['dehydration'] }).reasons.map((x) => x.id)).toContain(
+      'urgent.dehydration_risk',
+    )
+  })
+
+  it('an injury in an elderly person is urgent even without vomiting or headache', () => {
+    const r = triage({ ...base, patient: 'elderly', symptoms: ['injury'] })
+    expect(r.tier).toBe('urgent')
+    expect(r.reasons.map((x) => x.id)).toContain('urgent.elderly_injury')
   })
 
   it('collects every matching urgent reason', () => {

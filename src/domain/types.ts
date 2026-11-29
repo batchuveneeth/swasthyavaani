@@ -31,6 +31,13 @@ export type SymptomId =
   | 'severe_injury'
   | 'stroke'
   | 'self_harm'
+  | 'vomiting_blood'
+  | 'allergic_swelling'
+  | 'sudden_severe_headache'
+  | 'neck_stiffness'
+  | 'rash'
+  | 'high_bp'
+  | 'dehydration'
 
 /** Answers to the follow-up questions. `undefined` = not asked yet; `'unknown'` = user said "don't know". */
 export interface Answers {
@@ -46,6 +53,7 @@ export type ReasonId =
   | 'emergency.breathing_unknown'
   | 'emergency.chest_yes'
   | 'emergency.chest_unknown'
+  | 'emergency.fever_neck_stiffness'
   | 'urgent.severity_severe'
   | 'urgent.severity_unknown'
   | 'urgent.duration_over3'
@@ -56,6 +64,10 @@ export type ReasonId =
   | 'urgent.child_dehydration'
   | 'urgent.injury_warning'
   | 'urgent.elderly_fever'
+  | 'urgent.bp_warning'
+  | 'urgent.fever_rash'
+  | 'urgent.dehydration_risk'
+  | 'urgent.elderly_injury'
   | 'nonurgent.default'
 
 export interface Reason {
@@ -68,4 +80,4 @@ export interface TriageResult {
   reasons: Reason[]
 }
 
-export type DemoId = 'emergency' | 'urgent' | 'nonurgent' | 'negation'
+export type DemoId = 'emergency' | 'blood' | 'urgent' | 'nonurgent' | 'negation'

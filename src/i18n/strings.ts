@@ -79,10 +79,10 @@ const UI = {
   value1: { te: 'తెలుగులో మాట్లాడండి, ఇంగ్లీష్ పదాలు కలిపినా పర్వాలేదు', en: 'Speak in Telugu, even mixed with English words' },
   value2: { te: 'రెండు నిమిషాల్లో ఒక స్పష్టమైన తదుపరి అడుగు', en: 'One clear next step in about two minutes' },
   value3: { te: 'ఎందుకని తెలుసుకోండి; 108 ఎప్పుడూ ఒక నొక్కు దూరంలో', en: 'See why, with 108 always one tap away' },
-  demoCta: { te: '4 నమూనా కథలు చూడండి', en: 'Try 4 sample stories' },
+  demoCta: { te: '5 నమూనా కథలు చూడండి', en: 'Try 5 sample stories' },
   demoCtaNote: {
-    te: 'SIMULATED · అత్యవసరం, త్వరిత, అత్యవసరం కాదు, "లేదు" పరీక్ష — 1 నిమిషంలో',
-    en: 'SIMULATED · Emergency, Urgent, Non-urgent, negation — in under 1 minute',
+    te: 'SIMULATED · అత్యవసరం, వాంతుల్లో రక్తం, త్వరిత, అత్యవసరం కాదు, "లేదు" పరీక్ష — 1 నిమిషంలో',
+    en: 'SIMULATED · Emergency, blood in vomit, Urgent, Non-urgent, negation — in under 1 minute',
   },
   retry: { te: 'మళ్లీ ప్రయత్నించండి', en: 'Retry' },
   prepTitle: { te: 'వెళ్లే ముందు ఇవి సిద్ధంగా ఉంచండి', en: 'Before you go, keep these ready' },
@@ -270,6 +270,7 @@ export const AUDIO_BLOCKED: Dict = {
 
 export const DEMO_LABELS: Record<DemoId, Dict> = {
   emergency: { te: 'అత్యవసరం', en: 'Emergency' },
+  blood: { te: 'వాంతుల్లో రక్తం', en: 'Blood in vomit' },
   urgent: { te: 'త్వరగా', en: 'Urgent' },
   nonurgent: { te: 'అత్యవసరం కాదు', en: 'Not an emergency' },
   negation: { te: '"లేదు" పరీక్ష', en: 'Negation check' },
@@ -287,6 +288,10 @@ const REASONS: Record<ReasonId, Dict> = {
     te: 'ఛాతీ నొప్పి గురించి "తెలియదు" అన్నారు – జాగ్రత్త కోసం అత్యవసరంగా పరిగణించాం',
     en: 'You weren’t sure about chest pain – treated as an emergency to be safe',
   },
+  'emergency.fever_neck_stiffness': {
+    te: 'జ్వరంతో పాటు మెడ బిగుసుకుపోవడం – వెంటనే వైద్య సహాయం తీసుకోవాలని సూచించే గుర్తు',
+    en: 'Fever with a stiff neck – a sign to seek emergency help',
+  },
   'urgent.severity_severe': { te: 'ఇబ్బంది ఎక్కువగా ఉందన్నారు', en: 'You said it is severe' },
   'urgent.severity_unknown': { te: 'ఇబ్బంది ఎంత ఉందో తెలియదన్నారు – జాగ్రత్త కోసం', en: 'You weren’t sure how bad it is – to be safe' },
   'urgent.duration_over3': { te: '3 రోజులకు పైగా ఉంది', en: 'It has lasted more than 3 days' },
@@ -300,6 +305,13 @@ const REASONS: Record<ReasonId, Dict> = {
   },
   'urgent.injury_warning': { te: 'దెబ్బతో పాటు వాంతులు లేదా తలనొప్పి', en: 'Injury with vomiting or headache' },
   'urgent.elderly_fever': { te: 'పెద్దవారికి జ్వరం', en: 'Fever in an elderly person' },
+  'urgent.bp_warning': { te: 'బీపీ ఎక్కువగా ఉండి తలనొప్పి లేదా గర్భం', en: 'High BP with headache, or during pregnancy' },
+  'urgent.fever_rash': { te: 'జ్వరంతో పాటు దద్దుర్లు', en: 'Fever with a rash' },
+  'urgent.dehydration_risk': {
+    te: 'ఒంట్లో నీరు తగ్గే పరిస్థితి – పిల్లలు, పెద్దవారు లేదా వాంతులు / విరేచనాలతో',
+    en: 'Dehydration risk – in a child, elderly person, or with vomiting/diarrhoea',
+  },
+  'urgent.elderly_injury': { te: 'పెద్దవారికి దెబ్బ – పరిశీలన అవసరం', en: 'Injury in an elderly person – needs review' },
   'nonurgent.default': {
     te: 'మీ సమాధానాల్లో అత్యవసర లేదా త్వరిత లక్షణాలు కనిపించలేదు',
     en: 'No emergency or urgent signs were found in your answers',

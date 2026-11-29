@@ -68,3 +68,6 @@ Why: the clinical review found under-triage gaps (pre-eclampsia warning signs, c
 
 ### D-018 · The fake-speech test hook exists only in dev and e2e builds · 2026-11-27 · ✅
 Why: the code review noted that the hook shipped in production. Playwright now builds with `vite build --mode e2e`; production and Docker builds strip the hook (verified by grepping `dist/`).
+
+### D-019 · Expand SIMULATED rules with more red flags and risk combinations · 2026-11-29 · ✅
+Why: the owner asked for a more realistic prototype without changing the deterministic approach. Added symptom phrases for blood in vomit, lip/throat swelling, sudden severe headache, stiff neck, rash, high BP and dehydration; fever + stiff neck is Emergency, and high BP + headache/pregnancy, fever + rash, dehydration in a child/elderly person or with vomiting/diarrhoea, and injury in an elderly person are Urgent. All rules remain SIMULATED and still need clinician review; no diagnosis, medicine or contact claim was added.

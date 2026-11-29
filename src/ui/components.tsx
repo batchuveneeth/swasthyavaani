@@ -412,7 +412,13 @@ export function WhyPanel({ result, lang }: { result: TriageResult; lang: Lang })
   )
 }
 
-const DEMO_TIER: Record<DemoId, Tier> = { emergency: 'emergency', urgent: 'urgent', nonurgent: 'nonurgent', negation: 'nonurgent' }
+const DEMO_TIER: Record<DemoId, Tier> = {
+  emergency: 'emergency',
+  blood: 'emergency',
+  urgent: 'urgent',
+  nonurgent: 'nonurgent',
+  negation: 'nonurgent',
+}
 
 export function DemoPanel({
   lang,

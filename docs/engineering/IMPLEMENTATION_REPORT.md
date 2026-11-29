@@ -10,21 +10,21 @@ A static React 19 + TypeScript 6 + Vite 8 single-page app, served by nginx in Do
 |---|---|
 | Voice flow | Greeting + consent → who → describe (live transcript) → confirm (read-back + removable chips) → clarify pain location → up to 4 follow-ups → result + Why panel + summary |
 | Speech | Web Speech API (`te-IN`, `en-IN` in English mode) behind a `SpeechAdapter`. `VoiceController` handles turn-taking (never listens while speaking), a mic start timeout, 6 s silence detection, and error mapping |
-| Understanding | Telugu/English dictionary of 23 symptoms, with dialect spellings, transliterations and code-mixing. Clause-scoped, adjacent-word negation. Duration and severity extraction |
-| Triage | Deterministic, ordered, SIMULATED rules (`src/domain/triage.ts`); "don't know" counts as cautious; emergency short-circuit |
+| Understanding | Telugu/English dictionary of 30 symptoms, with dialect spellings, transliterations and code-mixing. Clause-scoped, adjacent-word negation. Duration and severity extraction |
+| Triage | Deterministic, ordered, SIMULATED rules (`src/domain/triage.ts`); "don't know" counts as cautious; emergency short-circuit. Later SIMULATED additions (D-019): blood in vomit, throat swelling, sudden severe headache, fever + stiff neck, high BP combinations, fever + rash, dehydration risk and elderly injury |
 | Failures | Noise, silence ×2, 3 failures → icon grid, low confidence, unsupported browser, mic blocked, network, blocked audio, no Telugu voice: each has a visible (and spoken) message |
-| Demo | 4 scripted scenarios with English subtitles; English UI toggle |
+| Demo | 5 scripted scenarios with English subtitles (including blood in vomit); English UI toggle |
 | Privacy | localStorage only after consent; no transcripts stored; Delete my data; no outbound requests from app code |
 | Delivery | `docker compose up --build` → http://localhost:3000; README run instructions |
 
-Size: **2,946 lines** of non-test source in `src/`, plus 1,125 lines of tests. Commits: M1 `ba4e230`, M2 `d1902ce`, M3–M5 `7ccda17`, review fixes `02f7330`.
+Size: **3,433 lines** of non-test source in `src/`, plus **1,217 lines** of tests (960 unit, 257 e2e). Commits: M1 `ba4e230`, M2 `d1902ce`, M3–M5 `7ccda17`, review fixes `02f7330`, UI polish `41ee9bc`, rule expansion in this commit.
 
-## Checks (actual results, 2026-11-27)
+## Checks (actual results, 2026-11-29)
 
 | Command | Result |
 |---|---|
-| `npm run check` (typecheck + lint + unit tests + build) | ✅ 9 test files, **191 tests passed**; lint clean; build OK |
-| `npx playwright test` | ✅ **17 passed** (Pixel 7 profile, Chromium) |
+| `npm run check` (typecheck + lint + unit tests + build) | ✅ 9 test files, **214 tests passed**; lint clean; build OK |
+| `npm run test:e2e` | ✅ **18 passed** (Chromium, fake speech adapter) |
 | `docker compose up --build` + `curl` | ✅ HTTP 200 on :3000; CSP, Permissions-Policy and `Cache-Control: no-cache` on `index.html`; security headers on assets |
 | `grep __SV_FAKE_SPEECH__ dist/assets/*.js` (production build) | ✅ absent |
 

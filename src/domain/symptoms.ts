@@ -130,6 +130,46 @@ const RAW_SYMPTOMS: SymptomDef[] = [
       'kill myself', 'suicide', 'suicidal', 'end my life', 'want to die', 'self harm', 'hurt myself',
     ],
   },
+  {
+    id: 'vomiting_blood', emergency: true, icon: '🩸', label: { te: 'వాంతుల్లో రక్తం', en: 'Blood in vomit' },
+    variants: ['వాంతుల్లో రక్తం', 'వాంతిలో రక్తం', 'రక్తం వాంతులు', 'vomit blood', 'vomiting blood', 'blood in vomit'],
+  },
+  {
+    id: 'allergic_swelling', emergency: true, icon: '😰', label: { te: 'పెదవులు / గొంతు వాచడం', en: 'Lip / throat swelling' },
+    variants: [
+      'పెదవులు వాచి', 'పెదవి వాచి', 'నాలుక వాచి', 'గొంతు వాచి', 'ముఖం వాచి',
+      'swollen lips', 'lip swelling', 'tongue swelling', 'throat swelling', 'allergic swelling', 'anaphylaxis',
+    ],
+  },
+  {
+    id: 'sudden_severe_headache', emergency: true, icon: '🤕', label: { te: 'అకస్మాత్తుగా తీవ్రమైన తలనొప్పి', en: 'Sudden severe headache' },
+    variants: [
+      'అకస్మాత్తుగా తీవ్రమైన తలనొప్పి', 'అకస్మాత్తుగా తలనొప్పి', 'ఒక్కసారిగా తలనొప్పి',
+      'sudden severe headache', 'thunderclap headache', 'worst headache', 'sudden headache',
+    ],
+  },
+  {
+    id: 'neck_stiffness', emergency: false, icon: '🦵', label: { te: 'మెడ బిగుసుకుపోవడం', en: 'Stiff neck' },
+    variants: ['మెడ బిగుసుకు', 'మెడ బిగువు', 'మెడ తిరగడం లేదు', 'stiff neck', 'neck stiffness'],
+  },
+  {
+    id: 'rash', emergency: false, icon: '🔴', label: { te: 'దద్దుర్లు', en: 'Rash' },
+    variants: ['దద్దుర్లు', 'దద్దురు', 'చర్మంపై దద్దుర్లు', 'rash', 'skin rash'],
+  },
+  {
+    id: 'high_bp', emergency: false, icon: '💓', label: { te: 'బీపీ ఎక్కువ', en: 'High BP' },
+    variants: [
+      'బీపీ ఎక్కువ', 'బి పి ఎక్కువ', 'bp ఎక్కువ', 'రక్తపోటు ఎక్కువ',
+      'high blood pressure', 'high bp', 'bp high', 'blood pressure high',
+    ],
+  },
+  {
+    id: 'dehydration', emergency: false, icon: '💧', label: { te: 'నీరు తాగడం లేదు', en: 'Dehydration' },
+    variants: [
+      'నీరు తాగడం లేదు', 'నీళ్లు తాగడం లేదు', 'నీళ్ళు తాగడం లేదు',
+      'ఒంట్లో నీరు తగ్గ', 'ఒళ్ళో నీరు తగ్గ', 'dehydration', 'dehydrated',
+    ],
+  },
 ]
 
 export const SYMPTOMS: readonly SymptomDef[] = RAW_SYMPTOMS.map((s) => ({
@@ -148,7 +188,8 @@ const REASKED_BY_FOLLOWUP: ReadonlySet<SymptomId> = new Set(['breathing', 'chest
 
 /**
  * Whether a negation word may cancel this symptom. Safety rule: an emergency sign that no later
- * question re-asks (bleeding, fits, snake bite, poison, stroke, severe injury, self-harm) is never
+ * question re-asks (bleeding, blood in vomit, throat swelling, sudden severe headache, fits,
+ * snake bite, poison, stroke, severe injury, self-harm) is never
  * dropped because of a nearby "లేదు"/"no"; a false alarm is safer than a missed emergency.
  */
 export function isNegatable(id: SymptomId): boolean {

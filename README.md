@@ -57,7 +57,7 @@ ordered SIMULATED rules (Emergency → Urgent → Non-urgent) → spoken guidanc
 ```
 
 - **No backend.** A static React app served by nginx. Speech uses the browser's built-in recognition and speech synthesis.
-- **Transparent, deterministic rules.** No LLM decides the pathway; every result shows *why*.
+- **Transparent, deterministic rules.** No LLM decides the pathway; every result shows *why*. Red flags include breathing/chest signs, stroke signs, blood in vomit, throat swelling, sudden severe headache and fever with a stiff neck; Urgent combinations cover dehydration, high BP, fever with a rash, pregnancy, children, injuries and elderly users. All rules remain SIMULATED, not clinically validated.
 - **Privacy.** History is saved in `localStorage` only after consent, raw transcripts are never stored, and **Delete my data** removes everything.
 
 | Path | What |

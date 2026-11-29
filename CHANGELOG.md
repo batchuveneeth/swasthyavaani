@@ -18,6 +18,8 @@
 - Review fixes from the code, React, silent-failure and clinical-safety reviews (D-015 to D-018).
 - Hackathon pitch deck PDF and video shot list (`docs/hackathon/`). Implementation report (`docs/engineering/`).
 - Engagement/UX pass (2026-11-29): welcome value card and prominent demo entry, Retry button on speech failures, "before you go" checklist on Emergency/Urgent, larger tap targets and responsive layouts for phone/tablet/desktop.
+- More SIMULATED deterministic rules (D-019, 2026-11-29): blood in vomit, throat/lip swelling and sudden severe headache as Emergency; fever + stiff neck as Emergency; high BP + headache/pregnancy, fever + rash, dehydration risk and elderly injury as Urgent, with bilingual "Why?" reasons and tests. Added a fifth demo scenario for blood in vomit.
 
 ### Changed
 - Hackathon prompt cut from ~1,500 to 747 words to meet the 800-word limit and restructured to match the scoring rubric (2026-11-27).
+- Verified after the rule expansion (2026-11-29): `npm run check` clean with **214** unit tests; `npm run test:e2e` **18 passed**.

@@ -91,6 +91,11 @@ describe('parseTranscript: negation must not drop real emergencies (review findi
   it('still negates a symptom when the negation directly follows it', () => {
     expect(parseTranscript('జ్వరం ఉంది దగ్గు ఏమీ లేదు').negated).toEqual(['cough'])
   })
+
+  it('negates high BP but never drops blood in vomit', () => {
+    expect(parseTranscript('బీపీ ఎక్కువ లేదు').negated).toEqual(['high_bp'])
+    expect(parseTranscript('వాంతుల్లో రక్తం లేదు').symptoms).toContain('vomiting_blood')
+  })
 })
 
 describe('parseTranscript: more emergency phrasings (review findings)', () => {
@@ -110,6 +115,27 @@ describe('parseTranscript: more emergency phrasings (review findings)', () => {
     ['పక్షవాతం', 'stroke'],
     ['చనిపోవాలని ఉంది', 'self_harm'],
     ['i want to kill myself', 'self_harm'],
+    ['వాంతుల్లో రక్తం వచ్చింది', 'vomiting_blood'],
+    ['vomit blood', 'vomiting_blood'],
+    ['పెదవులు వాచిపోయాయి', 'allergic_swelling'],
+    ['swollen lips', 'allergic_swelling'],
+    ['అకస్మాత్తుగా తలనొప్పి వచ్చింది', 'sudden_severe_headache'],
+    ['thunderclap headache', 'sudden_severe_headache'],
+  ])('"%s" → %s', (text, id) => {
+    expect(parseTranscript(text).symptoms).toContain(id)
+  })
+})
+
+describe('parseTranscript: additional red-flag and risk phrasings', () => {
+  it.each([
+    ['మెడ బిగుసుకుపోయింది', 'neck_stiffness'],
+    ['stiff neck', 'neck_stiffness'],
+    ['శరీరంపై దద్దుర్లు', 'rash'],
+    ['skin rash', 'rash'],
+    ['బీపీ ఎక్కువగా ఉంది', 'high_bp'],
+    ['high blood pressure', 'high_bp'],
+    ['నీరు తాగడం లేదు', 'dehydration'],
+    ['dehydrated', 'dehydration'],
   ])('"%s" → %s', (text, id) => {
     expect(parseTranscript(text).symptoms).toContain(id)
   })

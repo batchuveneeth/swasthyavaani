@@ -67,6 +67,14 @@ test('demo mode in English reaches every pathway, including the negation check',
   await page.getByTestId('restart').click()
 
   await page.getByRole('button', { name: /Demo/ }).click()
+  await page.getByTestId('demo-blood').click()
+  await expect(page.getByTestId('tier-emergency')).toContainText('Emergency')
+  await page.getByTestId('why').locator('summary').click()
+  await expect(page.getByTestId('why')).toContainText('Blood in vomit')
+  await expect(page.getByRole('link', { name: 'Call 108' }).last()).toBeVisible()
+  await page.getByTestId('restart').click()
+
+  await page.getByRole('button', { name: /Demo/ }).click()
   await page.getByTestId('demo-negation').click()
   await expect(page.getByTestId('readback')).toContainText('Fever')
   await expect(page.getByTestId('readback')).not.toContainText('Chest')
