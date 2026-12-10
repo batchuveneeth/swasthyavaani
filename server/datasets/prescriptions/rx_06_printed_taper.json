@@ -1,0 +1,29 @@
+{
+  "id": "rx_06_printed_taper",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "clean",
+  "expected": {
+    "doctor": "Dr. R. Naidu",
+    "clinic": "Pulse Hospital",
+    "date": "2026-12-06",
+    "patient_name": "Kiran",
+    "patient_age": "31 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Prednisolone",
+        "strength": "10mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "tapering",
+        "food_timing": "after_food",
+        "duration_days": 9,
+        "source_line_index": 0
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_06_printed_taper.png"
+}

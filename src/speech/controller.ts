@@ -1,4 +1,4 @@
-import type { RecognitionErrorKind, SpeechAdapter, SpeechLang } from './types'
+import type { RecognitionErrorKind, SpeakOptions, SpeechAdapter, SpeechLang } from './types'
 
 export type ListenErrorNotice = 'noise' | 'permissionDenied' | 'network' | 'unsupported' | 'recognitionError'
 
@@ -78,7 +78,7 @@ export class VoiceController {
   }
 
   /** Speaks sentences in order. Stops early if interrupted or if the browser blocks speech. */
-  async say(sentences: readonly string[], lang: SpeechLang): Promise<SayResult> {
+  async say(sentences: readonly string[], lang: SpeechLang, options?: SpeakOptions): Promise<SayResult> {
     this.stopListening()
     const token = ++this.speechToken
     this.adapter.cancelSpeech()
@@ -86,13 +86,21 @@ export class VoiceController {
     try {
       for (const sentence of sentences) {
         if (token !== this.speechToken) return { finished: false, blocked: false }
-        const result = await this.adapter.speak(sentence, lang)
+        const result = await this.adapter.speak(sentence, lang, options)
         if (result === 'blocked') return { finished: false, blocked: true }
       }
       return { finished: token === this.speechToken, blocked: false }
     } finally {
       if (token === this.speechToken) this.speaking = false
     }
+  }
+
+  pauseSpeech(): void {
+    this.adapter.pauseSpeech?.()
+  }
+
+  resumeSpeech(): void {
+    this.adapter.resumeSpeech?.()
   }
 
   cancelSpeech(): void {

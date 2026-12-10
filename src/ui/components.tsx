@@ -3,10 +3,13 @@ import {
   Check,
   ChevronDown,
   Clapperboard,
+  FileText,
   HeartPulse,
   Info,
+  Keyboard,
   Languages,
   Mic,
+  MousePointerClick,
   PhoneCall,
   RotateCcw,
   ShieldCheck,
@@ -14,11 +17,13 @@ import {
   Square,
   Stethoscope,
   TriangleAlert,
+  Volume2,
 } from 'lucide-react'
 import { DEMO_SCENARIOS } from '../domain/demo'
 import type { NoticeId, Step } from '../domain/flow'
 import { GRID_SYMPTOMS, SYMPTOM_BY_ID } from '../domain/symptoms'
 import type { DemoId, Lang, SymptomId, Tier, TriageResult } from '../domain/types'
+import type { AppArea, InputMode } from '../input/intents'
 import { DEMO_LABELS, NOTICES, STEP_LABELS, TIERS, reasonText, symptomLabel, t } from '../i18n/strings'
 
 // ---------------------------------------------------------------- brand & header
@@ -60,11 +65,15 @@ export function Stepper({ step, lang }: { step: Step; lang: Lang }) {
 export function Header({
   lang,
   step,
+  area,
+  onSelectArea,
   onToggleLang,
   onOpenDemo,
 }: {
   lang: Lang
   step: Step
+  area: AppArea
+  onSelectArea: (area: AppArea) => void
   onToggleLang: () => void
   onOpenDemo: () => void
 }) {
@@ -96,8 +105,130 @@ export function Header({
           <Call108 lang={lang} size="compact" />
         </div>
       </div>
-      <Stepper step={step} lang={lang} />
+      <nav className="area-tabs" aria-label="Workspace">
+        <button
+          type="button"
+          className={`area-tab ${area === 'triage' ? 'active' : ''}`}
+          onClick={() => onSelectArea('triage')}
+          aria-pressed={area === 'triage'}
+          data-testid="nav-triage"
+        >
+          <HeartPulse size={16} aria-hidden="true" />
+          <span>{t(lang, 'navTriage')}</span>
+        </button>
+        <button
+          type="button"
+          className={`area-tab ${area === 'prescription' ? 'active' : ''}`}
+          onClick={() => onSelectArea('prescription')}
+          aria-pressed={area === 'prescription'}
+          data-testid="nav-prescription"
+        >
+          <FileText size={16} aria-hidden="true" />
+          <span>{t(lang, 'navRx')}</span>
+        </button>
+      </nav>
+      {area === 'triage' && <Stepper step={step} lang={lang} />}
     </header>
+  )
+}
+
+export function InputModeBar({
+  lang,
+  mode,
+  voiceAvailable,
+  onChangeMode,
+  onReadAloud,
+  canReadAloud,
+}: {
+  lang: Lang
+  mode: InputMode
+  voiceAvailable: boolean
+  onChangeMode: (mode: InputMode) => void
+  onReadAloud: () => void
+  canReadAloud: boolean
+}) {
+  return (
+    <div className="mode-bar" role="region" aria-label={t(lang, 'modeLabel')}>
+      <div className="mode-pills">
+        <button
+          type="button"
+          className={`mode-pill ${mode === 'voice' ? 'active' : ''}`}
+          onClick={() => onChangeMode('voice')}
+          aria-pressed={mode === 'voice'}
+          disabled={!voiceAvailable}
+          data-testid="mode-voice"
+        >
+          <Mic size={15} aria-hidden="true" />
+          <span>{t(lang, 'modeVoice')}</span>
+        </button>
+        <button
+          type="button"
+          className={`mode-pill ${mode === 'text' ? 'active' : ''}`}
+          onClick={() => onChangeMode('text')}
+          aria-pressed={mode === 'text'}
+          data-testid="mode-text"
+        >
+          <Keyboard size={15} aria-hidden="true" />
+          <span>{t(lang, 'modeText')}</span>
+        </button>
+        <button
+          type="button"
+          className={`mode-pill ${mode === 'tap' ? 'active' : ''}`}
+          onClick={() => onChangeMode('tap')}
+          aria-pressed={mode === 'tap'}
+          data-testid="mode-tap"
+        >
+          <MousePointerClick size={15} aria-hidden="true" />
+          <span>{t(lang, 'modeTap')}</span>
+        </button>
+      </div>
+      <button
+        type="button"
+        className="pill-btn"
+        onClick={onReadAloud}
+        disabled={!canReadAloud}
+        data-testid="read-aloud-btn"
+      >
+        <Volume2 size={15} aria-hidden="true" />
+        <span>{t(lang, 'readAloud')}</span>
+      </button>
+    </div>
+  )
+}
+
+export function StepTextCommandBar({
+  lang,
+  value,
+  onChange,
+  onSubmit,
+}: {
+  lang: Lang
+  value: string
+  onChange: (text: string) => void
+  onSubmit: () => void
+}) {
+  return (
+    <form
+      className="card step-text-bar"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSubmit()
+      }}
+    >
+      <input
+        type="text"
+        className="step-text-input"
+        lang={lang}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={t(lang, 'stepTextPlaceholder')}
+        aria-label={t(lang, 'stepTextPlaceholder')}
+        data-testid="step-text-input"
+      />
+      <button type="submit" className="pill-btn pill-primary" data-testid="step-text-submit">
+        <span>{t(lang, 'stepTextSend')}</span>
+      </button>
+    </form>
   )
 }
 
@@ -424,11 +555,13 @@ export function DemoPanel({
   lang,
   open,
   onPick,
+  onPickRxDemo,
   onClose,
 }: {
   lang: Lang
   open: boolean
   onPick: (id: DemoId) => void
+  onPickRxDemo?: () => void
   onClose: () => void
 }) {
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -473,6 +606,17 @@ export function DemoPanel({
             </button>
           )
         })}
+        {onPickRxDemo && (
+          <button type="button" className="demo-item demo-nonurgent" onClick={onPickRxDemo} data-testid="demo-rx-story">
+            <span className="demo-icon" aria-hidden="true">
+              <FileText size={22} />
+            </span>
+            <span className="demo-body">
+              <strong>{t(lang, 'demoRxBtn')}</strong>
+              <span className="subtitle">{t(lang, 'demoRxSub')}</span>
+            </span>
+          </button>
+        )}
       </div>
     </div>
   )

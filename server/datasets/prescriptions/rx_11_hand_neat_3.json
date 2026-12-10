@@ -1,0 +1,39 @@
+{
+  "id": "rx_11_hand_neat_3",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "neat",
+  "expected": {
+    "doctor": "Dr. G. Raju",
+    "clinic": "Rural PHC",
+    "date": "2026-12-03",
+    "patient_name": "Suresh",
+    "patient_age": "45 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Amoxicillin",
+        "strength": "500mg",
+        "form": "Cap",
+        "dose": "1 Cap",
+        "frequency": "TDS",
+        "food_timing": "any",
+        "duration_days": 5,
+        "source_line_index": 0
+      },
+      {
+        "name": "Ibuprofen",
+        "strength": "400mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "1-0-1",
+        "food_timing": "after_food",
+        "duration_days": 3,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_11_hand_neat_3.png"
+}

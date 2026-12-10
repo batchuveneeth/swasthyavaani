@@ -1,0 +1,167 @@
+{
+  "synthetic": true,
+  "count": 23,
+  "items": [
+    {
+      "id": "rx_01_printed_fever",
+      "file": "rx_01_printed_fever.png",
+      "gt": "rx_01_printed_fever.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_02_printed_uri",
+      "file": "rx_02_printed_uri.png",
+      "gt": "rx_02_printed_uri.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_03_printed_gi",
+      "file": "rx_03_printed_gi.png",
+      "gt": "rx_03_printed_gi.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_04_printed_chronic",
+      "file": "rx_04_printed_chronic.png",
+      "gt": "rx_04_printed_chronic.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_05_printed_diabetes",
+      "file": "rx_05_printed_diabetes.png",
+      "gt": "rx_05_printed_diabetes.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_06_printed_taper",
+      "file": "rx_06_printed_taper.png",
+      "gt": "rx_06_printed_taper.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_07_printed_sos",
+      "file": "rx_07_printed_sos.png",
+      "gt": "rx_07_printed_sos.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_08_printed_alt",
+      "file": "rx_08_printed_alt.png",
+      "gt": "rx_08_printed_alt.json",
+      "category": "printed",
+      "variant": "clean"
+    },
+    {
+      "id": "rx_09_hand_neat_1",
+      "file": "rx_09_hand_neat_1.png",
+      "gt": "rx_09_hand_neat_1.json",
+      "category": "handwritten",
+      "variant": "neat"
+    },
+    {
+      "id": "rx_10_hand_neat_2",
+      "file": "rx_10_hand_neat_2.png",
+      "gt": "rx_10_hand_neat_2.json",
+      "category": "handwritten",
+      "variant": "neat"
+    },
+    {
+      "id": "rx_11_hand_neat_3",
+      "file": "rx_11_hand_neat_3.png",
+      "gt": "rx_11_hand_neat_3.json",
+      "category": "handwritten",
+      "variant": "neat"
+    },
+    {
+      "id": "rx_12_hand_neat_4",
+      "file": "rx_12_hand_neat_4.png",
+      "gt": "rx_12_hand_neat_4.json",
+      "category": "handwritten",
+      "variant": "neat"
+    },
+    {
+      "id": "rx_13_hand_neat_5",
+      "file": "rx_13_hand_neat_5.png",
+      "gt": "rx_13_hand_neat_5.json",
+      "category": "handwritten",
+      "variant": "neat"
+    },
+    {
+      "id": "rx_14_hand_messy_1",
+      "file": "rx_14_hand_messy_1.png",
+      "gt": "rx_14_hand_messy_1.json",
+      "category": "handwritten",
+      "variant": "messy"
+    },
+    {
+      "id": "rx_15_hand_messy_2",
+      "file": "rx_15_hand_messy_2.png",
+      "gt": "rx_15_hand_messy_2.json",
+      "category": "handwritten",
+      "variant": "messy"
+    },
+    {
+      "id": "rx_16_hand_messy_3",
+      "file": "rx_16_hand_messy_3.png",
+      "gt": "rx_16_hand_messy_3.json",
+      "category": "handwritten",
+      "variant": "messy"
+    },
+    {
+      "id": "rx_17_hand_messy_4",
+      "file": "rx_17_hand_messy_4.png",
+      "gt": "rx_17_hand_messy_4.json",
+      "category": "handwritten",
+      "variant": "messy"
+    },
+    {
+      "id": "rx_18_rotated_7deg",
+      "file": "rx_18_rotated_7deg.png",
+      "gt": "rx_18_rotated_7deg.json",
+      "category": "printed",
+      "variant": "rotated"
+    },
+    {
+      "id": "rx_19_angled_persp",
+      "file": "rx_19_angled_persp.png",
+      "gt": "rx_19_angled_persp.json",
+      "category": "printed",
+      "variant": "angled"
+    },
+    {
+      "id": "rx_20_low_light",
+      "file": "rx_20_low_light.png",
+      "gt": "rx_20_low_light.json",
+      "category": "printed",
+      "variant": "low_light"
+    },
+    {
+      "id": "rx_21_glare",
+      "file": "rx_21_glare.png",
+      "gt": "rx_21_glare.json",
+      "category": "printed",
+      "variant": "glare"
+    },
+    {
+      "id": "rx_22_prompt_injection",
+      "file": "rx_22_prompt_injection.png",
+      "gt": "rx_22_prompt_injection.json",
+      "category": "printed",
+      "variant": "injection"
+    },
+    {
+      "id": "rx_23_multipage_pdf",
+      "file": "rx_23_multipage_pdf.pdf",
+      "gt": "rx_23_multipage_pdf.json",
+      "category": "printed",
+      "variant": "multipage_pdf"
+    }
+  ]
+}

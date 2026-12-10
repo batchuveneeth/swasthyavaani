@@ -1,0 +1,39 @@
+{
+  "id": "rx_09_hand_neat_1",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "neat",
+  "expected": {
+    "doctor": "Dr. K. Mohan",
+    "clinic": "Sunrise Clinic",
+    "date": "2026-12-01",
+    "patient_name": "Raju",
+    "patient_age": "37 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Augmentin",
+        "strength": "625mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "BD",
+        "food_timing": "after_food",
+        "duration_days": 5,
+        "source_line_index": 0
+      },
+      {
+        "name": "Dolo 650",
+        "strength": "650mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "TDS",
+        "food_timing": "after_food",
+        "duration_days": 3,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_09_hand_neat_1.png"
+}

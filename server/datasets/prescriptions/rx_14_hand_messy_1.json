@@ -1,0 +1,39 @@
+{
+  "id": "rx_14_hand_messy_1",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "messy",
+  "expected": {
+    "doctor": "Dr. S. Rao",
+    "clinic": "Town Clinic",
+    "date": "2026-12-06",
+    "patient_name": "Babu",
+    "patient_age": "40 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Cefixime",
+        "strength": "200mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "1-0-1",
+        "food_timing": "after_food",
+        "duration_days": 5,
+        "source_line_index": 0
+      },
+      {
+        "name": "Paracetamol",
+        "strength": "500mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "1/2-0-1/2",
+        "food_timing": "any",
+        "duration_days": 3,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_14_hand_messy_1.png"
+}

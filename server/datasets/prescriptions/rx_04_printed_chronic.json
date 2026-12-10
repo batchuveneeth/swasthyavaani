@@ -1,0 +1,39 @@
+{
+  "id": "rx_04_printed_chronic",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "clean",
+  "expected": {
+    "doctor": "Dr. P. Venkat",
+    "clinic": "Apollo Clinic",
+    "date": "2026-12-04",
+    "patient_name": "Narayana",
+    "patient_age": "61 yrs",
+    "diagnosis": "Hypertension",
+    "medicines": [
+      {
+        "name": "Telmisartan",
+        "strength": "40mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "any",
+        "duration_days": 30,
+        "source_line_index": 0
+      },
+      {
+        "name": "Amlodipine",
+        "strength": "5mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "0-0-1",
+        "food_timing": "after_food",
+        "duration_days": "ongoing",
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_04_printed_chronic.png"
+}

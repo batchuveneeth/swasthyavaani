@@ -1,0 +1,1759 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SwasthyaVaani Prescription API",
+    "description": "Local-first PWA backend for prescription preprocessing, pluggable OCR/VLM reading, and Web Push reminders.",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prescriptions/preprocess": {
+      "post": {
+        "summary": "Preprocess Prescription",
+        "operationId": "preprocess_prescription_api_prescriptions_preprocess_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preprocess_prescription_api_prescriptions_preprocess_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Preprocess Prescription Api Prescriptions Preprocess Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prescriptions/extract": {
+      "post": {
+        "summary": "Extract Prescription",
+        "operationId": "extract_prescription_api_prescriptions_extract_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_extract_prescription_api_prescriptions_extract_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prescriptions/{rx_id}/pages/{page_index}": {
+      "get": {
+        "summary": "Get Decrypted Page",
+        "operationId": "get_decrypted_page_api_prescriptions__rx_id__pages__page_index__get",
+        "parameters": [
+          {
+            "name": "rx_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rx Id"
+            }
+          },
+          {
+            "name": "page_index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Page Index"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prescriptions/{rx_id}/confirm": {
+      "post": {
+        "summary": "Confirm Prescription",
+        "operationId": "confirm_prescription_api_prescriptions__rx_id__confirm_post",
+        "parameters": [
+          {
+            "name": "rx_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rx Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPrescriptionPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Confirm Prescription Api Prescriptions  Rx Id  Confirm Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prescriptions": {
+      "get": {
+        "summary": "List Prescriptions",
+        "operationId": "list_prescriptions_api_prescriptions_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(all|active|archived|draft_unconfirmed)$",
+              "default": "all",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Prescriptions Api Prescriptions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prescriptions/{rx_id}": {
+      "get": {
+        "summary": "Get Prescription Detail",
+        "operationId": "get_prescription_detail_api_prescriptions__rx_id__get",
+        "parameters": [
+          {
+            "name": "rx_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rx Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Prescription Detail Api Prescriptions  Rx Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update Prescription",
+        "operationId": "update_prescription_api_prescriptions__rx_id__patch",
+        "parameters": [
+          {
+            "name": "rx_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rx Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePrescriptionPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Update Prescription Api Prescriptions  Rx Id  Patch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Prescription",
+        "operationId": "delete_prescription_api_prescriptions__rx_id__delete",
+        "parameters": [
+          {
+            "name": "rx_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rx Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Delete Prescription Api Prescriptions  Rx Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reminders": {
+      "get": {
+        "summary": "Get Reminders",
+        "operationId": "get_reminders_api_reminders_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Reminders Api Reminders Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reminders/{group_id}/respond": {
+      "post": {
+        "summary": "Respond To Reminder",
+        "operationId": "respond_to_reminder_api_reminders__group_id__respond_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderRespondPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Respond To Reminder Api Reminders  Group Id  Respond Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/time-skip": {
+      "post": {
+        "summary": "Demo Time Skip",
+        "operationId": "demo_time_skip_api_demo_time_skip_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeSkipPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Demo Time Skip Api Demo Time Skip Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/subscribe": {
+      "post": {
+        "summary": "Subscribe Push",
+        "operationId": "subscribe_push_api_push_subscribe_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Subscribe Push Api Push Subscribe Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unsubscribe Push",
+        "operationId": "unsubscribe_push_api_push_subscribe_delete",
+        "parameters": [
+          {
+            "name": "endpoint",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Endpoint"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Unsubscribe Push Api Push Subscribe Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/test": {
+      "post": {
+        "summary": "Send Test Push",
+        "operationId": "send_test_push_api_push_test_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Send Test Push Api Push Test Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tts/speak": {
+      "post": {
+        "summary": "Server Tts Speak",
+        "operationId": "server_tts_speak_api_tts_speak_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TtsSpeakPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qa/classify-intent": {
+      "post": {
+        "summary": "Qa Classify Intent",
+        "operationId": "qa_classify_intent_api_qa_classify_intent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QaClassifyPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Qa Classify Intent Api Qa Classify Intent Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/metrics": {
+      "get": {
+        "summary": "Admin Metrics",
+        "operationId": "admin_metrics_api_admin_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Admin Metrics Api Admin Metrics Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "summary": "Get User Settings",
+        "operationId": "get_user_settings_api_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsPayload"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Put User Settings",
+        "operationId": "put_user_settings_api_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsPayload"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/privacy/export": {
+      "get": {
+        "summary": "Export Privacy Data",
+        "operationId": "export_privacy_data_api_privacy_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Export Privacy Data Api Privacy Export Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/privacy/all": {
+      "delete": {
+        "summary": "Delete All Privacy Data",
+        "operationId": "delete_all_privacy_data_api_privacy_all_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Delete All Privacy Data Api Privacy All Delete"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_extract_prescription_api_prescriptions_extract_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "consent_cloud": {
+            "type": "boolean",
+            "title": "Consent Cloud",
+            "default": false
+          },
+          "reader_mode": {
+            "type": "string",
+            "title": "Reader Mode",
+            "default": "auto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Body_extract_prescription_api_prescriptions_extract_post"
+      },
+      "Body_preprocess_prescription_api_prescriptions_preprocess_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Body_preprocess_prescription_api_prescriptions_preprocess_post"
+      },
+      "ConfirmFieldInput": {
+        "properties": {
+          "value": {
+            "title": "Value"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "^(agreed|confirmed|marked_unreadable)$",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "status"
+        ],
+        "title": "ConfirmFieldInput"
+      },
+      "ConfirmMedicineInput": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "strength": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "form": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "dose": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "food_timing": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "duration_days": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "instructions": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "strength",
+          "form",
+          "dose",
+          "frequency",
+          "food_timing",
+          "duration_days",
+          "instructions"
+        ],
+        "title": "ConfirmMedicineInput"
+      },
+      "ConfirmPrescriptionPayload": {
+        "properties": {
+          "doctor": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "clinic": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "date": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "patient_name": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "patient_age": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "diagnosis": {
+            "$ref": "#/components/schemas/ConfirmFieldInput"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "Asia/Kolkata"
+          },
+          "medicines": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmMedicineInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Medicines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor",
+          "clinic",
+          "date",
+          "patient_name",
+          "patient_age",
+          "diagnosis",
+          "medicines"
+        ],
+        "title": "ConfirmPrescriptionPayload"
+      },
+      "DuplicateNotice": {
+        "properties": {
+          "prescription_id": {
+            "type": "string",
+            "title": "Prescription Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prescription_id",
+          "medicine_name"
+        ],
+        "title": "DuplicateNotice"
+      },
+      "ExtractedMedicine": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "strength": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "form": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "dose": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "parsed_schedule": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parsed Schedule"
+          },
+          "food_timing": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "duration_days": {
+            "$ref": "#/components/schemas/FieldValue_Union_int__str__"
+          },
+          "instructions": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "page_index": {
+            "type": "integer",
+            "title": "Page Index",
+            "default": 0
+          },
+          "source_line_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Line Index"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "plausibility_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Plausibility Flags"
+          },
+          "duplicate_notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateNotice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "strength",
+          "form",
+          "dose",
+          "frequency",
+          "parsed_schedule",
+          "food_timing",
+          "duration_days",
+          "instructions"
+        ],
+        "title": "ExtractedMedicine"
+      },
+      "ExtractionHeader": {
+        "properties": {
+          "doctor": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "clinic": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "date": {
+            "$ref": "#/components/schemas/FieldValue_str_"
+          },
+          "patient_name": {
+            "$ref": "#/components/schemas/FieldValue_Union_str__NoneType__"
+          },
+          "patient_age": {
+            "$ref": "#/components/schemas/FieldValue_Union_str__NoneType__"
+          },
+          "diagnosis": {
+            "$ref": "#/components/schemas/FieldValue_Union_str__NoneType__"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor",
+          "clinic",
+          "date",
+          "patient_name",
+          "patient_age",
+          "diagnosis"
+        ],
+        "title": "ExtractionHeader"
+      },
+      "ExtractionResult": {
+        "properties": {
+          "prescription_id": {
+            "type": "string",
+            "title": "Prescription Id"
+          },
+          "readers_used": {
+            "$ref": "#/components/schemas/ReadersUsed"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PageQuality"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
+          "header": {
+            "$ref": "#/components/schemas/ExtractionHeader"
+          },
+          "medicines": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedMedicine"
+            },
+            "type": "array",
+            "title": "Medicines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prescription_id",
+          "readers_used",
+          "pages",
+          "header",
+          "medicines"
+        ],
+        "title": "ExtractionResult"
+      },
+      "FieldValue_Union_int__str__": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          },
+          "primary_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Value"
+          },
+          "secondary_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Value"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "agreed",
+              "flagged",
+              "confirmed",
+              "marked_unreadable"
+            ],
+            "title": "Status"
+          },
+          "flag_reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "disagreement",
+                "unreadable",
+                "unknown_medicine",
+                "plausibility",
+                "single_reader"
+              ]
+            },
+            "type": "array",
+            "title": "Flag Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "status"
+        ],
+        "title": "FieldValue[Union[int, str]]"
+      },
+      "FieldValue_Union_str__NoneType__": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "primary_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Value"
+          },
+          "secondary_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Value"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "agreed",
+              "flagged",
+              "confirmed",
+              "marked_unreadable"
+            ],
+            "title": "Status"
+          },
+          "flag_reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "disagreement",
+                "unreadable",
+                "unknown_medicine",
+                "plausibility",
+                "single_reader"
+              ]
+            },
+            "type": "array",
+            "title": "Flag Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "status"
+        ],
+        "title": "FieldValue[Union[str, NoneType]]"
+      },
+      "FieldValue_str_": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "primary_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Value"
+          },
+          "secondary_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Value"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "agreed",
+              "flagged",
+              "confirmed",
+              "marked_unreadable"
+            ],
+            "title": "Status"
+          },
+          "flag_reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "disagreement",
+                "unreadable",
+                "unknown_medicine",
+                "plausibility",
+                "single_reader"
+              ]
+            },
+            "type": "array",
+            "title": "Flag Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "status"
+        ],
+        "title": "FieldValue[str]"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MealTimesPayload": {
+        "properties": {
+          "morning": {
+            "type": "string",
+            "title": "Morning",
+            "default": "08:00"
+          },
+          "afternoon": {
+            "type": "string",
+            "title": "Afternoon",
+            "default": "13:00"
+          },
+          "night": {
+            "type": "string",
+            "title": "Night",
+            "default": "20:00"
+          },
+          "before_offset_min": {
+            "type": "integer",
+            "maximum": 0.0,
+            "minimum": -120.0,
+            "title": "Before Offset Min",
+            "default": -30
+          },
+          "after_offset_min": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "After Offset Min",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "MealTimesPayload"
+      },
+      "PageQuality": {
+        "properties": {
+          "page_index": {
+            "type": "integer",
+            "title": "Page Index"
+          },
+          "quality_score": {
+            "type": "number",
+            "title": "Quality Score"
+          },
+          "retake_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Retake Reasons"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page_index",
+          "quality_score",
+          "retake_reasons",
+          "width",
+          "height"
+        ],
+        "title": "PageQuality"
+      },
+      "PushSubscriptionPayload": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Endpoint"
+          },
+          "keys": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Keys"
+          },
+          "user_agent": {
+            "type": "string",
+            "title": "User Agent",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "title": "PushSubscriptionPayload"
+      },
+      "QaClassifyPayload": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "QaClassifyPayload"
+      },
+      "ReadersUsed": {
+        "properties": {
+          "primary": {
+            "type": "string",
+            "title": "Primary"
+          },
+          "secondary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary"
+          },
+          "fallback_triggered": {
+            "type": "boolean",
+            "title": "Fallback Triggered",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "primary"
+        ],
+        "title": "ReadersUsed"
+      },
+      "ReminderRespondPayload": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "pattern": "^(taken|snooze|skip|sos_log)$",
+            "title": "Action"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(voice|text|tap|push_action)$",
+            "title": "Source",
+            "default": "tap"
+          },
+          "medicine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medicine Id"
+          },
+          "snooze_minutes": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 5.0,
+            "title": "Snooze Minutes",
+            "default": 15
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "ReminderRespondPayload"
+      },
+      "SettingsPayload": {
+        "properties": {
+          "lang": {
+            "type": "string",
+            "pattern": "^(te|en)$",
+            "title": "Lang",
+            "default": "te"
+          },
+          "voice_speed": {
+            "type": "number",
+            "maximum": 1.6,
+            "minimum": 0.5,
+            "title": "Voice Speed",
+            "default": 0.9
+          },
+          "text_size": {
+            "type": "string",
+            "pattern": "^(normal|large|xlarge)$",
+            "title": "Text Size",
+            "default": "normal"
+          },
+          "high_contrast": {
+            "type": "boolean",
+            "title": "High Contrast",
+            "default": false
+          },
+          "reduced_motion": {
+            "type": "boolean",
+            "title": "Reduced Motion",
+            "default": false
+          },
+          "meal_times": {
+            "$ref": "#/components/schemas/MealTimesPayload"
+          },
+          "reader_mode": {
+            "type": "string",
+            "pattern": "^(auto|local_only|gemini|ollama|paddle|tesseract)$",
+            "title": "Reader Mode",
+            "default": "auto"
+          },
+          "cloud_consent": {
+            "type": "boolean",
+            "title": "Cloud Consent",
+            "default": false
+          },
+          "missed_window_minutes": {
+            "type": "integer",
+            "maximum": 480.0,
+            "minimum": 15.0,
+            "title": "Missed Window Minutes",
+            "default": 120
+          },
+          "refill_lead_days": {
+            "type": "integer",
+            "maximum": 14.0,
+            "minimum": 1.0,
+            "title": "Refill Lead Days",
+            "default": 3
+          },
+          "demo_clock_offset_hours": {
+            "type": "integer",
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "Demo Clock Offset Hours",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "SettingsPayload"
+      },
+      "TimeSkipPayload": {
+        "properties": {
+          "hours": {
+            "type": "integer",
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hours"
+        ],
+        "title": "TimeSkipPayload"
+      },
+      "TtsSpeakPayload": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "lang": {
+            "type": "string",
+            "pattern": "^(te|en)$",
+            "title": "Lang",
+            "default": "te"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TtsSpeakPayload"
+      },
+      "UpdatePrescriptionPayload": {
+        "properties": {
+          "doctor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor"
+          },
+          "clinic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(active|archived)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "UpdatePrescriptionPayload"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

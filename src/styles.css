@@ -1639,3 +1639,376 @@ svg {
     transition: none !important;
   }
 }
+
+/* ------------------------------------------------------------ W1: PWA safe-area, workspace tabs & unified input parity */
+.app {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.area-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 6px 14px 8px;
+  border-top: 1px solid var(--line);
+}
+
+.area-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.area-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mode-pills {
+  display: inline-flex;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-pill.active {
+  background: var(--primary-50);
+  color: var(--primary-dark);
+}
+
+.mode-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.step-text-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.step-text-input {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.pill-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* ------------------------------------------------------------ W3: Prescription Capture, Review & Read-Aloud */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.rx-status-bar {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+}
+
+.rx-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.warn-text {
+  color: var(--urgent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--urgent-50);
+  color: var(--urgent);
+}
+
+.active-choice {
+  outline: 3px solid var(--primary);
+}
+
+.camera-box {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.camera-video {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+
+.rx-previews {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rx-preview-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.rx-thumb {
+  width: 96px;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.retake-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: var(--urgent);
+  font-size: 0.85rem;
+}
+
+.review-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 760px) {
+  .review-split {
+    grid-template-columns: 1fr 1.15fr;
+    align-items: start;
+  }
+}
+
+.annotated-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.annotated-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bbox-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.crop-canvas {
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--accent);
+  background: #fff;
+}
+
+.review-fields-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.med-review-card.med-active {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-lift);
+}
+
+.rx-field {
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-top: 8px;
+}
+
+.rx-field-flagged {
+  border: 2px solid var(--urgent);
+  background: var(--urgent-50);
+}
+
+.rx-field-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.rx-field-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.rx-field-edit input {
+  flex: 1;
+  min-width: 140px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.rx-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.rx-badge.status-agreed,
+.rx-badge.status-confirmed {
+  background: var(--good-50);
+  color: var(--good);
+}
+
+.rx-badge.status-flagged {
+  background: var(--emergency-50);
+  color: var(--emergency);
+}
+
+.rx-badge.status-marked_unreadable {
+  background: var(--neutral-50);
+  color: var(--ink-soft);
+}
+
+.suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------ W5: Subtabs, Reminders, Library, Accessibility */
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.live-reminder-card {
+  border: 2.5px solid var(--primary);
+  background: var(--primary-50);
+}
+
+.course-complete-banner {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.text-large {
+  font-size: 23px;
+}
+
+.text-xlarge {
+  font-size: 26px;
+}
+
+.high-contrast {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #000000;
+  --ink-soft: #111111;
+  --line: #000000;
+  --primary: #004d40;
+  --primary-dark: #00251a;
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+
+
