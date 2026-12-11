@@ -1,28 +1,47 @@
-import type { ReactNode, RefObject } from 'react'
+import { useMemo, useState, type ReactNode, type RefObject } from 'react'
 import {
+  Activity,
+  ArrowLeft,
   ArrowRight,
+  AudioLines,
+  Baby,
+  BookOpen,
+  Brain,
   CalendarDays,
   Check,
+  CheckCircle2,
   CircleHelp,
-  Clapperboard,
+  HeartHandshake,
+  HeartPulse,
   Hospital,
   House,
+  Languages,
   ListChecks,
+  Lock,
+  MapPin,
   MessageCircleHeart,
   Mic,
+  MicOff,
+  MinusCircle,
+  Navigation,
   Pencil,
+  PersonStanding,
   RotateCcw,
+  Send,
   ShieldCheck,
+  ShieldOff,
+  Sparkles,
   Stethoscope,
-  Timer,
   Trash2,
   TriangleAlert,
   Undo2,
+  User,
   Volume2,
-  X,
 } from 'lucide-react'
 import { QUESTION_ORDER, type AnswerEvent, type FlowState, type QuestionId } from '../domain/flow'
+import { parseTranscript } from '../domain/parser'
 import { PAIN_LOCATIONS, SYMPTOM_BY_ID } from '../domain/symptoms'
+import { triage } from '../domain/triage'
 import type { Lang, Patient, SymptomId } from '../domain/types'
 import {
   DURATION_LABELS,
@@ -39,7 +58,21 @@ import {
   symptomLabel,
   t,
 } from '../i18n/strings'
-import { Assistant, BigButton, Call108, IconGrid, MicButton, SymptomChips, TierHero, Tile, VoiceBar, WhyPanel, type Tone } from './components'
+import { VaaniIllustration } from './Artwork'
+import {
+  Assistant,
+  BigButton,
+  Call108,
+  IconGrid,
+  MicButton,
+  ScreenTitle,
+  SoundBars,
+  SymptomChips,
+  TierHero,
+  Tile,
+  WhyPanel,
+  type Tone,
+} from './components'
 
 export interface VoiceProps {
   available: boolean
@@ -47,87 +80,239 @@ export interface VoiceProps {
   speaking: boolean
   interim: string
   onMic: () => void
+  onReadAloud?: () => void
 }
 
 const emoji = (e: string) => <span className="tile-emoji">{e}</span>
+
+const LIVE_DEMO_PHRASES: { te: string; en: string }[] = [
+  { te: 'రెండు రోజులుగా జ్వరం, తలనొప్పిగా ఉంది', en: 'Fever and headache for 2 days' },
+  { te: 'వాంతులు, నీరసంగా ఉంది', en: 'Vomiting and feeling very weak' },
+  { te: 'ఛాతీ నొప్పి, ఊపిరి ఆడట్లేదు', en: 'Chest pain and hard to breathe' },
+  { te: 'జ్వరం ఉంది కానీ ఛాతీ నొప్పి లేదు', en: 'Fever, but no chest pain' },
+]
 
 export function WelcomeScreen({
   lang,
   voice,
   onConsent,
   onOpenDemo,
+  onStartCheck,
 }: {
   lang: Lang
   voice: VoiceProps
   onConsent: (granted: boolean) => void
   onOpenDemo: () => void
+  onStartCheck: () => void
 }) {
-  const how = [
-    { icon: <Mic size={22} />, label: t(lang, 'how1') },
-    { icon: <ListChecks size={22} />, label: t(lang, 'how2') },
-    { icon: <Stethoscope size={22} />, label: t(lang, 'how3') },
-  ]
-  const value = [
-    { icon: <Mic size={22} />, label: t(lang, 'value1') },
-    { icon: <Timer size={22} />, label: t(lang, 'value2') },
-    { icon: <ShieldCheck size={22} />, label: t(lang, 'value3') },
-  ]
+  const [sampleIdx, setSampleIdx] = useState(0)
+  const activePhrase = LIVE_DEMO_PHRASES[sampleIdx]!
+  const liveParse = useMemo(() => parseTranscript(activePhrase[lang]), [activePhrase, lang])
+  const liveTriage = useMemo(
+    () => triage({ patient: 'self', symptoms: liveParse.symptoms, answers: { duration: liveParse.duration } }),
+    [liveParse],
+  )
+  const liveTier = TIERS[liveTriage.tier]
+
   return (
-    <section className="screen">
-      <Assistant hero title={t(lang, 'greeting')} speaking={voice.speaking} listening={voice.listening} />
-      <div className="card value-card">
-        <h3 className="card-title">{t(lang, 'valueTitle')}</h3>
-        <ul className="value-list">
-          {value.map((v) => (
-            <li key={v.label}>
-              <span className="value-icon" aria-hidden="true">
-                {v.icon}
+    <section className="screen screen-welcome">
+      {/* Crisp Purpose-First Hero */}
+      <div className="welcome-hero surface-panel">
+        <div className="welcome-hero-grid">
+          <div className="welcome-hero-art">
+            <VaaniIllustration speaking={voice.speaking} listening={voice.listening} />
+          </div>
+          <div className="welcome-hero-copy">
+            <p className="welcome-badge">
+              <Languages size={14} aria-hidden="true" /> {t(lang, 'voiceBadge')}
+            </p>
+            <ScreenTitle>{t(lang, 'greeting')}</ScreenTitle>
+            <p className="welcome-hero-sub">{t(lang, 'welcomeHeroSub')}</p>
+
+            {/* Scannable 3-Pathway Strip */}
+            <div className="pathway-strip" aria-label={t(lang, 'valueTitle')}>
+              <span className="pathway-pill emergency">
+                {TIERS.emergency.icon} {TIERS.emergency.title[lang]} · 108
               </span>
-              <span>{v.label}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="demo-cta">
-        <BigButton icon={<Clapperboard size={22} />} label={t(lang, 'demoCta')} variant="primary" onClick={onOpenDemo} testId="demo-cta" />
-        <p className="small">{t(lang, 'demoCtaNote')}</p>
-      </div>
-      <ol className="how" aria-label={t(lang, 'howTitle')}>
-        {how.map((h, i) => (
-          <li key={h.label}>
-            <span className="how-icon" aria-hidden="true">
-              {h.icon}
-            </span>
-            <span className="how-num">{i + 1}</span>
-            <span className="how-label">{h.label}</span>
-          </li>
-        ))}
-      </ol>
-      <div className="card consent-card">
-        <p className="lead">{t(lang, 'consent')}</p>
-        <p className="small with-icon">
-          <ShieldCheck size={18} aria-hidden="true" /> {t(lang, 'consentNote')}
-        </p>
-        <div className="tile-row">
-          <Tile icon={<Check size={28} strokeWidth={3} />} tone="good" label={t(lang, 'consentYes')} onClick={() => onConsent(true)} testId="consent-yes" />
-          <Tile icon={<X size={28} strokeWidth={3} />} tone="neutral" label={t(lang, 'consentNo')} onClick={() => onConsent(false)} testId="consent-no" />
+              <span className="pathway-pill urgent">
+                {TIERS.urgent.icon} {TIERS.urgent.title[lang]} · PHC
+              </span>
+              <span className="pathway-pill nonurgent">
+                {TIERS.nonurgent.icon} {TIERS.nonurgent.title[lang]}
+              </span>
+            </div>
+
+            {voice.speaking && <SoundBars />}
+            <div className="welcome-cta-row">
+              <BigButton icon={<Stethoscope size={19} />} label={t(lang, 'startCheck')} variant="primary" onClick={onStartCheck} testId="start-check" />
+              <BigButton icon={<BookOpen size={18} />} label={t(lang, 'demoCta')} variant="secondary" onClick={onOpenDemo} testId="demo-cta" />
+              {voice.onReadAloud && (
+                <BigButton icon={<Volume2 size={18} />} label={t(lang, 'listenNow')} variant="ghost" onClick={voice.onReadAloud} />
+              )}
+            </div>
+          </div>
         </div>
       </div>
-      <VoiceBar lang={lang} {...voice} />
+
+      {/* Engaging Interactive Live Telugu+English Triage Preview */}
+      <section className="surface-panel live-preview-card" aria-label={lang === 'te' ? 'ఉదాహరణ ప్రయత్నించండి' : 'Try a live voice example'}>
+        <div className="live-preview-head">
+          <span className="with-icon-center strong">
+            <Sparkles size={17} aria-hidden="true" />
+            {lang === 'te' ? 'మాటలో ఎలా పనిచేస్తుందో నొక్కి చూడండి' : 'Tap a spoken phrase to see Vaani think'}
+          </span>
+          <span className="sim-pill-sm">LIVE DEMO</span>
+        </div>
+
+        <div className="phrase-pills" role="tablist" aria-label="Sample spoken phrases">
+          {LIVE_DEMO_PHRASES.map((p, idx) => (
+            <button
+              key={p.en}
+              type="button"
+              role="tab"
+              aria-selected={idx === sampleIdx}
+              className={`phrase-pill ${idx === sampleIdx ? 'active' : ''}`}
+              onClick={() => setSampleIdx(idx)}
+            >
+              “{p[lang]}”
+            </button>
+          ))}
+        </div>
+
+        <div className={`live-preview-result tier-preview-${liveTriage.tier}`}>
+          <div className="live-preview-detected">
+            <span className="small strong">{t(lang, 'detectedLabel')}</span>
+            <div className="live-mini-chips">
+              {liveParse.symptoms.map((s) => (
+                <span key={s} className="live-mini-chip">
+                  {SYMPTOM_BY_ID[s].icon} {symptomLabel(s, lang)}
+                </span>
+              ))}
+              {liveParse.duration && (
+                <span className="live-mini-chip neutral">
+                  <CalendarDays size={13} aria-hidden="true" /> {DURATION_LABELS[liveParse.duration][lang]}
+                </span>
+              )}
+              {liveParse.negated.map((n) => (
+                <span key={n} className="live-mini-chip negated">
+                  <MinusCircle size={13} aria-hidden="true" /> {symptomLabel(n, lang)}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="live-preview-outcome">
+            <span className="live-outcome-badge">
+              {liveTier.icon} {liveTier.next[lang]}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Compact Single-Band Privacy Consent */}
+      <section id="privacy-consent" className="consent-bar" aria-label={t(lang, 'privacyHeading')}>
+        <div className="consent-bar-copy">
+          <p className="strong with-icon-center">
+            <Lock size={16} aria-hidden="true" /> {t(lang, 'consent')}
+          </p>
+          <p className="small">
+            <ShieldCheck size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true" />
+            {t(lang, 'consentNote')}
+          </p>
+        </div>
+        <div className="consent-bar-actions">
+          <button type="button" className="consent-pill consent-pill-yes" onClick={() => onConsent(true)} data-testid="consent-yes">
+            <CheckCircle2 size={18} aria-hidden="true" />
+            <span>{t(lang, 'consentYes')}</span>
+          </button>
+          <button type="button" className="consent-pill" onClick={() => onConsent(false)} data-testid="consent-no">
+            <ShieldOff size={18} aria-hidden="true" />
+            <span>{t(lang, 'consentNo')}</span>
+          </button>
+        </div>
+      </section>
     </section>
   )
 }
 
-export function WhoScreen({ lang, voice, onPatient }: { lang: Lang; voice: VoiceProps; onPatient: (p: Patient) => void }) {
+const PATIENT_ICONS: Record<Patient, typeof User> = {
+  self: User,
+  child: Baby,
+  elderly: HeartHandshake,
+  pregnant: HeartPulse,
+}
+
+const PATIENT_DESCS: Record<Patient, 'whoMeDesc' | 'whoChildDesc' | 'whoElderDesc' | 'whoPregDesc'> = {
+  self: 'whoMeDesc',
+  child: 'whoChildDesc',
+  elderly: 'whoElderDesc',
+  pregnant: 'whoPregDesc',
+}
+
+export function WhoScreen({
+  lang,
+  voice,
+  onPatient,
+  onSubmitText,
+}: {
+  lang: Lang
+  voice: VoiceProps
+  onPatient: (p: Patient) => void
+  onSubmitText?: (text: string) => void
+}) {
+  const [typedWho, setTypedWho] = useState('')
+
   return (
     <section className="screen">
-      <Assistant title={t(lang, 'whoQ')} speaking={voice.speaking} listening={voice.listening} />
+      <Assistant
+        title={t(lang, 'whoQ')}
+        speaking={voice.speaking}
+        listening={voice.listening}
+        onReadAloud={voice.onReadAloud}
+        readAloudLabel={t(lang, 'listenNow')}
+      >
+        <p className="bubble-sub">{t(lang, 'whoSub')}</p>
+      </Assistant>
+
       <div className="tile-grid">
-        {(Object.keys(PATIENT_LABELS) as Patient[]).map((p) => (
-          <Tile key={p} icon={emoji(PATIENT_LABELS[p].icon)} tone="primary" label={PATIENT_LABELS[p][lang]} onClick={() => onPatient(p)} testId={`patient-${p}`} />
-        ))}
+        {(Object.keys(PATIENT_LABELS) as Patient[]).map((p) => {
+          const IconComp = PATIENT_ICONS[p]
+          return (
+            <Tile
+              key={p}
+              icon={<IconComp size={24} />}
+              tone="primary"
+              label={PATIENT_LABELS[p][lang]}
+              sublabel={t(lang, PATIENT_DESCS[p])}
+              onClick={() => onPatient(p)}
+              testId={`patient-${p}`}
+            />
+          )
+        })}
       </div>
-      <VoiceBar lang={lang} {...voice} />
+
+      {onSubmitText && (
+        <div className="who-text-row">
+          <label htmlFor="who-text-input" className="sr-only">
+            {t(lang, 'whoTextPlaceholder')}
+          </label>
+          <input
+            id="who-text-input"
+            type="text"
+            className="sv-input"
+            value={typedWho}
+            placeholder={t(lang, 'whoTextPlaceholder')}
+            onChange={(e) => setTypedWho(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && typedWho.trim() && onSubmitText(typedWho)}
+          />
+          <BigButton
+            icon={<Send size={17} />}
+            label={t(lang, 'send')}
+            variant="secondary"
+            onClick={() => typedWho.trim() && onSubmitText(typedWho)}
+          />
+        </div>
+      )}
     </section>
   )
 }
@@ -157,31 +342,97 @@ export function DescribeScreen({
   onTapSymptom: (s: SymptomId) => void
 }) {
   const shown = voice.listening && voice.interim ? voice.interim : draft
+  const liveParsed = useMemo(() => parseTranscript(shown), [shown])
+  const hasLiveMatches = liveParsed.symptoms.length > 0 || liveParsed.negated.length > 0
+
   return (
     <section className="screen">
-      <Assistant title={t(lang, 'describeQ')} speaking={voice.speaking} listening={voice.listening}>
-        <p className="bubble-sub">{t(lang, 'describeHint')}</p>
+      <Assistant
+        title={t(lang, 'describeQ')}
+        speaking={voice.speaking}
+        listening={voice.listening}
+        onReadAloud={voice.onReadAloud}
+        readAloudLabel={t(lang, 'listenNow')}
+      >
+        <p className="bubble-sub">{t(lang, 'describeSub')}</p>
       </Assistant>
-      {voice.available && <MicButton lang={lang} listening={voice.listening} onClick={voice.onMic} giant />}
-      <div className="card type-card">
-        <label className="type-label" htmlFor="transcript">
-          <Pencil size={16} aria-hidden="true" /> {voice.available ? t(lang, 'orType') : t(lang, 'transcriptLabel')}
-        </label>
-        <textarea
-          id="transcript"
-          ref={textareaRef}
-          className="transcript"
-          lang={lang}
-          rows={2}
-          value={shown}
-          placeholder={t(lang, 'transcriptPlaceholder')}
-          onChange={(e) => onDraftChange(e.target.value)}
-          onFocus={onTypingStart}
-          onClick={onKeyboard}
-          data-testid="transcript"
-        />
-        <BigButton icon={<ArrowRight size={22} />} label={t(lang, 'continue')} variant="primary" onClick={onSubmit} testId="submit-transcript" />
+
+      <div className={`surface-panel describe-console ${voice.available ? 'describe-console-with-mic' : ''}`}>
+        {voice.available && (
+          <div className="describe-mic-pane">
+            <MicButton lang={lang} listening={voice.listening} onClick={voice.onMic} giant />
+            <p className="small center">{t(lang, 'micHintStop')}</p>
+          </div>
+        )}
+
+        <div className="type-card">
+          <div className="describe-transcript-head">
+            <span className="live-words-pill">
+              <AudioLines size={14} aria-hidden="true" /> {t(lang, 'liveWordsBadge')}
+            </span>
+            <button type="button" className="link-btn-sm" onClick={onKeyboard}>
+              <Pencil size={14} aria-hidden="true" /> {t(lang, 'editText')}
+            </button>
+          </div>
+          <label className="type-label sr-only" htmlFor="transcript">
+            {voice.available ? t(lang, 'orType') : t(lang, 'transcriptLabel')}
+          </label>
+          <textarea
+            id="transcript"
+            ref={textareaRef}
+            className="transcript"
+            lang={lang}
+            rows={3}
+            value={shown}
+            placeholder={t(lang, 'transcriptPlaceholder')}
+            onChange={(e) => onDraftChange(e.target.value)}
+            onFocus={onTypingStart}
+            onClick={onKeyboard}
+            data-testid="transcript"
+          />
+
+          {/* Real-time Telugu+English Symptom Detection Feedback */}
+          {hasLiveMatches ? (
+            <div className="live-mini-chips" aria-live="polite">
+              {liveParsed.symptoms.map((s) => (
+                <span key={s} className="live-mini-chip">
+                  {SYMPTOM_BY_ID[s].icon} {symptomLabel(s, lang)}
+                </span>
+              ))}
+              {liveParsed.negated.map((n) => (
+                <span key={n} className="live-mini-chip negated">
+                  <MinusCircle size={13} aria-hidden="true" /> {symptomLabel(n, lang)}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="quick-say-row">
+              {LIVE_DEMO_PHRASES.slice(0, 3).map((p) => (
+                <button
+                  key={p.en}
+                  type="button"
+                  className="demo-chip"
+                  onClick={() => {
+                    onTypingStart()
+                    onDraftChange(p[lang])
+                  }}
+                >
+                  “{p[lang]}”
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="describe-footer-row">
+            <p className="small">
+              {!voice.available && <MicOff size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true" />}
+              {voice.available ? t(lang, 'transcriptNote') : t(lang, 'describeHint')}
+            </p>
+            <BigButton icon={<ArrowRight size={19} />} label={t(lang, 'continue')} variant="primary" onClick={onSubmit} testId="submit-transcript" />
+          </div>
+        </div>
       </div>
+
       <IconGrid lang={lang} onTap={onTapSymptom} forceOpen={showGrid} />
     </section>
   )
@@ -206,59 +457,123 @@ export function ConfirmScreen({
 }) {
   return (
     <section className="screen">
-      <Assistant title={t(lang, 'confirmQ')} speaking={voice.speaking} listening={voice.listening}>
-        <p className="bubble-sub readback" data-testid="readback">
-          {readBack(state.symptoms, state.uncertainPain, state.answers.duration, lang)}
-        </p>
+      <Assistant
+        title={t(lang, 'confirmQ')}
+        speaking={voice.speaking}
+        listening={voice.listening}
+        onReadAloud={voice.onReadAloud}
+        readAloudLabel={t(lang, 'listenNow')}
+      >
+        <p className="bubble-sub">{t(lang, 'confirmSub')}</p>
       </Assistant>
-      <div className="card">
-        <SymptomChips lang={lang} symptoms={state.symptoms} uncertainPain={state.uncertainPain} onRemove={onRemove} />
-        {state.answers.duration && state.answers.duration !== 'unknown' && (
-          <p className="duration-pill">
-            <CalendarDays size={18} aria-hidden="true" /> {DURATION_LABELS[state.answers.duration][lang]}
-          </p>
-        )}
+
+      <div className="confirm-quote-block">
+        <p className="readback" data-testid="readback">
+          “{readBack(state.symptoms, state.uncertainPain, state.answers.duration, lang)}”
+        </p>
+
+        <div className="confirm-chip-section">
+          <span className="confirm-chip-label">{t(lang, 'detectedLabel')}</span>
+          <SymptomChips lang={lang} symptoms={state.symptoms} uncertainPain={state.uncertainPain} onRemove={onRemove} />
+          {state.answers.duration && state.answers.duration !== 'unknown' && (
+            <p className="duration-pill">
+              <CalendarDays size={15} aria-hidden="true" /> {DURATION_LABELS[state.answers.duration][lang]}
+            </p>
+          )}
+        </div>
+
         {state.negated.length > 0 && (
-          <p className="negated" data-testid="negated">
-            <X size={16} aria-hidden="true" /> {t(lang, 'negatedLabel')} {state.negated.map((s) => symptomLabel(s, lang)).join(', ')}
-          </p>
+          <div className="confirm-chip-section" data-testid="negated">
+            <span className="confirm-chip-label">{t(lang, 'negatedLabel')}</span>
+            <ul className="negated-chips">
+              {state.negated.map((s) => (
+                <li key={s} className="negated-chip">
+                  <MinusCircle size={14} aria-hidden="true" /> {symptomLabel(s, lang)}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
+
       <div className="tile-row">
-        <Tile icon={<Check size={28} strokeWidth={3} />} tone="good" label={t(lang, 'yes')} onClick={() => onConfirm(true)} testId="confirm-yes" />
-        <Tile icon={<X size={28} strokeWidth={3} />} tone="neutral" label={t(lang, 'no')} onClick={() => onConfirm(false)} testId="confirm-no" />
+        <Tile
+          icon={<CheckCircle2 size={24} />}
+          tone="good"
+          label={t(lang, 'yes')}
+          sublabel={t(lang, 'yesDesc')}
+          onClick={() => onConfirm(true)}
+          testId="confirm-yes"
+        />
+        <Tile
+          icon={<RotateCcw size={24} />}
+          tone="neutral"
+          label={t(lang, 'no')}
+          sublabel={t(lang, 'noDesc')}
+          onClick={() => onConfirm(false)}
+          testId="confirm-no"
+        />
       </div>
+
       <div className="link-row">
         <button type="button" className="link-btn" onClick={onSayAgain}>
-          <Mic size={18} aria-hidden="true" /> {t(lang, 'sayAgain')}
+          <Mic size={16} aria-hidden="true" /> {t(lang, 'sayAgain')}
         </button>
         <button type="button" className="link-btn" onClick={onEdit}>
-          <Pencil size={18} aria-hidden="true" /> {t(lang, 'editText')}
+          <Pencil size={16} aria-hidden="true" /> {t(lang, 'editText')}
         </button>
       </div>
-      <VoiceBar lang={lang} {...voice} />
     </section>
   )
+}
+
+const PAIN_LUCIDE: Record<string, typeof Brain> = {
+  headache: Brain,
+  stomach_pain: Activity,
+  chest_pain: HeartPulse,
+  body_pain: PersonStanding,
 }
 
 export function ClarifyScreen({ lang, voice, onClarify }: { lang: Lang; voice: VoiceProps; onClarify: (s: SymptomId | null) => void }) {
   return (
     <section className="screen">
-      <Assistant title={t(lang, 'clarifyQ')} speaking={voice.speaking} listening={voice.listening} />
-      <div className="tile-grid">
-        {PAIN_LOCATIONS.map((id) => (
-          <Tile
-            key={id}
-            icon={emoji(SYMPTOM_BY_ID[id].icon)}
-            tone={id === 'chest_pain' ? 'danger' : 'primary'}
-            label={symptomLabel(id, lang)}
-            onClick={() => onClarify(id)}
-            testId={`clarify-${id}`}
-          />
-        ))}
+      <div className="elder-badge">
+        <HeartHandshake size={15} aria-hidden="true" />
+        <span>{t(lang, 'elderBadge')}</span>
       </div>
-      <Tile icon={<CircleHelp size={26} />} tone="neutral" label={t(lang, 'clarifyOther')} onClick={() => onClarify(null)} wide />
-      <VoiceBar lang={lang} {...voice} />
+      <Assistant
+        title={t(lang, 'clarifyQ')}
+        speaking={voice.speaking}
+        listening={voice.listening}
+        onReadAloud={voice.onReadAloud}
+        readAloudLabel={t(lang, 'listenNow')}
+      >
+        <p className="bubble-sub">{t(lang, 'clarifySub')}</p>
+      </Assistant>
+      <div className="tile-grid tile-grid-clarify">
+        {PAIN_LOCATIONS.map((id) => {
+          const IconComp = PAIN_LUCIDE[id]
+          return (
+            <Tile
+              key={id}
+              icon={IconComp ? <IconComp size={24} /> : emoji(SYMPTOM_BY_ID[id].icon)}
+              tone={id === 'chest_pain' ? 'danger' : 'primary'}
+              label={symptomLabel(id, lang)}
+              sublabel={symptomLabel(id, lang === 'te' ? 'en' : 'te')}
+              onClick={() => onClarify(id)}
+              testId={`clarify-${id}`}
+            />
+          )
+        })}
+        <Tile
+          icon={<MapPin size={24} />}
+          tone="neutral"
+          label={t(lang, 'clarifyOther')}
+          sublabel={lang === 'te' ? 'Somewhere else' : 'వేరే చోట'}
+          onClick={() => onClarify(null)}
+        />
+      </div>
+      <p className="small">{t(lang, 'chestReassure')}</p>
     </section>
   )
 }
@@ -275,11 +590,10 @@ function answerOptions(question: QuestionId, lang: Lang): Option[] {
   switch (question) {
     case 'breathing':
     case 'chestOrDizzy':
-      // For red-flag questions, "yes" is the warning answer
       return [
-        { key: 'yes', icon: <TriangleAlert size={28} />, tone: 'danger', label: YESNO_LABELS.yes[lang], event: { type: 'ANSWER', question, value: 'yes' } },
-        { key: 'no', icon: <Check size={28} strokeWidth={3} />, tone: 'good', label: YESNO_LABELS.no[lang], event: { type: 'ANSWER', question, value: 'no' } },
-        { key: 'unknown', icon: <CircleHelp size={28} />, tone: 'neutral', label: YESNO_LABELS.unknown[lang], event: { type: 'ANSWER', question, value: 'unknown' } },
+        { key: 'yes', icon: <TriangleAlert size={24} />, tone: 'danger', label: YESNO_LABELS.yes[lang], event: { type: 'ANSWER', question, value: 'yes' } },
+        { key: 'no', icon: <Check size={24} strokeWidth={2.5} />, tone: 'good', label: YESNO_LABELS.no[lang], event: { type: 'ANSWER', question, value: 'no' } },
+        { key: 'unknown', icon: <CircleHelp size={24} />, tone: 'neutral', label: YESNO_LABELS.unknown[lang], event: { type: 'ANSWER', question, value: 'unknown' } },
       ]
     case 'duration':
       return (
@@ -291,7 +605,7 @@ function answerOptions(question: QuestionId, lang: Lang): Option[] {
         ] as const
       ).map(([v, tone]) => ({
         key: v,
-        icon: v === 'unknown' ? <CircleHelp size={28} /> : <CalendarDays size={28} />,
+        icon: v === 'unknown' ? <CircleHelp size={24} /> : <CalendarDays size={24} />,
         tone,
         label: DURATION_LABELS[v][lang],
         event: { type: 'ANSWER', question: 'duration', value: v },
@@ -318,25 +632,59 @@ export function FollowupScreen({
   lang,
   voice,
   question,
+  answers = {},
   onAnswer,
+  onPrev,
 }: {
   lang: Lang
   voice: VoiceProps
   question: QuestionId
+  answers?: FlowState['answers']
   onAnswer: (e: AnswerEvent) => void
+  onPrev?: () => void
 }) {
   const n = QUESTION_ORDER.indexOf(question) + 1
   const options = answerOptions(question, lang)
   return (
     <section className="screen">
-      <p className="progress-pill">{t(lang, 'progress', { n, total: QUESTION_ORDER.length })}</p>
-      <Assistant title={QUESTIONS[question][lang]} speaking={voice.speaking} listening={voice.listening} />
+      <div className="followup-top">
+        <p className="progress-pill">{t(lang, 'progress', { n, total: QUESTION_ORDER.length })}</p>
+        {onPrev && n > 1 && (
+          <button type="button" className="link-btn-sm" onClick={onPrev}>
+            <ArrowLeft size={16} aria-hidden="true" /> {t(lang, 'prevQuestion')}
+          </button>
+        )}
+      </div>
+
+      <Assistant
+        title={QUESTIONS[question][lang]}
+        speaking={voice.speaking}
+        listening={voice.listening}
+        onReadAloud={voice.onReadAloud}
+        readAloudLabel={t(lang, 'listenNow')}
+      >
+        <p className="bubble-sub">{t(lang, 'followupSub')}</p>
+      </Assistant>
+
       <div className={options.length === 3 ? 'tile-grid tile-grid-3' : 'tile-grid'}>
         {options.map((o) => (
           <Tile key={o.key} icon={o.icon} tone={o.tone} label={o.label} onClick={() => onAnswer(o.event)} testId={`answer-${question}-${o.key}`} />
         ))}
       </div>
-      <VoiceBar lang={lang} {...voice} />
+
+      <div className="followup-rail" aria-label={t(lang, 'previewHeading')}>
+        {QUESTION_ORDER.map((qid, i) => {
+          const ans = answers[qid]
+          const isCurrent = qid === question
+          return (
+            <div key={qid} className={`followup-rail-step ${isCurrent ? 'current' : ans ? 'done' : ''}`}>
+              <span className="font-mono">{i + 1}</span>
+              <span className="followup-rail-label">{QUESTIONS[qid][lang]}</span>
+              {ans && <CheckCircle2 size={14} aria-hidden="true" />}
+            </div>
+          )
+        })}
+      </div>
     </section>
   )
 }
@@ -344,7 +692,6 @@ export function FollowupScreen({
 export function ResultScreen({
   lang,
   state,
-  voice,
   canReplay,
   canDelete,
   onReplay,
@@ -354,8 +701,6 @@ export function ResultScreen({
 }: {
   lang: Lang
   state: FlowState
-  /** Tap the mic and say "మళ్లీ చెప్పు" to hear the guidance again. */
-  voice: VoiceProps
   canReplay: boolean
   canDelete: boolean
   onReplay: () => void
@@ -363,112 +708,175 @@ export function ResultScreen({
   onDelete: () => void
   onMisheard: () => void
 }) {
+  const [phcFilter, setPhcFilter] = useState('')
+  const [selectedPhc, setSelectedPhc] = useState<string | null>(null)
   const result = state.result
   if (!result) return null
   const tier = TIERS[result.tier]
   const durationLabel = state.answers.duration ? DURATION_LABELS[state.answers.duration][lang] : t(lang, 'notAsked')
   const severityLabel = state.answers.severity ? SEVERITY_LABELS[state.answers.severity][lang] : t(lang, 'notAsked')
+
+  const filteredPhcs = SAMPLE_PHCS.filter((p) => {
+    if (!phcFilter.trim()) return true
+    const q = phcFilter.toLowerCase()
+    return p.en.toLowerCase().includes(q) || p.te.toLowerCase().includes(q)
+  })
+
   return (
     <section className="screen">
-      <TierHero result={result} lang={lang} />
+      <TierHero
+        result={result}
+        lang={lang}
+        onReadAloud={canReplay ? onReplay : undefined}
+        actions={
+          result.tier === 'emergency' ? (
+            <>
+              <Call108 lang={lang} size="big" />
+              {state.symptoms.includes('self_harm') && (
+                <a className="call108 call108-normal tele-manas" href="tel:14416" data-testid="tele-manas">
+                  <MessageCircleHeart size={19} aria-hidden="true" /> {t(lang, 'teleManas')}
+                </a>
+              )}
+            </>
+          ) : result.tier === 'urgent' ? (
+            <button
+              type="button"
+              className="big-btn urgent-solid"
+              onClick={() => document.getElementById('nearby-phcs')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              <MapPin size={19} aria-hidden="true" />
+              <span>{t(lang, 'phcTitle')}</span>
+            </button>
+          ) : null
+        }
+      />
 
-      <div className="card">
-        <h3 className="card-title">{t(lang, 'whatNow')}</h3>
-        {result.tier === 'emergency' && (
-          <>
-            <Call108 lang={lang} size="big" />
-            {state.symptoms.includes('self_harm') && (
-              <a className="call108 call108-normal tele-manas" href="tel:14416" data-testid="tele-manas">
-                <MessageCircleHeart size={20} aria-hidden="true" /> {t(lang, 'teleManas')}
-              </a>
-            )}
-          </>
-        )}
-        {result.tier === 'urgent' && (
-          <>
-            <p className="with-icon strong">
-              <Stethoscope size={22} aria-hidden="true" /> {tier.next[lang]}
-            </p>
-            <p className="info-title">{t(lang, 'phcTitle')}</p>
-            <ul className="place-list">
-              {SAMPLE_PHCS.map((p) => (
-                <li key={p.en}>
-                  <Hospital size={22} aria-hidden="true" /> {p[lang]}
+      {result.tier === 'emergency' && state.emergencyFromTranscript && (
+        <div className="correction-strip">
+          <p className="small">{t(lang, 'misheardPrompt')}</p>
+          <BigButton icon={<Undo2 size={17} />} label={t(lang, 'misheard')} variant="ghost" onClick={onMisheard} />
+        </div>
+      )}
+
+      {result.tier === 'urgent' && (
+        <section id="nearby-phcs" className="surface-panel phc-card" aria-label={t(lang, 'phcTitle')}>
+          <div className="phc-head">
+            <div>
+              <h3 className="card-title with-icon">
+                <Hospital size={19} aria-hidden="true" /> {t(lang, 'phcTitle')}
+              </h3>
+              <p className="small">{tier.next[lang]}</p>
+            </div>
+            <span className="sim-pill">SIMULATED</span>
+          </div>
+          <input
+            type="search"
+            className="sv-input"
+            value={phcFilter}
+            placeholder={t(lang, 'phcSearchPlaceholder')}
+            aria-label={t(lang, 'phcSearchPlaceholder')}
+            onChange={(e) => setPhcFilter(e.target.value)}
+          />
+          <ul className="place-list">
+            {(filteredPhcs.length ? filteredPhcs : SAMPLE_PHCS).map((p) => {
+              const active = selectedPhc === p.en
+              return (
+                <li key={p.en} className="place-row">
+                  <div className="place-info">
+                    <span className="sim-pill-sm">SIMULATED</span>
+                    <span className="place-name">{p[lang]}</span>
+                  </div>
+                  <button type="button" className={`pill-btn ${active ? 'pill-primary' : ''}`} onClick={() => setSelectedPhc(active ? null : p.en)}>
+                    <Navigation size={15} aria-hidden="true" /> {t(lang, 'directions')}
+                  </button>
+                  {active && <p className="place-sim-note small">{t(lang, 'directionsSimulated')}</p>}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {/* Clean typographic two-column guidance section (no nested card borders) */}
+      <div className="result-two-col guidance-split">
+        {result.tier === 'nonurgent' && (
+          <div className="guidance-col guidance-col-nonurgent">
+            <h3 className="card-title with-icon">
+              <House size={19} aria-hidden="true" /> {t(lang, 'homeCareTitle')}
+            </h3>
+            <ul className="care-list">
+              {HOME_CARE.map((h) => (
+                <li key={h.en}>
+                  <CheckCircle2 size={17} aria-hidden="true" /> {h[lang]}
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         )}
-        {result.tier === 'nonurgent' && (
-          <ul className="care-list">
-            {HOME_CARE.map((h) => (
-              <li key={h.en}>
-                <House size={20} aria-hidden="true" /> {h[lang]}
-              </li>
+
+        <div className={`guidance-col ${result.tier === 'emergency' ? 'guidance-col-emergency' : 'guidance-col-urgent'}`}>
+          <h3 className="card-title with-icon">
+            <TriangleAlert size={19} aria-hidden="true" /> {t(lang, 'warningTitle')}
+          </h3>
+          <ul className="list">
+            {(result.tier === 'emergency' ? WARNING_SIGNS.slice(0, 4) : WARNING_SIGNS).map((w) => (
+              <li key={w.en}>{w[lang]}</li>
             ))}
           </ul>
-        )}
-      </div>
+        </div>
 
-      {result.tier !== 'nonurgent' && (
-        <div className="card prep-card">
-          <p className="info-title with-icon">
-            <ListChecks size={22} aria-hidden="true" /> {t(lang, 'prepTitle')}
-          </p>
+        <div className="guidance-col guidance-col-primary">
+          <h3 className="card-title with-icon">
+            <ListChecks size={19} aria-hidden="true" /> {t(lang, 'prepTitle')}
+          </h3>
           <ul className="list prep-list">
             {PREP_ITEMS.map((item) => (
               <li key={item.en}>{item[lang]}</li>
             ))}
           </ul>
         </div>
-      )}
-
-      {result.tier === 'emergency' && state.emergencyFromTranscript && (
-        <BigButton icon={<Undo2 size={20} />} label={t(lang, 'misheard')} variant="ghost" onClick={onMisheard} />
-      )}
-
-      {result.tier !== 'emergency' && (
-        <div className="card warn-card">
-          <p className="info-title with-icon">
-            <TriangleAlert size={20} aria-hidden="true" /> {t(lang, 'warningTitle')}
-          </p>
-          <ul className="list">
-            {WARNING_SIGNS.map((w) => (
-              <li key={w.en}>{w[lang]}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <p className="disclaimer" data-testid="disclaimer">
-        {t(lang, 'disclaimer')}
-      </p>
-      <WhyPanel result={result} lang={lang} />
-
-      <section className="card summary" aria-labelledby="summary-title" data-testid="summary">
-        <h3 id="summary-title" className="card-title">
-          {t(lang, 'summary')}
-        </h3>
-        <dl>
-          <dt>{t(lang, 'sumPatient')}</dt>
-          <dd>{state.patient ? `${PATIENT_LABELS[state.patient].icon} ${PATIENT_LABELS[state.patient][lang]}` : t(lang, 'notAsked')}</dd>
-          <dt>{t(lang, 'sumSymptoms')}</dt>
-          <dd>{state.symptoms.map((s) => `${SYMPTOM_BY_ID[s].icon} ${symptomLabel(s, lang)}`).join(', ')}</dd>
-          <dt>{t(lang, 'sumDuration')}</dt>
-          <dd>{durationLabel}</dd>
-          <dt>{t(lang, 'sumSeverity')}</dt>
-          <dd>{severityLabel}</dd>
-          <dt>{t(lang, 'sumNext')}</dt>
-          <dd className="strong">{tier.next[lang]}</dd>
-        </dl>
-      </section>
-
-      <div className="btn-row">
-        {canReplay && <BigButton icon={<Volume2 size={20} />} label={t(lang, 'replay')} onClick={onReplay} />}
-        <BigButton icon={<RotateCcw size={20} />} label={t(lang, 'restart')} variant="primary" onClick={onRestart} testId="restart" />
       </div>
-      {canDelete && <BigButton icon={<Trash2 size={20} />} label={t(lang, 'deleteData')} variant="danger" onClick={onDelete} testId="delete-data" />}
-      {canReplay && <VoiceBar lang={lang} {...voice} />}
+
+      {/* Grouped summary & expandable reasoning */}
+      <div className="surface-panel result-summary-group">
+        <section className="summary" aria-labelledby="summary-title" data-testid="summary">
+          <h3 id="summary-title" className="card-title">
+            {t(lang, 'summary')}
+          </h3>
+          <dl>
+            <dt>{t(lang, 'sumPatient')}</dt>
+            <dd>{state.patient ? `${PATIENT_LABELS[state.patient].icon} ${PATIENT_LABELS[state.patient][lang]}` : t(lang, 'notAsked')}</dd>
+            <dt>{t(lang, 'sumSymptoms')}</dt>
+            <dd>{state.symptoms.map((s) => `${SYMPTOM_BY_ID[s].icon} ${symptomLabel(s, lang)}`).join(', ')}</dd>
+            <dt>{t(lang, 'sumDuration')}</dt>
+            <dd>{durationLabel}</dd>
+            <dt>{t(lang, 'sumSeverity')}</dt>
+            <dd>{severityLabel}</dd>
+            <dt>{t(lang, 'sumNext')}</dt>
+            <dd className="strong">{tier.next[lang]}</dd>
+          </dl>
+        </section>
+
+        <WhyPanel result={result} lang={lang} />
+      </div>
+
+      {/* Borderless footer actions + disclaimer */}
+      <div className="result-footer-bar">
+        <div className="result-disclaimer-wrap">
+          <ShieldCheck size={20} className="result-disclaimer-icon" aria-hidden="true" />
+          <div>
+            <p className="disclaimer" data-testid="disclaimer">
+              {t(lang, 'disclaimer')}
+            </p>
+            <p className="small">{t(lang, 'simulatedRules')}</p>
+          </div>
+        </div>
+        <div className="btn-row">
+          {canReplay && <BigButton icon={<Volume2 size={18} />} label={t(lang, 'replay')} onClick={onReplay} />}
+          <BigButton icon={<RotateCcw size={18} />} label={t(lang, 'restart')} variant="primary" onClick={onRestart} testId="restart" />
+          {canDelete && <BigButton icon={<Trash2 size={18} />} label={t(lang, 'deleteData')} variant="danger" onClick={onDelete} testId="delete-data" />}
+        </div>
+      </div>
     </section>
   )
 }

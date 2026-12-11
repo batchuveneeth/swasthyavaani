@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="te"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthyaVaani — Welcome (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#9B4500',
+        'on-accent': '#FFFFFF',
+        'accent-container': '#FFDBCA',
+        'on-accent-container': '#331200',
+        'muted-text': '#57605F',
+        'border-subtle': '#BEC9C7',
+        'border-strong': '#6F7978',
+        'light-primary': '#004340',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C58',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#286676',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DAF5FF',
+        'light-on-secondary-container': '#001F27',
+        'light-tertiary': '#642A00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#331200',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#F2FBFA',
+        'light-on-background': '#151D1D',
+        'light-surface': '#F2FBFA',
+        'light-surface-dim': '#D3DCDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#ECF5F4',
+        'light-surface-container': '#E7F0EE',
+        'light-surface-container-high': '#E1EAE8',
+        'light-surface-container-highest': '#DBE4E3',
+        'light-on-surface': '#151D1D',
+        'light-surface-variant': '#DAE5E3',
+        'light-on-surface-variant': '#3F4947',
+        'light-outline': '#6F7978',
+        'light-outline-variant': '#BEC9C7',
+        'light-inverse-surface': '#293231',
+        'light-inverse-on-surface': '#E9F3F1',
+        'light-inverse-primary': '#90D3CD',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#C5FFCA',
+        'light-on-success-container': '#00210A',
+        'light-warning': '#9B4500',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCA',
+        'light-on-warning-container': '#331200',
+        'light-info': '#2151DA',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DCE1FF',
+        'light-on-info-container': '#001551',
+        'light-emergency': '#B02D29',
+        'light-on-emergency': '#FFFFFF',
+        'light-emergency-container': '#FFDAD6',
+        'light-on-emergency-container': '#410002',
+        'light-urgent': '#AC3400',
+        'light-on-urgent': '#FFFFFF',
+        'light-urgent-container': '#FFDBD0',
+        'light-on-urgent-container': '#390C00',
+        'light-non-urgent': '#006A63',
+        'light-on-non-urgent': '#FFFFFF',
+        'light-non-urgent-container': '#B2FFF5',
+        'light-on-non-urgent-container': '#00201D',
+        'dark-primary': '#90D3CD',
+        'dark-on-primary': '#003734',
+        'dark-primary-container': '#0F5C58',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#95CFE2',
+        'dark-on-secondary': '#003641',
+        'dark-secondary-container': '#014E5D',
+        'dark-on-secondary-container': '#DAF5FF',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#893C00',
+        'dark-on-tertiary-container': '#FFDBCA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0C1514',
+        'dark-on-background': '#DBE4E3',
+        'dark-surface': '#0C1514',
+        'dark-surface-dim': '#0C1514',
+        'dark-surface-bright': '#323B3A',
+        'dark-surface-container-lowest': '#07100F',
+        'dark-surface-container-low': '#151D1D',
+        'dark-surface-container': '#192121',
+        'dark-surface-container-high': '#232C2B',
+        'dark-surface-container-highest': '#2E3636',
+        'dark-on-surface': '#DBE4E3',
+        'dark-surface-variant': '#3F4947',
+        'dark-on-surface-variant': '#BEC9C7',
+        'dark-outline': '#899391',
+        'dark-outline-variant': '#3F4947',
+        'dark-inverse-surface': '#DBE4E3',
+        'dark-inverse-on-surface': '#293231',
+        'dark-inverse-primary': '#226864',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+        'dark-success': '#79DB8D',
+        'dark-on-success': '#003916',
+        'dark-success-container': '#005323',
+        'dark-on-success-container': '#C5FFCA',
+        'dark-warning': '#FFB68E',
+        'dark-on-warning': '#532200',
+        'dark-warning-container': '#763300',
+        'dark-on-warning-container': '#FFDBCA',
+        'dark-info': '#B7C4FF',
+        'dark-on-info': '#002682',
+        'dark-info-container': '#0039B5',
+        'dark-on-info-container': '#DCE1FF',
+        'dark-emergency': '#FFB4AC',
+        'dark-on-emergency': '#690007',
+        'dark-emergency-container': '#8E1214',
+        'dark-on-emergency-container': '#FFDAD6',
+        'dark-urgent': '#FFB59D',
+        'dark-on-urgent': '#5D1800',
+        'dark-urgent-container': '#832600',
+        'dark-on-urgent-container': '#FFDBD0',
+        'dark-non-urgent': '#51DBCE',
+        'dark-on-non-urgent': '#003733',
+        'dark-non-urgent-container': '#00504A',
+        'dark-on-non-urgent-container': '#B2FFF5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+        'page-mobile': '16px',
+        'page-desktop': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'section': ['"Inter"', 'sans-serif'],
+        'card': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'telugu': ['"Noto Sans Telugu"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'medical': ['"Noto Sans Telugu"', 'sans-serif'],
+        'numeric': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'page-title': ['28px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'section-heading': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'card-heading': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'telugu-heading': ['22px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'telugu-body': ['18px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'caption': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'medical-info': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'numeric': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Telugu:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col bg-light-surface pb-40" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. PROTOTYPE SAFETY BANNER -->
+    <div role="region" aria-label="Prototype safety notice" data-component-id="safety-banner" class="bg-light-surface-container-low border-b border-border-subtle px-page-mobile py-xs flex items-center justify-center gap-xs text-light-on-surface">
+      <i data-lucide="shield-alert" class="w-4 h-4 text-light-primary shrink-0" aria-hidden="true"></i>
+      <span data-design-text-token="label-md" data-i18n="safetyPrimary" class="font-telugu text-label-md">నమూనా మాత్రమే — వైద్య సలహా కాదు · SIMULATED</span>
+    </div>
+
+    <!-- 2. COMPACT RESPONSIVE MOBILE HEADER -->
+    <header class="bg-light-surface-container-lowest border-b border-border-subtle sticky top-0 z-30 px-page-mobile py-md space-y-sm">
+      <div class="flex items-center justify-between gap-sm">
+        <a href="#top" class="flex items-center gap-sm min-w-0">
+          <div class="w-10 h-10 rounded DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 4V24M8 14H20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+              <path d="M5 10.5C3.7 12.6 3.7 15.4 5 17.5" stroke="#FFB68E" stroke-width="2.2" stroke-linecap="round"></path>
+              <path d="M23 10.5C24.3 12.6 24.3 15.4 23 17.5" stroke="#FFB68E" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="card-heading" class="font-telugu text-card-heading text-light-primary leading-tight">స్వాస్థ్యవాణి</p>
+            <p data-design-text-token="caption" class="font-label text-caption text-light-on-surface-variant leading-tight">SwasthyaVaani</p>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <div role="group" aria-label="Language switcher" class="inline-flex p-xs rounded DEFAULT bg-light-surface-container-low border border-border-subtle">
+            <button id="lang-btn-en" type="button" aria-pressed="false" onclick="setLanguage(&#39;en&#39;)" class="min-h-[36px] px-sm rounded-sm text-light-on-surface-variant font-label text-label-md cursor-pointer">EN</button>
+            <button id="lang-btn-te" type="button" aria-pressed="true" onclick="setLanguage(&#39;te&#39;)" class="min-h-[36px] px-sm rounded-sm bg-light-primary text-light-on-primary font-telugu text-label-md cursor-pointer">తె</button>
+          </div>
+
+          <a href="tel:108" class="min-h-[44px] px-md rounded DEFAULT bg-light-emergency text-light-on-emergency font-telugu text-label-md inline-flex items-center gap-xs cursor-pointer">
+            <i data-lucide="phone-call" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="btnCall108">108 కాల్</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-sm pt-xs border-t border-border-subtle">
+        <span data-design-text-token="label-md" class="font-telugu text-label-md text-light-primary inline-flex items-center gap-xs">
+          <i data-lucide="stethoscope" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="navSymptoms">లక్షణాల తనిఖీ</span>
+        </span>
+        <button type="button" class="min-h-[36px] px-md rounded-sm bg-light-surface-container-low border border-border-strong text-light-on-surface font-telugu text-label-md inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="play-circle" class="w-4 h-4 text-light-primary" aria-hidden="true"></i>
+          <span data-i18n="btnDemo">నమూనా</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. MAIN WELCOME CONTENT -->
+    <main class="flex-1 px-page-mobile py-xl space-y-2xl">
+
+      <!-- Vaani Assistant Hero -->
+      <section aria-label="Welcome to Vaani" class="bg-light-surface-container-lowest border border-border-subtle rounded-lg p-xl space-y-lg text-center">
+        <div class="flex justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAAXgcEKgOXBfwfBhH3OSYbit3-1f4VIF7QLkFtvoZEGCGcIuoJ7oIQDDNYl5LEUgubUyIhg2dilfESdImStkq4lcErcvrxTHcL8uga0_Dtu6Aeo3GtHVpl78FFkAw3SAnqCiqZvLm63fVkI6CR7_APwcuEs8nkT6KX4TdIau_a1bv6ceDWTZWQVCgCbf_uN5mGfLkSFP4AuN4pCWJBLziyuRb7qkgSgGzm1n9QEn4qEvCnNwFGdtxc" alt="Vaani, your friendly SwasthyaVaani health guide" class="w-36 h-36 rounded-lg object-cover border border-border-subtle">
+        </div>
+
+        <div class="space-y-sm">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-low border border-border-subtle font-telugu text-caption text-light-primary">
+            <i data-lucide="languages" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="voiceSupportBadge">తెలుగు &amp; English వాయిస్ సహాయం</span>
+          </span>
+          <h1 data-design-text-token="display-lg-mobile" data-i18n="heroTitle" class="font-telugu text-display-lg-mobile text-light-on-surface">
+            నమస్కారం! నేను మీ వాణి.
+          </h1>
+          <p data-design-text-token="body-md" data-i18n="heroSubtitle" class="font-telugu text-body-md text-light-on-surface-variant text-pretty">
+            మీ ఆరోగ్య సమస్యను తెలుగులో నెమ్మదిగా చెప్పండి. తదుపరి ఏం చేయాలో నేను సులభంగా వివరిస్తాను.
+          </p>
+        </div>
+
+        <div class="space-y-md">
+          <button type="button" class="w-full min-h-[56px] px-xl rounded DEFAULT bg-light-primary text-light-on-primary font-telugu text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer">
+            <i data-lucide="stethoscope" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-i18n="btnStartCheck">లక్షణాల తనిఖీ ప్రారంభించండి</span>
+          </button>
+
+          <button type="button" class="w-full min-h-[52px] px-xl rounded DEFAULT bg-light-surface-container-lowest border border-light-primary text-light-primary font-telugu text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer">
+            <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-i18n="btnStories">5 ఉదాహరణ కథలు చూడండి</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- What This Gives You -->
+      <section aria-label="What this gives you" class="space-y-md">
+        <h2 data-design-text-token="section-heading" data-i18n="benefitsHeading" class="font-telugu text-section-heading text-light-on-surface">దీనివల్ల మీకు కలిగే సహాయం</h2>
+        <div class="divide-y divide-border-subtle border-y border-border-subtle">
+          <div class="py-lg flex items-start gap-md">
+            <div class="w-10 h-10 rounded DEFAULT bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+              <i data-lucide="mic" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h3 data-i18n="benefit1Title" class="font-telugu text-card-heading text-light-on-surface">మీ భాషలో సులభంగా చెప్పండి</h3>
+              <p data-i18n="benefit1Desc" class="font-telugu text-body-md text-light-on-surface-variant">కష్టమైన వైద్య పదాలు లేకుండా తెలుగులో మాట్లాడండి.</p>
+            </div>
+          </div>
+
+          <div class="py-lg flex items-start gap-md">
+            <div class="w-10 h-10 rounded DEFAULT bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+              <i data-lucide="message-circle-question" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h3 data-i18n="benefit2Title" class="font-telugu text-card-heading text-light-on-surface">చిన్న ప్రశ్నలకు సమాధానం</h3>
+              <p data-i18n="benefit2Desc" class="font-telugu text-body-md text-light-on-surface-variant">వినడానికి వీలుగా సులభమైన తదుపరి ప్రశ్నలు ఉంటాయి.</p>
+            </div>
+          </div>
+
+          <div class="py-lg flex items-start gap-md">
+            <div class="w-10 h-10 rounded DEFAULT bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+              <i data-lucide="compass" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h3 data-i18n="benefit3Title" class="font-telugu text-card-heading text-light-on-surface">తదుపరి ఏం చేయాలో తెలుసుకోండి</h3>
+              <p data-i18n="benefit3Desc" class="font-telugu text-body-md text-light-on-surface-variant">ఇంట్లో జాగ్రత్త, ఆసుపత్రి, లేదా 108 పై స్పష్టమైన సలహా.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section aria-label="How it works" class="space-y-lg">
+        <h2 data-design-text-token="section-heading" data-i18n="howHeading" class="font-telugu text-section-heading text-light-on-surface">ఇది ఎలా పనిచేస్తుంది</h2>
+        <ol class="space-y-md">
+          <li class="flex items-start gap-md">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-numeric text-label-md flex items-center justify-center shrink-0">1</span>
+            <div>
+              <p data-i18n="step1Title" class="font-telugu text-card-heading text-light-on-surface">మీకు ఎలా ఉందో చెప్పండి</p>
+              <p data-i18n="step1Desc" class="font-telugu text-body-md text-light-on-surface-variant">మాట్లాడి లేదా టైప్ చేసి లక్షణాలు చెప్పండి.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-md">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-numeric text-label-md flex items-center justify-center shrink-0">2</span>
+            <div>
+              <p data-i18n="step2Title" class="font-telugu text-card-heading text-light-on-surface">కొన్ని ప్రశ్నలకు జవాబు</p>
+              <p data-i18n="step2Desc" class="font-telugu text-body-md text-light-on-surface-variant">అవును లేదా కాదు అని సులభంగా నొక్కండి.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-md">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-numeric text-label-md flex items-center justify-center shrink-0">3</span>
+            <div>
+              <p data-i18n="step3Title" class="font-telugu text-card-heading text-light-on-surface">తదుపరి జాగ్రత్తలు తెలుసుకోండి</p>
+              <p data-i18n="step3Desc" class="font-telugu text-body-md text-light-on-surface-variant">సురక్షితమైన ఆరోగ్య సలహాను వినండి.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Privacy Consent -->
+      <section aria-label="Privacy consent" class="bg-light-surface-container-lowest border border-border-subtle rounded-md p-xl space-y-lg">
+        <div class="flex items-center gap-sm text-light-primary">
+          <i data-lucide="lock" class="w-5 h-5" aria-hidden="true"></i>
+          <h2 data-design-text-token="card-heading" data-i18n="privacyHeading" class="font-telugu text-card-heading text-light-on-surface">ఈ ఫోన్‌లో వివరాలు దాచాలా?</h2>
+        </div>
+        <div class="grid grid-cols-2 gap-md">
+          <button type="button" aria-pressed="true" class="p-lg rounded-md border-2 border-light-primary bg-light-surface-container-low text-left space-y-xs cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span data-i18n="consentYes" class="font-telugu text-card-heading text-light-primary">అవును</span>
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-light-primary" aria-hidden="true"></i>
+            </div>
+            <p data-i18n="consentYesDesc" class="font-telugu text-caption text-light-on-surface-variant">తనిఖీలు &amp; మందుల గుర్తులను ఈ ఫోన్‌లో దాచండి.</p>
+          </button>
+
+          <button type="button" aria-pressed="false" class="p-lg rounded-md border border-border-strong bg-light-surface-container-lowest text-left space-y-xs cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span data-i18n="consentNo" class="font-telugu text-card-heading text-light-on-surface">వద్దు</span>
+              <i data-lucide="shield-off" class="w-5 h-5 text-muted-text" aria-hidden="true"></i>
+            </div>
+            <p data-i18n="consentNoDesc" class="font-telugu text-caption text-light-on-surface-variant">యాప్ మూసివేయగానే అన్నీ తొలగిపోతాయి.</p>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 4. BOTTOM MICROPHONE INTERACTION BAR + 2-TAB NAVIGATION -->
+    <div class="fixed bottom-[72px] inset-x-0 bg-light-surface-container-lowest border-t border-border-subtle z-30 px-page-mobile py-sm">
+      <div class="flex items-center gap-md">
+        <button type="button" aria-label="Speak symptoms in Telugu or English" class="w-14 h-14 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0 cursor-pointer shadow-md">
+          <i data-lucide="mic" class="w-7 h-7" aria-hidden="true"></i>
+        </button>
+        <div class="min-w-0 flex-1">
+          <p data-i18n="micPromptTitle" class="font-telugu text-label-lg text-light-on-surface">మాట్లాడటానికి మైక్ నొక్కండి</p>
+          <p data-i18n="micPromptExample" class="font-telugu text-caption text-muted-text">తెలుగు లేదా ఇంగ్లీష్‌లో చెప్పండి</p>
+        </div>
+      </div>
+    </div>
+
+    <nav aria-label="Main workspaces" class="fixed bottom-0 inset-x-0 h-[72px] bg-light-surface-container-lowest border-t border-border-subtle z-30 grid grid-cols-2 px-page-mobile py-xs gap-sm">
+      <button type="button" aria-current="page" class="rounded DEFAULT bg-light-primary text-light-on-primary flex flex-col items-center justify-center gap-xs cursor-pointer">
+        <i data-lucide="stethoscope" class="w-6 h-6" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" data-i18n="navSymptoms" class="font-telugu text-label-md">లక్షణాల తనిఖీ</span>
+      </button>
+      <button type="button" class="rounded DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low flex flex-col items-center justify-center gap-xs cursor-pointer">
+        <i data-lucide="file-text" class="w-6 h-6" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" data-i18n="navPrescriptions" class="font-telugu text-label-md">మందుల చీటీలు</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const translations = {
+      te: {
+        safetyPrimary: 'నమూనా మాత్రమే — వైద్య సలహా కాదు · SIMULATED',
+        btnCall108: '108 కాల్',
+        navSymptoms: 'లక్షణాల తనిఖీ',
+        navPrescriptions: 'మందుల చీటీలు',
+        btnDemo: 'నమూనా',
+        voiceSupportBadge: 'తెలుగు & English వాయిస్ సహాయం',
+        heroTitle: 'నమస్కారం! నేను మీ వాణి.',
+        heroSubtitle: 'మీ ఆరోగ్య సమస్యను తెలుగులో నెమ్మదిగా చెప్పండి. తదుపరి ఏం చేయాలో నేను సులభంగా వివరిస్తాను.',
+        btnStartCheck: 'లక్షణాల తనిఖీ ప్రారంభించండి',
+        btnStories: '5 ఉదాహరణ కథలు చూడండి',
+        benefitsHeading: 'దీనివల్ల మీకు కలిగే సహాయం',
+        benefit1Title: 'మీ భాషలో సులభంగా చెప్పండి',
+        benefit1Desc: 'కష్టమైన వైద్య పదాలు లేకుండా తెలుగులో మాట్లాడండి.',
+        benefit2Title: 'చిన్న ప్రశ్నలకు సమాధానం',
+        benefit2Desc: 'వినడానికి వీలుగా సులభమైన తదుపరి ప్రశ్నలు ఉంటాయి.',
+        benefit3Title: 'తదుపరి ఏం చేయాలో తెలుసుకోండి',
+        benefit3Desc: 'ఇంట్లో జాగ్రత్త, ఆసుపత్రి, లేదా 108 పై స్పష్టమైన సలహా.',
+        howHeading: 'ఇది ఎలా పనిచేస్తుంది',
+        step1Title: 'మీకు ఎలా ఉందో చెప్పండి',
+        step1Desc: 'మాట్లాడి లేదా టైప్ చేసి లక్షణాలు చెప్పండి.',
+        step2Title: 'కొన్ని ప్రశ్నలకు జవాబు',
+        step2Desc: 'అవును లేదా కాదు అని సులభంగా నొక్కండి.',
+        step3Title: 'తదుపరి జాగ్రత్తలు తెలుసుకోండి',
+        step3Desc: 'సురక్షితమైన ఆరోగ్య సలహాను వినండి.',
+        privacyHeading: 'ఈ ఫోన్‌లో వివరాలు దాచాలా?',
+        consentYes: 'అవును',
+        consentYesDesc: 'తనిఖీలు & మందుల గుర్తులను ఈ ఫోన్‌లో దాచండి.',
+        consentNo: 'వద్దు',
+        consentNoDesc: 'యాప్ మూసివేయగానే అన్నీ తొలగిపోతాయి.',
+        micPromptTitle: 'మాట్లాడటానికి మైక్ నొక్కండి',
+        micPromptExample: 'తెలుగు లేదా ఇంగ్లీష్‌లో చెప్పండి'
+      },
+      en: {
+        safetyPrimary: 'Prototype – not medical advice · SIMULATED',
+        btnCall108: 'Call 108',
+        navSymptoms: 'Symptom Check',
+        navPrescriptions: 'Prescriptions',
+        btnDemo: 'Demo',
+        voiceSupportBadge: 'Telugu & English Support',
+        heroTitle: 'Namaskaram! I am Vaani.',
+        heroSubtitle: 'Speak in simple Telugu or English to understand your symptoms and safe next healthcare steps.',
+        btnStartCheck: 'Start Symptom Check',
+        btnStories: 'Try 5 sample stories',
+        benefitsHeading: 'What This Gives You',
+        benefit1Title: 'Describe symptoms in your own language',
+        benefit1Desc: 'Speak in Telugu or English without medical jargon.',
+        benefit2Title: 'Answer simple questions',
+        benefit2Desc: 'Easy follow-up questions with spoken audio support.',
+        benefit3Title: 'Understand the next healthcare step',
+        benefit3Desc: 'Clear guidance on home care, clinic visits, or calling 108.',
+        howHeading: 'How It Works',
+        step1Title: 'Tell us how you feel',
+        step1Desc: 'Speak or type your symptoms.',
+        step2Title: 'Answer a few questions',
+        step2Desc: 'Tap simple yes or no choices.',
+        step3Title: 'Understand what to do next',
+        step3Desc: 'Listen to safe care guidance.',
+        privacyHeading: 'Save on this phone?',
+        consentYes: 'Yes',
+        consentYesDesc: 'Save checks & reminders locally on this phone.',
+        consentNo: 'No',
+        consentNoDesc: 'Clears everything when you close.',
+        micPromptTitle: 'Tap mic to speak',
+        micPromptExample: 'Say how you feel in Telugu or English'
+      }
+    };
+
+    function setLanguage(lang) {
+      const dict = translations[lang] || translations.te;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      const btnEn = document.getElementById('lang-btn-en');
+      const btnTe = document.getElementById('lang-btn-te');
+      if (lang === 'en') {
+        btnEn.setAttribute('aria-pressed', 'true');
+        btnTe.setAttribute('aria-pressed', 'false');
+        btnEn.className = 'min-h-[36px] px-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-md cursor-pointer';
+        btnTe.className = 'min-h-[36px] px-sm rounded-sm text-light-on-surface-variant font-telugu text-label-md cursor-pointer';
+      } else {
+        btnTe.setAttribute('aria-pressed', 'true');
+        btnEn.setAttribute('aria-pressed', 'false');
+        btnTe.className = 'min-h-[36px] px-sm rounded-sm bg-light-primary text-light-on-primary font-telugu text-label-md cursor-pointer';
+        btnEn.className = 'min-h-[36px] px-sm rounded-sm text-light-on-surface-variant font-label text-label-md cursor-pointer';
+      }
+    }
+  </script>
+
+
+
+</body></html>

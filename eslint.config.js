@@ -20,4 +20,8 @@ export default defineConfig([
       globals: { ...globals.browser, ...globals.node },
     },
   },
+  {
+    files: ['src/app/**/*', 'src/workspaces/prescriptions/RxContext.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

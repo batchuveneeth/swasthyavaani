@@ -1,0 +1,6 @@
+export { RxCapturePage } from './RxCapturePage'
+export { RxVerifyPage } from './RxVerifyPage'
+export { RxConfirmedPage } from './RxConfirmedPage'
+export { RxRemindersPage } from './RxRemindersPage'
+export { RxLibraryPage } from './RxLibraryPage'
+export { RxSettingsPage } from './RxSettingsPage'
