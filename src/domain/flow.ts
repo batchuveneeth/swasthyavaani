@@ -1,3 +1,5 @@
+import { mergeUnderstanding } from '../ai/merge'
+import type { AiUnderstanding } from '../ai/types'
 import { demoById } from './demo'
 import { parseTranscript } from './parser'
 import { isEmergencySymptom } from './symptoms'
@@ -24,6 +26,7 @@ export type NoticeId =
   | 'tapOptions'
   | 'recognitionError'
   | 'replayHint'
+  | 'aiFallback'
 
 export interface FlowState {
   step: Step
@@ -32,6 +35,8 @@ export interface FlowState {
   patient: Patient | null
   transcript: string
   symptoms: SymptomId[]
+  /** Symptoms only the AI understood: tagged "AI" on the confirm screen so the user can check them. */
+  aiSymptoms: SymptomId[]
   negated: SymptomId[]
   /** Pain was mentioned without a body part: ask where before follow-ups. */
   uncertainPain: boolean
@@ -52,7 +57,8 @@ export type FlowEvent =
   | { type: 'CONSENT'; granted: boolean }
   | { type: 'REVOKE_CONSENT' }
   | { type: 'PATIENT'; patient: Patient }
-  | { type: 'TRANSCRIPT'; text: string }
+  /** `ai`: undefined = AI not used; null = AI call failed (rules only, with a notice). */
+  | { type: 'TRANSCRIPT'; text: string; ai?: AiUnderstanding | null }
   | { type: 'TAP_SYMPTOM'; symptom: SymptomId }
   | { type: 'REMOVE_SYMPTOM'; symptom: SymptomId }
   | { type: 'CONFIRM'; ok: boolean }
@@ -63,7 +69,7 @@ export type FlowEvent =
   | { type: 'FAILURE'; notice: NoticeId }
   | { type: 'NOTICE'; notice: NoticeId | null }
   | { type: 'SHOW_GRID' }
-  | { type: 'LOAD_DEMO'; scenario: DemoId }
+  | { type: 'LOAD_DEMO'; scenario: DemoId; ai?: AiUnderstanding | null }
   | { type: 'BACK_TO_DESCRIBE' }
   | { type: 'PREV_QUESTION' }
   | { type: 'RESTART' }
@@ -78,6 +84,7 @@ export const initialFlowState: FlowState = {
   patient: null,
   transcript: '',
   symptoms: [],
+  aiSymptoms: [],
   negated: [],
   uncertainPain: false,
   answers: {},
@@ -108,10 +115,14 @@ function hasContent(s: { symptoms: readonly unknown[]; negated: readonly unknown
   return s.symptoms.length > 0 || s.negated.length > 0 || s.uncertainPain
 }
 
-function applyTranscript(state: FlowState, text: string): FlowState {
-  const parsed = parseTranscript(text)
+/**
+ * The rules parse every transcript; an AI result (when present) can only add to it.
+ * The pathway is still decided by `triage()`.
+ */
+function applyTranscript(state: FlowState, text: string, ai: AiUnderstanding | null | undefined): FlowState {
+  const parsed = mergeUnderstanding(parseTranscript(text), ai ?? null)
   if (!hasContent({ symptoms: parsed.symptoms, negated: parsed.negated, uncertainPain: parsed.uncertain.length > 0 })) {
-    return notUnderstood({ ...state, transcript: text })
+    return notUnderstood({ ...state, transcript: text, aiSymptoms: [] })
   }
   const answers: Answers = {}
   if (parsed.duration) answers.duration = parsed.duration
@@ -120,11 +131,12 @@ function applyTranscript(state: FlowState, text: string): FlowState {
     ...state,
     transcript: text,
     symptoms: parsed.symptoms,
+    aiSymptoms: parsed.aiAdded,
     negated: parsed.negated,
     uncertainPain: parsed.uncertain.length > 0,
     answers,
     failures: 0,
-    notice: null,
+    notice: ai === null ? 'aiFallback' : null,
     result: null,
     question: null,
   }
@@ -146,13 +158,14 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, patient: event.patient, step: 'describe', notice: null }
 
     case 'TRANSCRIPT':
-      return applyTranscript(state, event.text)
+      return applyTranscript(state, event.text, event.ai)
 
     case 'TAP_SYMPTOM': {
       const next: FlowState = {
         ...state,
         transcript: '',
         symptoms: [event.symptom],
+        aiSymptoms: [],
         negated: [],
         uncertainPain: false,
         answers: {},
@@ -164,7 +177,11 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
     }
 
     case 'REMOVE_SYMPTOM':
-      return { ...state, symptoms: state.symptoms.filter((s) => s !== event.symptom) }
+      return {
+        ...state,
+        symptoms: state.symptoms.filter((s) => s !== event.symptom),
+        aiSymptoms: state.aiSymptoms.filter((s) => s !== event.symptom),
+      }
 
     case 'CONFIRM':
       if (!event.ok) return { ...state, step: 'describe', notice: null }
@@ -195,7 +212,7 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
 
     case 'LOAD_DEMO': {
       const base: FlowState = { ...initialFlowState, consent: state.consent, patient: 'self', step: 'describe', demo: event.scenario }
-      return applyTranscript(base, demoById(event.scenario).transcript)
+      return applyTranscript(base, demoById(event.scenario).transcript, event.ai)
     }
 
     case 'BACK_TO_DESCRIBE':
@@ -205,6 +222,7 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         result: null,
         question: null,
         symptoms: [],
+        aiSymptoms: [],
         negated: [],
         uncertainPain: false,
         answers: {},

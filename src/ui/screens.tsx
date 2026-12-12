@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode, type RefObject } from 'react'
+import type { AiProvider } from '../ai/client'
 import {
   Activity,
   ArrowLeft,
@@ -322,6 +323,8 @@ export function DescribeScreen({
   voice,
   draft,
   showGrid,
+  aiOn = false,
+  aiProvider = 'unknown',
   textareaRef,
   onDraftChange,
   onSubmit,
@@ -333,6 +336,9 @@ export function DescribeScreen({
   voice: VoiceProps
   draft: string
   showGrid: boolean
+  /** AI understanding is on: tell the user their words go to the AI service. */
+  aiOn?: boolean
+  aiProvider?: AiProvider
   textareaRef: RefObject<HTMLTextAreaElement | null>
   onDraftChange: (text: string) => void
   onSubmit: () => void
@@ -356,6 +362,11 @@ export function DescribeScreen({
       >
         <p className="bubble-sub">{t(lang, 'describeSub')}</p>
       </Assistant>
+      {aiOn && (
+        <p className="ai-note" data-testid="ai-note">
+          <Sparkles size={16} aria-hidden="true" /> {t(lang, `aiNote_${aiProvider}`)}
+        </p>
+      )}
 
       <div className={`surface-panel describe-console ${voice.available ? 'describe-console-with-mic' : ''}`}>
         {voice.available && (
@@ -474,7 +485,7 @@ export function ConfirmScreen({
 
         <div className="confirm-chip-section">
           <span className="confirm-chip-label">{t(lang, 'detectedLabel')}</span>
-          <SymptomChips lang={lang} symptoms={state.symptoms} uncertainPain={state.uncertainPain} onRemove={onRemove} />
+          <SymptomChips lang={lang} symptoms={state.symptoms} aiSymptoms={state.aiSymptoms} uncertainPain={state.uncertainPain} onRemove={onRemove} />
           {state.answers.duration && state.answers.duration !== 'unknown' && (
             <p className="duration-pill">
               <CalendarDays size={15} aria-hidden="true" /> {DURATION_LABELS[state.answers.duration][lang]}
@@ -689,11 +700,46 @@ export function FollowupScreen({
   )
 }
 
+/** AI-written explanation of the result: advisory only, shown next to the fixed "why" text. */
+export type ExplanationView = { kind: 'none' } | { kind: 'loading' } | { kind: 'unavailable' } | { kind: 'ready'; text: string }
+
+function ExplanationCard({ lang, view, canListen, onListen }: { lang: Lang; view: ExplanationView; canListen: boolean; onListen: (text: string) => void }) {
+  if (view.kind === 'none') return null
+  return (
+    <section className="surface-panel explain-card" aria-labelledby="explain-title" aria-busy={view.kind === 'loading'} data-testid="explanation">
+      <h3 id="explain-title" className="card-title with-icon">
+        <Sparkles size={20} aria-hidden="true" /> {t(lang, 'explainTitle')} <span className="tag tag-ai">{t(lang, 'aiChip')}</span>
+      </h3>
+      {view.kind === 'loading' && <p className="explain-loading">{t(lang, 'explainLoading')}</p>}
+      {view.kind === 'unavailable' && (
+        <p className="explain-unavailable" role="status">
+          {t(lang, 'explainUnavailable')}
+        </p>
+      )}
+      {view.kind === 'ready' && (
+        <>
+          <p className="explain-text" lang={lang} data-testid="explanation-text">
+            {view.text}
+          </p>
+          {canListen && (
+            <button type="button" className="link-btn" onClick={() => onListen(view.text)}>
+              <Volume2 size={18} aria-hidden="true" /> {t(lang, 'explainListen')}
+            </button>
+          )}
+        </>
+      )}
+      <p className="explain-note">{t(lang, 'explainNote')}</p>
+    </section>
+  )
+}
+
 export function ResultScreen({
   lang,
   state,
   canReplay,
   canDelete,
+  explanation = { kind: 'none' },
+  onHearExplanation,
   onReplay,
   onRestart,
   onDelete,
@@ -703,6 +749,8 @@ export function ResultScreen({
   state: FlowState
   canReplay: boolean
   canDelete: boolean
+  explanation?: ExplanationView
+  onHearExplanation?: (text: string) => void
   onReplay: () => void
   onRestart: () => void
   onDelete: () => void
@@ -750,6 +798,8 @@ export function ResultScreen({
           ) : null
         }
       />
+
+      <ExplanationCard lang={lang} view={explanation} canListen={canReplay && !!onHearExplanation} onListen={(text) => onHearExplanation?.(text)} />
 
       {result.tier === 'emergency' && state.emergencyFromTranscript && (
         <div className="correction-strip">

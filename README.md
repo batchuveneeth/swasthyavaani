@@ -38,9 +38,18 @@ npm run dev                 # http://localhost:5173 (proxies /api -> localhost:8
 - **R3** `paddle` (PaddleOCR + deterministic 40+ rule parser)
 - **R4** `tesseract` (Tesseract OCR + rule parser fallback)
 
+## Optional Symptom AI (`ai-server/`)
+AI understands everyday Telugu phrasing; the fixed safety rules still decide the pathway (AI can only add symptoms, never lower urgency). Off by default; with no key the app uses its rules.
+```bash
+cp .env.example .env        # add GEMINI_API_KEY (free: aistudio.google.com/apikey) — never commit it
+npm run dev:server          # AI server on :8787 (Vite proxies /ai → it); Docker: the `ai` service
+npm run eval                # word-list vs AI+rules accuracy report → eval/results/latest.md
+```
+Free-tier Gemini inputs may be reviewed by Google: demo with test sentences only. Switch to Claude Haiku 5.5 with `ANTHROPIC_API_KEY` (or `AI_PROVIDER=claude`). See D-015–D-018 in `docs/DECISIONS.md`.
+
 ## Verification Commands
 ```bash
-npm run check               # typecheck + lint + 275 unit tests + Vite build
+npm run check               # typecheck + lint + unit tests + Vite build + AI server build
 npm run test:e2e            # Playwright E2E suite (baseline + parity + W3-W6)
 cd server && pytest -v      # Backend unit, OpenCV, consensus, scheduler & security tests
 ```

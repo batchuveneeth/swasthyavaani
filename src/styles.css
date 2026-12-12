@@ -4307,3 +4307,118 @@ html[data-reduced-motion='true'] *::after {
 
 
 
+
+/* ---------------------------------------------------------------- symptom AI layer */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+/* ---------------------------------------------------------------- AI layer */
+
+
+.tag-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: linear-gradient(90deg, #99f6e4, #fde68a);
+  color: var(--ink);
+}
+
+.tag-rules {
+  background: #d6d3d1;
+  color: var(--ink);
+}
+
+.ai-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-50);
+  color: var(--primary-dark);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.ai-note svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.ai-thinking svg {
+  animation: ai-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes ai-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.chip-ai {
+  border-color: var(--accent);
+  background: linear-gradient(90deg, var(--primary-50), var(--accent-50));
+}
+
+.chip-ai-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.explain-card {
+  border: 2px solid var(--primary-100);
+  background: linear-gradient(180deg, #ffffff, var(--primary-50));
+}
+
+.explain-card .card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.explain-text {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.explain-loading {
+  margin: 0;
+  color: var(--ink-soft);
+  animation: ai-pulse 1.4s ease-in-out infinite;
+}
+
+.explain-unavailable {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.explain-note {
+  margin: 8px 0 0;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+}

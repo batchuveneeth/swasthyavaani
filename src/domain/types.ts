@@ -80,4 +80,4 @@ export interface TriageResult {
   reasons: Reason[]
 }
 
-export type DemoId = 'emergency' | 'blood' | 'urgent' | 'nonurgent' | 'negation'
+export type DemoId = 'emergency' | 'blood' | 'urgent' | 'nonurgent' | 'negation' | 'ai'

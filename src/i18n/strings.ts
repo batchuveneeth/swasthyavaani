@@ -116,6 +116,42 @@ const UI = {
     te: 'మానసిక ఆరోగ్య సహాయం: Tele-MANAS 14416 (ఉచితం, 24 గంటలు)',
     en: 'Mental health support: Tele-MANAS 14416 (free, 24×7)',
   },
+  aiOn_gemini: { te: 'AI · Gemini', en: 'AI · Gemini' },
+  aiOn_claude: { te: 'AI · Claude', en: 'AI · Claude' },
+  aiOn_unknown: { te: 'AI', en: 'AI' },
+  aiOff: { te: 'నియమాలు మాత్రమే', en: 'Rules only' },
+  aiOnTitle: {
+    te: 'AI మీ మాటలను అర్థం చేసుకోవడానికి సహాయం చేస్తుంది. ఏ మార్గం అనేది స్థిర భద్రతా నియమాలే నిర్ణయిస్తాయి.',
+    en: 'AI helps understand your words. The care pathway is always decided by fixed safety rules.',
+  },
+  aiOffTitle: { te: 'AI ఆఫ్‌లో ఉంది – యాప్ తన నియమాలతో పనిచేస్తోంది.', en: 'AI is off – the app is using its built-in rules.' },
+  aiThinking: { te: 'వాణి అర్థం చేసుకుంటోంది…', en: 'Vaani is understanding…' },
+  // Gemini free tier: Google may use and human-review inputs (aistudio.google.com/docs/terms, checked 2026-12-10).
+  aiNote_gemini: {
+    te: 'AI ఆన్‌లో ఉంది: మీ మాటలు అర్థం చేసుకోవడానికి Google Gemini AIకి పంపుతాం. మీ పేరు, ఫోన్ నంబర్ లాంటి వ్యక్తిగత వివరాలు చెప్పకండి. ఈ యాప్ వాటిని సేవ్ చేయదు.',
+    en: 'AI is on: your words are sent to Google’s Gemini AI to understand them. Don’t say your name, phone number or other personal details. This app does not save them.',
+  },
+  aiNote_claude: {
+    te: 'AI ఆన్‌లో ఉంది: మీ మాటలు అర్థం చేసుకోవడానికి Claude (Anthropic AI)కి పంపుతాం. ఈ యాప్ వాటిని సేవ్ చేయదు.',
+    en: 'AI is on: your words are sent to Claude (Anthropic’s AI) to understand them. This app does not save them.',
+  },
+  aiNote_unknown: {
+    te: 'AI ఆన్‌లో ఉంది: మీ మాటలు అర్థం చేసుకోవడానికి AI సేవకు పంపుతాం. వ్యక్తిగత వివరాలు చెప్పకండి. ఈ యాప్ వాటిని సేవ్ చేయదు.',
+    en: 'AI is on: your words are sent to an AI service to understand them. Don’t say personal details. This app does not save them.',
+  },
+  aiChip: { te: 'AI', en: 'AI' },
+  aiChipTitle: { te: 'AI అర్థం చేసుకుంది – తప్పయితే తీసివేయండి', en: 'Understood by AI – remove it if it’s wrong' },
+  explainTitle: { te: 'వాణి వివరణ', en: 'Vaani explains' },
+  explainLoading: { te: 'వివరణ సిద్ధం చేస్తున్నాను…', en: 'Preparing an explanation…' },
+  explainUnavailable: {
+    te: 'ప్రస్తుతం AI వివరణ అందుబాటులో లేదు. కింద "ఎందుకు ఈ సలహా?" చూడండి.',
+    en: 'The AI explanation isn’t available right now. See “Why this guidance?” below.',
+  },
+  explainNote: {
+    te: 'ఈ వివరణను AI రాసింది. ఏ మార్గం అనేది స్థిర భద్రతా నియమాలే నిర్ణయించాయి.',
+    en: 'Written by AI. The pathway itself was decided by fixed safety rules.',
+  },
+  explainListen: { te: 'వివరణ వినండి', en: 'Hear explanation' },
   voiceMissing: { te: 'ఈ పరికరంలో తెలుగు వాయిస్ లేదు – దయచేసి చదవండి.', en: 'No English voice on this device – please read the text.' },
   voiceMissingDesc: {
     te: 'దయచేసి స్క్రీన్‌పై ఉన్న తెలుగు సూచనలను నెమ్మదిగా చదవండి. ఇంగ్లీష్ వాయిస్ వినిపించబడదు.',
@@ -523,6 +559,10 @@ export const NOTICES: Record<NoticeId, Dict> = {
     te: 'మళ్లీ వినడానికి "మళ్లీ చెప్పు" అనండి లేదా బటన్ నొక్కండి.',
     en: 'Say “repeat” to hear it again, or tap a button.',
   },
+  aiFallback: {
+    te: 'AI అందుబాటులో లేదు – యాప్‌లోని నియమాలతో అర్థం చేసుకున్నాను. దయచేసి సరిచూడండి.',
+    en: 'AI is unavailable – I used the app’s built-in rules. Please check this is right.',
+  },
 }
 
 /** Shown (with a Listen button) when the browser blocked speech until the user taps. */
@@ -537,6 +577,7 @@ export const DEMO_LABELS: Record<DemoId, Dict> = {
   urgent: { te: 'త్వరగా', en: 'Urgent' },
   nonurgent: { te: 'అత్యవసరం కాదు', en: 'Not an emergency' },
   negation: { te: '"లేదు" పరీక్ష', en: 'Negation check' },
+  ai: { te: 'AI అర్థం చేసుకోవడం (మాండలికం)', en: 'AI understanding (everyday phrasing)' },
 }
 
 const REASONS: Record<ReasonId, Dict> = {

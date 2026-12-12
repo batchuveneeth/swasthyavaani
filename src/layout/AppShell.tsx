@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { DemoId } from '../domain/types'
+import { AiProviderContext, useAiStatusCheck } from '../app/AiContext'
 import { DemoProvider } from '../app/DemoContext'
 import { useLang } from '../app/LangContext'
 import { usePrefs } from '../app/PrefsContext'
@@ -12,6 +13,7 @@ export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const [demoOpen, setDemoOpen] = useState(false)
+  const ai = useAiStatusCheck()
 
   const workspace = location.pathname.startsWith('/prescriptions') ? 'prescriptions' : 'symptoms'
   const onWorkspace = (w: 'symptoms' | 'prescriptions') => {
@@ -37,12 +39,16 @@ export function AppShell() {
           hideStepper
           workspace={workspace}
           onSelectWorkspace={onWorkspace}
+          aiStatus={workspace === 'symptoms' ? ai.status : 'checking'}
+          aiProvider={ai.provider}
           onToggleLang={toggleLang}
           onOpenDemo={() => setDemoOpen(true)}
         />
         <main className={`main ${workspace === 'symptoms' ? 'main-symptoms' : 'main-rx'}`}>
           <DemoProvider openDemo={() => setDemoOpen(true)}>
-            <Outlet />
+            <AiProviderContext value={ai}>
+              <Outlet />
+            </AiProviderContext>
           </DemoProvider>
         </main>
       </div>

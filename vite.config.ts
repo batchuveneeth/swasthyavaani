@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      // Symptom AI server (`npm run dev:server`, port 8787). Without it the app falls back to its rules.
+      '/ai': 'http://127.0.0.1:8787',
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,
@@ -14,6 +16,6 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'ai-server/**/*.test.ts'],
   },
 })
