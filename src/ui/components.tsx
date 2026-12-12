@@ -20,6 +20,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Siren,
+  Sparkles,
   Square,
   Stethoscope,
   Thermometer,
@@ -29,6 +30,7 @@ import {
   Wind,
   X,
 } from 'lucide-react'
+import type { AiProvider, AiStatus } from '../ai/client'
 import { DEMO_SCENARIOS } from '../domain/demo'
 import type { NoticeId, Step } from '../domain/flow'
 import { GRID_SYMPTOMS, SYMPTOM_BY_ID } from '../domain/symptoms'
@@ -103,6 +105,8 @@ export function Header({
   hideStepper = false,
   workspace = 'symptoms',
   onSelectWorkspace,
+  aiStatus = 'checking',
+  aiProvider = 'unknown',
   onToggleLang,
   onOpenDemo,
 }: {
@@ -111,6 +115,9 @@ export function Header({
   hideStepper?: boolean
   workspace?: 'symptoms' | 'prescriptions'
   onSelectWorkspace?: (w: 'symptoms' | 'prescriptions') => void
+  /** Symptom AI server status (the prescription backend is separate). */
+  aiStatus?: AiStatus
+  aiProvider?: AiProvider
   onToggleLang: () => void
   onOpenDemo: () => void
 }) {
@@ -123,6 +130,16 @@ export function Header({
             <span>
               {t(lang, 'banner')} · {t(lang, 'simulated')}
             </span>
+            {aiStatus !== 'checking' && (
+              <span
+                className={`tag ${aiStatus === 'on' ? 'tag-ai' : 'tag-rules'}`}
+                title={t(lang, aiStatus === 'on' ? 'aiOnTitle' : 'aiOffTitle')}
+                data-testid="ai-status"
+                data-ai={aiStatus}
+              >
+                {aiStatus === 'on' && <Sparkles size={11} aria-hidden="true" />} {t(lang, aiStatus === 'on' ? `aiOn_${aiProvider}` : 'aiOff')}
+              </span>
+            )}
           </p>
           <span className="banner-sub">{t(lang, 'safetySub')}</span>
         </div>
@@ -669,22 +686,31 @@ export function IconGrid({ lang, onTap, forceOpen }: { lang: Lang; onTap: (s: Sy
 export function SymptomChips({
   lang,
   symptoms,
+  aiSymptoms = [],
   uncertainPain,
   onRemove,
 }: {
   lang: Lang
   symptoms: readonly SymptomId[]
+  /** Symptoms only the AI understood: tagged so the user can check them. */
+  aiSymptoms?: readonly SymptomId[]
   uncertainPain: boolean
   onRemove: (s: SymptomId) => void
 }) {
   return (
     <ul className="chips" aria-label={t(lang, 'sumSymptoms')}>
       {symptoms.map((id) => (
-        <li key={id} className="chip">
+        <li key={id} className={aiSymptoms.includes(id) ? 'chip chip-ai' : 'chip'}>
           <span className="chip-emoji" aria-hidden="true">
             {SYMPTOM_BY_ID[id].icon}
           </span>
           <span>{symptomLabel(id, lang)}</span>
+          {aiSymptoms.includes(id) && (
+            <span className="chip-ai-tag" title={t(lang, 'aiChipTitle')} data-testid={`ai-chip-${id}`}>
+              <Sparkles size={11} aria-hidden="true" /> {t(lang, 'aiChip')}
+              <span className="sr-only">: {t(lang, 'aiChipTitle')}</span>
+            </span>
+          )}
           <button
             type="button"
             className="chip-remove"
@@ -770,6 +796,7 @@ const DEMO_TIER: Record<DemoId, Tier> = {
   urgent: 'urgent',
   nonurgent: 'nonurgent',
   negation: 'nonurgent',
+  ai: 'emergency',
 }
 
 export function DemoPanel({

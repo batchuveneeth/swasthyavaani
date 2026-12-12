@@ -11,6 +11,7 @@ node_modules/
 
 # Vite / test outputs (Phase 03 stack)
 dist/
+dist-server/
 coverage/
 playwright-report/
 test-results/

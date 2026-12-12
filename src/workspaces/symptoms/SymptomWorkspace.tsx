@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Volume2, VolumeX } from 'lucide-react'
+import { Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { requestExplanation, requestUnderstanding } from '../../ai/client'
+import { MAX_TRANSCRIPT_CHARS, type AiUnderstanding } from '../../ai/types'
+import { useAi } from '../../app/AiContext'
 import { useDemo } from '../../app/DemoContext'
 import { useLang } from '../../app/LangContext'
 import {
@@ -12,8 +15,11 @@ import {
   interpretYesNo,
   isReplayCommand,
 } from '../../domain/answers'
-import { MAX_FAILURES_BEFORE_GRID, flowReducer, initialFlowState, type AnswerEvent, type QuestionId, type Step } from '../../domain/flow'
-import type { DemoId, SymptomId, TriageResult } from '../../domain/types'
+import { MAX_FAILURES_BEFORE_GRID, flowReducer, initialFlowState, type AnswerEvent, type FlowEvent, type QuestionId, type Step } from '../../domain/flow'
+import { demoById } from '../../domain/demo'
+import { parseTranscript } from '../../domain/parser'
+import { isEmergencySymptom } from '../../domain/symptoms'
+import type { DemoId, Lang, SymptomId, TriageResult } from '../../domain/types'
 import { AUDIO_BLOCKED, NOTICES, t } from '../../i18n/strings'
 import { VoiceController, createSpeechAdapter, type ListenOutcome, type SpeechLang } from '../../speech'
 import { createSessionRecord, deleteAllData, removeSession, saveConsent, saveSession, storedConsent } from '../../storage/history'
@@ -27,6 +33,7 @@ import {
   ResultScreen,
   WelcomeScreen,
   WhoScreen,
+  type ExplanationView,
   type VoiceProps,
 } from '../../ui/screens'
 
@@ -56,24 +63,70 @@ export function SymptomWorkspace() {
   const listenSeq = useRef(0)
   const savedResult = useRef<TriageResult | null>(null)
   const savedRecordId = useRef<string | null>(null)
+  const { status: aiStatus, provider: aiProvider } = useAi()
+  const [thinking, setThinking] = useState(false)
+  const understandSeq = useRef(0)
+  const understandAbort = useRef<AbortController | null>(null)
+  const [explanation, setExplanation] = useState<{ result: TriageResult; lang: Lang; text: string | null } | null>(null)
 
   const speechLang: SpeechLang = lang === 'te' ? 'te-IN' : 'en-IN'
   const recognitionSupported = controller.recognitionSupported
 
   // Latest values for async speech callbacks (avoids stale closures). Declared first so it runs first.
-  const latest = useRef({ state, lang, speechLang, micUnlocked, micBlocked, voiceAvailable })
+  const latest = useRef({ state, lang, speechLang, micUnlocked, micBlocked, voiceAvailable, aiStatus })
   useEffect(() => {
-    latest.current = { state, lang, speechLang, micUnlocked, micBlocked, voiceAvailable }
+    latest.current = { state, lang, speechLang, micUnlocked, micBlocked, voiceAvailable, aiStatus }
   })
+
+  const cancelUnderstanding = useCallback(() => {
+    understandSeq.current++
+    understandAbort.current?.abort()
+    understandAbort.current = null
+    setThinking(false)
+  }, [])
+
+  // Abort an in-flight AI call when leaving the workspace.
+  useEffect(() => cancelUnderstanding, [cancelUnderstanding])
+
+  /**
+   * Rules first, AI second. An emergency the rules already recognise is dispatched at once (never
+   * delayed by a network call); otherwise the AI may add what the word list missed. On AI failure
+   * the reducer falls back to the rules and shows a notice.
+   */
+  const submitTranscript = useCallback(
+    async (text: string, demo?: DemoId) => {
+      cancelUnderstanding()
+      const { aiStatus: ai, state: s } = latest.current
+      const toEvent = (aiResult?: AiUnderstanding | null): FlowEvent =>
+        demo ? { type: 'LOAD_DEMO', scenario: demo, ai: aiResult } : { type: 'TRANSCRIPT', text, ai: aiResult }
+      const trimmed = text.trim()
+      const emergencyByRules = parseTranscript(trimmed).symptoms.some(isEmergencySymptom)
+      if (ai !== 'on' || !trimmed || trimmed.length > MAX_TRANSCRIPT_CHARS || emergencyByRules) {
+        dispatch(toEvent())
+        return
+      }
+      const seq = understandSeq.current
+      const ctrl = new AbortController()
+      understandAbort.current = ctrl
+      setThinking(true)
+      const result = await requestUnderstanding({ transcript: trimmed, patient: demo ? 'self' : s.patient }, ctrl.signal)
+      if (seq !== understandSeq.current) return // superseded (restart, new input)
+      understandAbort.current = null
+      setThinking(false)
+      dispatch(toEvent(result))
+    },
+    [cancelUnderstanding],
+  )
 
   useEffect(() => {
     const demoId = (location.state as { demoId?: DemoId } | null)?.demoId
     if (!demoId) return
     savedResult.current = null
     savedRecordId.current = null
-    dispatch({ type: 'LOAD_DEMO', scenario: demoId })
+    // Started as a callback (not in the effect body); a repeat run supersedes the earlier call.
+    queueMicrotask(() => void submitTranscript(demoById(demoId).transcript, demoId))
     navigate(location.pathname, { replace: true, state: {} })
-  }, [location.state, location.pathname, navigate])
+  }, [location.state, location.pathname, navigate, submitTranscript])
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -178,7 +231,7 @@ export function SymptomWorkspace() {
           dispatch({ type: 'NOTICE', notice: 'lowConfidence' })
           void sayThenListen([NOTICES.lowConfidence[l]], false)
         } else {
-          dispatch({ type: 'TRANSCRIPT', text })
+          void submitTranscript(text)
         }
         return
       }
@@ -217,7 +270,7 @@ export function SymptomWorkspace() {
           return
       }
     },
-    [answerByVoice, giveConsent, reask, sayThenListen],
+    [answerByVoice, giveConsent, reask, sayThenListen, submitTranscript],
   )
 
   useEffect(() => {
@@ -277,6 +330,28 @@ export function SymptomWorkspace() {
     if (!res.ok) dispatch({ type: 'NOTICE', notice: 'storageFailed' })
   }, [state, lang])
 
+  // AI explanation of the result (never blocks the result; the fixed "why" text is always shown too).
+  useEffect(() => {
+    const result = state.result
+    if (state.step !== 'result' || !result || aiStatus !== 'on') return
+    const ctrl = new AbortController()
+    void requestExplanation({ tier: result.tier, reasons: result.reasons, symptoms: state.symptoms, patient: state.patient, lang }, ctrl.signal).then(
+      (text) => {
+        if (!ctrl.signal.aborted) setExplanation({ result, lang, text })
+      },
+    )
+    return () => ctrl.abort()
+  }, [state.step, state.result, state.symptoms, state.patient, lang, aiStatus])
+
+  let explanationView: ExplanationView = { kind: 'none' }
+  if (aiStatus === 'on' && state.result) {
+    if (explanation && explanation.result === state.result && explanation.lang === lang) {
+      explanationView = explanation.text ? { kind: 'ready', text: explanation.text } : { kind: 'unavailable' }
+    } else {
+      explanationView = { kind: 'loading' }
+    }
+  }
+
   // ---- user actions ----
   const stopVoice = () => {
     listenSeq.current++
@@ -300,7 +375,7 @@ export function SymptomWorkspace() {
 
   const onSubmitDraft = () => {
     stopVoice()
-    dispatch({ type: 'TRANSCRIPT', text: draft.trim() })
+    void submitTranscript(draft.trim())
   }
 
   const onKeyboard = () => {
@@ -317,12 +392,14 @@ export function SymptomWorkspace() {
 
   const onTapSymptom = (symptom: SymptomId) => {
     stopVoice()
+    cancelUnderstanding()
     setDraft('')
     dispatch({ type: 'TAP_SYMPTOM', symptom })
   }
 
   const onRestart = () => {
     stopVoice()
+    cancelUnderstanding()
     setDraft('')
     setInterim('')
     silenceCount.current = 0
@@ -336,6 +413,7 @@ export function SymptomWorkspace() {
     if (savedRecordId.current) removeSession(savedRecordId.current)
     savedRecordId.current = null
     savedResult.current = null
+    cancelUnderstanding()
     dispatch({ type: 'BACK_TO_DESCRIBE' })
   }
 
@@ -406,6 +484,11 @@ export function SymptomWorkspace() {
             </div>
           )}
           <Notice notice={notice} lang={lang} onRetry={recognitionSupported ? onRetry : undefined} />
+          {thinking && (
+            <p className="notice notice-info ai-thinking" role="status" data-testid="ai-thinking">
+              <Sparkles size={20} aria-hidden="true" /> <span>{t(lang, 'aiThinking')}</span>
+            </p>
+          )}
           {state.step === 'welcome' && (
             <WelcomeScreen
               lang={lang}
@@ -429,6 +512,8 @@ export function SymptomWorkspace() {
               voice={voice}
               draft={draft}
               showGrid={showGrid}
+              aiOn={aiStatus === 'on'}
+              aiProvider={aiProvider}
               textareaRef={textareaRef}
               onDraftChange={setDraft}
               onSubmit={onSubmitDraft}
@@ -471,6 +556,8 @@ export function SymptomWorkspace() {
               canReplay={voiceAvailable === true}
               canDelete={hasSavedData}
               onReplay={() => void sayThenListen(promptSentences(state, lang), false)}
+              explanation={explanationView}
+              onHearExplanation={(text) => void sayThenListen([text], false)}
               onRestart={onRestart}
               onDelete={onDelete}
               onMisheard={onMisheard}

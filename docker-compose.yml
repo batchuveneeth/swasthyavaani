@@ -15,12 +15,30 @@ services:
     restart: unless-stopped
 
   swasthyavaani:
-    build: .
+    build:
+      context: .
+      target: web
     image: swasthyavaani:latest
     depends_on:
       - backend
+      - ai
     ports:
       - "3000:3000"
+    restart: unless-stopped
+
+  # Symptom-AI server (ai-server/). Works with no key (AI off, built-in rules). To turn it on, put
+  # GEMINI_API_KEY=... (or ANTHROPIC_API_KEY=...) in a root .env file (git-ignored); compose reads it automatically.
+  ai:
+    build:
+      context: .
+      target: ai
+    image: swasthyavaani-ai:latest
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_MODEL: ${AI_MODEL:-}
+      SWASTHYA_AI: ${SWASTHYA_AI:-}
     restart: unless-stopped
 
 volumes:
