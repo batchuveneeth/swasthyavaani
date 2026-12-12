@@ -29,4 +29,4 @@ Design source: `design/stitch_swasthyavaani_healthcare_design_system/` (extracte
 - `VaaniIllustration` is local SVG only (no external image URLs). Symptom triage stays client-only; prescriptions use the FastAPI backend (`server/`) via same-origin `/api` (Vite proxy in dev, nginx in Docker).
 - Demo/sample prescription flows work offline without network; real scans require the local backend. Cloud reader (Gemini) is opt-in via settings/consent.
 - Telugu TTS never silently falls back to an English voice; when Telugu speech is unavailable, an explicit notice is shown.
-- CI runs `npm run check` and Playwright e2e (`tests/e2e/*.spec.ts`). Entry: `PrescriptionRoute` → `src/ui/PrescriptionWorkspace.tsx`.
+- Entry: `PrescriptionRoute` → `src/ui/PrescriptionWorkspace.tsx`. Local verification: `npm run check`, optional `npm run test:e2e` with Vite preview.
