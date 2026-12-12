@@ -1,0 +1,652 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthyaVaani — Visual Design-System Reference Board</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#9B4500',
+        'on-accent': '#FFFFFF',
+        'accent-container': '#FFDBCA',
+        'on-accent-container': '#331200',
+        'muted-text': '#57605F',
+        'border-subtle': '#BEC9C7',
+        'border-strong': '#6F7978',
+        'light-primary': '#004340',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C58',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#286676',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DAF5FF',
+        'light-on-secondary-container': '#001F27',
+        'light-tertiary': '#642A00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#331200',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#F2FBFA',
+        'light-on-background': '#151D1D',
+        'light-surface': '#F2FBFA',
+        'light-surface-dim': '#D3DCDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#ECF5F4',
+        'light-surface-container': '#E7F0EE',
+        'light-surface-container-high': '#E1EAE8',
+        'light-surface-container-highest': '#DBE4E3',
+        'light-on-surface': '#151D1D',
+        'light-surface-variant': '#DAE5E3',
+        'light-on-surface-variant': '#3F4947',
+        'light-outline': '#6F7978',
+        'light-outline-variant': '#BEC9C7',
+        'light-inverse-surface': '#293231',
+        'light-inverse-on-surface': '#E9F3F1',
+        'light-inverse-primary': '#90D3CD',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#C5FFCA',
+        'light-on-success-container': '#00210A',
+        'light-warning': '#9B4500',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCA',
+        'light-on-warning-container': '#331200',
+        'light-info': '#2151DA',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DCE1FF',
+        'light-on-info-container': '#001551',
+        'light-emergency': '#B02D29',
+        'light-on-emergency': '#FFFFFF',
+        'light-emergency-container': '#FFDAD6',
+        'light-on-emergency-container': '#410002',
+        'light-urgent': '#AC3400',
+        'light-on-urgent': '#FFFFFF',
+        'light-urgent-container': '#FFDBD0',
+        'light-on-urgent-container': '#390C00',
+        'light-non-urgent': '#006A63',
+        'light-on-non-urgent': '#FFFFFF',
+        'light-non-urgent-container': '#B2FFF5',
+        'light-on-non-urgent-container': '#00201D',
+        'dark-primary': '#90D3CD',
+        'dark-on-primary': '#003734',
+        'dark-primary-container': '#0F5C58',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#95CFE2',
+        'dark-on-secondary': '#003641',
+        'dark-secondary-container': '#014E5D',
+        'dark-on-secondary-container': '#DAF5FF',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#893C00',
+        'dark-on-tertiary-container': '#FFDBCA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0C1514',
+        'dark-on-background': '#DBE4E3',
+        'dark-surface': '#0C1514',
+        'dark-surface-dim': '#0C1514',
+        'dark-surface-bright': '#323B3A',
+        'dark-surface-container-lowest': '#07100F',
+        'dark-surface-container-low': '#151D1D',
+        'dark-surface-container': '#192121',
+        'dark-surface-container-high': '#232C2B',
+        'dark-surface-container-highest': '#2E3636',
+        'dark-on-surface': '#DBE4E3',
+        'dark-surface-variant': '#3F4947',
+        'dark-on-surface-variant': '#BEC9C7',
+        'dark-outline': '#899391',
+        'dark-outline-variant': '#3F4947',
+        'dark-inverse-surface': '#DBE4E3',
+        'dark-inverse-on-surface': '#293231',
+        'dark-inverse-primary': '#226864',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+        'dark-success': '#79DB8D',
+        'dark-on-success': '#003916',
+        'dark-success-container': '#005323',
+        'dark-on-success-container': '#C5FFCA',
+        'dark-warning': '#FFB68E',
+        'dark-on-warning': '#532200',
+        'dark-warning-container': '#763300',
+        'dark-on-warning-container': '#FFDBCA',
+        'dark-info': '#B7C4FF',
+        'dark-on-info': '#002682',
+        'dark-info-container': '#0039B5',
+        'dark-on-info-container': '#DCE1FF',
+        'dark-emergency': '#FFB4AC',
+        'dark-on-emergency': '#690007',
+        'dark-emergency-container': '#8E1214',
+        'dark-on-emergency-container': '#FFDAD6',
+        'dark-urgent': '#FFB59D',
+        'dark-on-urgent': '#5D1800',
+        'dark-urgent-container': '#832600',
+        'dark-on-urgent-container': '#FFDBD0',
+        'dark-non-urgent': '#51DBCE',
+        'dark-on-non-urgent': '#003733',
+        'dark-non-urgent-container': '#00504A',
+        'dark-on-non-urgent-container': '#B2FFF5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+        'page-mobile': '16px',
+        'page-desktop': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'section': ['"Inter"', 'sans-serif'],
+        'card': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'telugu': ['"Noto Sans Telugu"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'medical': ['"Noto Sans Telugu"', 'sans-serif'],
+        'numeric': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'page-title': ['28px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'section-heading': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'card-heading': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'telugu-heading': ['22px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'telugu-body': ['18px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'caption': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'medical-info': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'numeric': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Telugu:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="max-w-[1200px] mx-auto px-3xl py-3xl space-y-section">
+
+    <!-- 1. HERO HEADER & DESIGN DIRECTION -->
+    <header class="bg-light-surface-container-lowest border border-border-subtle rounded-lg p-3xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2xl pb-2xl border-b border-border-subtle">
+        <div class="space-y-sm">
+          <div class="flex items-center gap-md">
+            <div class="w-12 h-12 rounded DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 4V24M8 14H20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                <path d="M5 10.5C3.7 12.6 3.7 15.4 5 17.5" stroke="#FFB68E" stroke-width="2.2" stroke-linecap="round"></path>
+                <path d="M23 10.5C24.3 12.6 24.3 15.4 23 17.5" stroke="#FFB68E" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <div>
+              <span class="font-label text-label-md text-light-primary">Design System Reference Board • v1.0</span>
+              <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">
+                <span class="font-telugu text-light-primary">స్వాస్థ్యవాణి</span> • SwasthyaVaani
+              </h1>
+            </div>
+          </div>
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl">
+            Bilingual Telugu &amp; English, voice-assisted healthcare guidance system for elderly users and communities with limited digital literacy across Andhra Pradesh &amp; Telangana.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-md shrink-0">
+          <div class="bg-light-surface-container-low border border-border-subtle rounded DEFAULT p-lg">
+            <p class="font-label text-label-md text-muted-text">Workspaces</p>
+            <p class="font-card text-card-heading text-light-on-surface">2 Core Flows</p>
+            <p class="font-caption text-caption text-light-on-surface-variant">Symptom Check • Prescriptions</p>
+          </div>
+          <div class="bg-light-surface-container-low border border-border-subtle rounded DEFAULT p-lg">
+            <p class="font-label text-label-md text-muted-text">Accessibility</p>
+            <p class="font-card text-card-heading text-light-primary">WCAG 2.2 AA+</p>
+            <p class="font-caption text-caption text-light-on-surface-variant">48–72px Targets • Voice-First</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research Summary Grid -->
+      <div class="pt-2xl">
+        <h2 class="font-section text-section-heading text-light-on-surface mb-lg flex items-center gap-sm">
+          <i data-lucide="book-open-check" class="w-6 h-6 text-light-primary" aria-hidden="true"></i>
+          <span>1. Healthcare UX Research &amp; Visual Direction</span>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+          <div class="bg-light-surface-container-low border border-border-subtle rounded DEFAULT p-xl space-y-xs">
+            <h3 class="font-card text-card-heading text-light-on-surface">NHS Design System</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Adopted single-task focus (&#34;one thing per screen&#34;), plain-language copy, and clear urgency cards. Adapted away from dense forms to voice-first cards.</p>
+          </div>
+          <div class="bg-light-surface-container-low border border-border-subtle rounded DEFAULT p-xl space-y-xs">
+            <h3 class="font-card text-card-heading text-light-on-surface">USWDS &amp; Material 3</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Adopted 48px+ touch targets, bold focus rings, and Material tonal surfaces with solved on-role contrast for bright outdoor Android legibility.</p>
+          </div>
+          <div class="bg-light-surface-container-low border border-border-subtle rounded DEFAULT p-xl space-y-xs">
+            <h3 class="font-card text-card-heading text-light-on-surface">Voice-First &amp; Safety</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Persistent microphone CTA, spoken Telugu audio (&#34;వినండి&#34;) on every card, and explicit non-diagnostic guidance disclaimers.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. COLOUR PALETTE -->
+    <section class="bg-light-surface-container-lowest border border-border-subtle rounded-lg p-3xl space-y-2xl">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+        <div>
+          <h2 class="font-section text-section-heading text-light-on-surface flex items-center gap-sm">
+            <i data-lucide="palette" class="w-6 h-6 text-light-primary" aria-hidden="true"></i>
+            <span>2. Colour Palette &amp; Medical Severity System</span>
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-xs">
+            Light-first palette for trust, calm, and outdoor contrast. Dark mode uses deep clinical slate (<code class="font-numeric text-label-md">#0C1514</code>) with soft teal (<code class="font-numeric text-label-md">#90D3CD</code>).
+          </p>
+        </div>
+        <span class="px-lg py-xs rounded-full bg-light-info-container text-light-on-info-container font-label text-label-md inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Never use colour alone for severity</span>
+        </span>
+      </div>
+
+      <!-- Brand & Surfaces -->
+      <div>
+        <h3 class="font-card text-card-heading text-light-on-surface mb-md">Brand, Surfaces, Text &amp; Borders (Light Theme)</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-md">
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-light-primary flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-primary">#004340</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Primary</p><p class="font-caption text-caption text-muted-text">Trust &amp; Primary CTA</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-light-secondary flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-secondary">#286676</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Secondary</p><p class="font-caption text-caption text-muted-text">Supportive Actions</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-accent flex items-end p-sm"><span class="font-numeric text-label-md text-on-accent">#9B4500</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Accent</p><p class="font-caption text-caption text-muted-text">Audio &amp; Warmth</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-light-surface border-b border-border-subtle flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-surface">#F2FBFA</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Main Background</p><p class="font-caption text-caption text-muted-text">Calm Mint Paper</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-light-surface-container-low border-b border-border-subtle flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-surface">#ECF5F4</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Secondary Bg</p><p class="font-caption text-caption text-muted-text">Tonal Grouping</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-light-surface-container-lowest border-b border-border-subtle flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-surface">#FFFFFF</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Card Background</p><p class="font-caption text-caption text-muted-text">Crisp Content Layer</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-light-on-surface flex items-end p-sm"><span class="font-numeric text-label-md text-light-surface">#151D1D</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Primary Text</p><p class="font-caption text-caption text-muted-text">15.8:1 on White</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-light-on-surface-variant flex items-end p-sm"><span class="font-numeric text-label-md text-light-surface">#3F4947</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Secondary Text</p><p class="font-caption text-caption text-muted-text">9.4:1 on White</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-muted-text flex items-end p-sm"><span class="font-numeric text-label-md text-light-surface">#57605F</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Muted Text</p><p class="font-caption text-caption text-muted-text">6.2:1 on White</p></div>
+          </div>
+          <div class="border border-border-subtle rounded DEFAULT overflow-hidden">
+            <div class="h-16 bg-border-subtle flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-surface">#BEC9C7</span></div>
+            <div class="p-md bg-light-surface-container-lowest"><p class="font-label text-label-md">Borders</p><p class="font-caption text-caption text-muted-text">1px Card Outlines</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status & Medical Severity -->
+      <div>
+        <h3 class="font-card text-card-heading text-light-on-surface mb-md">Semantic Status &amp; Medical Triage Severity</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-md">
+          <div class="border border-light-emergency rounded DEFAULT overflow-hidden">
+            <div class="h-14 bg-light-emergency flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-emergency">#B02D29</span></div>
+            <div class="p-sm bg-light-emergency-container text-light-on-emergency-container"><p class="font-label text-label-md">Emergency</p><p class="font-caption text-caption">Call 108 Now</p></div>
+          </div>
+          <div class="border border-light-urgent rounded DEFAULT overflow-hidden">
+            <div class="h-14 bg-light-urgent flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-urgent">#AC3400</span></div>
+            <div class="p-sm bg-light-urgent-container text-light-on-urgent-container"><p class="font-label text-label-md">Urgent</p><p class="font-caption text-caption">Visit Clinic Today</p></div>
+          </div>
+          <div class="border border-light-non-urgent rounded DEFAULT overflow-hidden">
+            <div class="h-14 bg-light-non-urgent flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-non-urgent">#006A63</span></div>
+            <div class="p-sm bg-light-non-urgent-container text-light-on-non-urgent-container"><p class="font-label text-label-md">Non-urgent</p><p class="font-caption text-caption">Self-Care / Monitor</p></div>
+          </div>
+          <div class="border border-light-success rounded DEFAULT overflow-hidden">
+            <div class="h-14 bg-light-success flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-success">#006D30</span></div>
+            <div class="p-sm bg-light-success-container text-light-on-success-container"><p class="font-label text-label-md">Success</p><p class="font-caption text-caption">Verified / Saved</p></div>
+          </div>
+          <div class="border border-light-warning rounded DEFAULT overflow-hidden">
+            <div class="h-14 bg-light-warning flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-warning">#9B4500</span></div>
+            <div class="p-sm bg-light-warning-container text-light-on-warning-container"><p class="font-label text-label-md">Warning</p><p class="font-caption text-caption">Check Dosage</p></div>
+          </div>
+          <div class="border border-light-error rounded DEFAULT overflow-hidden">
+            <div class="h-14 bg-light-error flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-error">#B91C1C</span></div>
+            <div class="p-sm bg-light-error-container text-light-on-error-container"><p class="font-label text-label-md">Error</p><p class="font-caption text-caption">Scan / Mic Retry</p></div>
+          </div>
+          <div class="border border-light-info rounded DEFAULT overflow-hidden">
+            <div class="h-14 bg-light-info flex items-end p-sm"><span class="font-numeric text-label-md text-light-on-info">#2151DA</span></div>
+            <div class="p-sm bg-light-info-container text-light-on-info-container"><p class="font-label text-label-md">Info</p><p class="font-caption text-caption">Safety Notice</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TELUGU & ENGLISH TYPOGRAPHY -->
+    <section class="bg-light-surface-container-lowest border border-border-subtle rounded-lg p-3xl space-y-xl">
+      <div>
+        <h2 class="font-section text-section-heading text-light-on-surface flex items-center gap-sm">
+          <i data-lucide="type" class="w-6 h-6 text-light-primary" aria-hidden="true"></i>
+          <span>3. Bilingual Typography (Noto Sans Telugu + Inter + JetBrains Mono)</span>
+        </h2>
+        <p class="font-body text-body-md text-light-on-surface-variant mt-xs">
+          Generous line-heights (1.55–1.65x for Telugu) prevent vowel sign clipping. Minimum 16px body text; supports Standard / Large / Extra-Large text scaling.
+        </p>
+      </div>
+
+      <div class="divide-y divide-border-subtle border border-border-subtle rounded DEFAULT overflow-hidden">
+        <div class="p-xl grid grid-cols-1 md:grid-cols-12 gap-md items-center bg-light-surface-container-low">
+          <div class="md:col-span-4"><span class="font-label text-label-md text-light-primary">Display Heading</span><p class="font-numeric text-caption text-muted-text">Inter • 36px / 46px • 700</p></div>
+          <div class="md:col-span-8"><p class="font-display text-display-lg text-light-on-surface">How are you feeling today?</p></div>
+        </div>
+        <div class="p-xl grid grid-cols-1 md:grid-cols-12 gap-md items-center">
+          <div class="md:col-span-4"><span class="font-label text-label-md text-light-primary">Telugu Heading</span><p class="font-numeric text-caption text-muted-text">Noto Sans Telugu • 22px / 34px • 700</p></div>
+          <div class="md:col-span-8"><p class="font-telugu text-telugu-heading text-light-on-surface">ఈరోజు మీ ఆరోగ్యం ఎలా ఉంది?</p></div>
+        </div>
+        <div class="p-xl grid grid-cols-1 md:grid-cols-12 gap-md items-center">
+          <div class="md:col-span-4"><span class="font-label text-label-md text-light-primary">Page &amp; Section Headings</span><p class="font-numeric text-caption text-muted-text">Inter • 28px/38px &amp; 22px/32px</p></div>
+          <div class="md:col-span-8"><p class="font-title text-page-title text-light-on-surface">Symptom Guidance</p><p class="font-section text-section-heading text-light-on-surface-variant">Follow-up Questions</p></div>
+        </div>
+        <div class="p-xl grid grid-cols-1 md:grid-cols-12 gap-md items-center">
+          <div class="md:col-span-4"><span class="font-label text-label-md text-light-primary">Body Text (EN &amp; TE)</span><p class="font-numeric text-caption text-muted-text">16–18px • Line-height 1.6x</p></div>
+          <div class="md:col-span-8 space-y-xs">
+            <p class="font-body text-body-lg text-light-on-surface">Speak naturally in Telugu or English. Tap Listen to hear any instruction read aloud.</p>
+            <p class="font-telugu text-telugu-body text-light-on-surface-variant">మీ లక్షణాలను తెలుగులో లేదా ఇంగ్లీషులో సులభంగా చెప్పండి.</p>
+          </div>
+        </div>
+        <div class="p-xl grid grid-cols-1 md:grid-cols-12 gap-md items-center">
+          <div class="md:col-span-4"><span class="font-label text-label-md text-light-primary">Medical Info &amp; Numeric</span><p class="font-numeric text-caption text-muted-text text-balance">Noto Sans Telugu 17px • Mono 18px</p></div>
+          <div class="md:col-span-8 flex flex-wrap items-center gap-lg">
+            <span class="font-telugu text-medical-info text-light-on-surface bg-light-surface-container-low px-md py-xs rounded">భోజనం తర్వాత 1 మాత్ర</span>
+            <span class="font-numeric text-numeric text-light-primary bg-light-surface-container-low px-md py-xs rounded">1-0-1 • 08:00 AM • 108</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SPACING, LAYOUT, ICONS & ACCESSIBILITY -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-2xl">
+      <section class="bg-light-surface-container-lowest border border-border-subtle rounded-lg p-3xl space-y-lg">
+        <h2 class="font-section text-section-heading text-light-on-surface flex items-center gap-sm">
+          <i data-lucide="layout-grid" class="w-6 h-6 text-light-primary" aria-hidden="true"></i>
+          <span>4. Spacing, Layout &amp; Breakpoints</span>
+        </h2>
+        <div class="space-y-md font-body text-body-md text-light-on-surface-variant">
+          <div class="flex justify-between py-sm border-b border-border-subtle"><span>Base Scale</span><span class="font-numeric text-light-on-surface">4px, 8px, 12px, 16px, 20px, 24px, 32px, 40px</span></div>
+          <div class="flex justify-between py-sm border-b border-border-subtle"><span>Mobile Width / Margin</span><span class="font-numeric text-light-on-surface">390px • 1-col • 16px margin</span></div>
+          <div class="flex justify-between py-sm border-b border-border-subtle"><span>Desktop Max Width / Grid</span><span class="font-numeric text-light-on-surface">1120px • 12-col • 24px gutter</span></div>
+          <div class="flex justify-between py-sm border-b border-border-subtle"><span>Card Padding / Radius</span><span class="font-numeric text-light-on-surface">20–24px • 16px (md) radius</span></div>
+          <div class="flex justify-between py-sm border-b border-border-subtle"><span>Touch Targets (Btn / Mic)</span><span class="font-numeric text-light-on-surface">48–56px • 72px Mic FAB</span></div>
+          <div class="flex justify-between py-sm"><span>Navigation (Top / Bottom)</span><span class="font-numeric text-light-on-surface">64px Top • 72px 2-Tab Bottom</span></div>
+        </div>
+      </section>
+
+      <section class="bg-light-surface-container-lowest border border-border-subtle rounded-lg p-3xl space-y-lg">
+        <h2 class="font-section text-section-heading text-light-on-surface flex items-center gap-sm">
+          <i data-lucide="accessibility" class="w-6 h-6 text-light-primary" aria-hidden="true"></i>
+          <span>5. Icon &amp; Accessibility Standards</span>
+        </h2>
+        <div class="space-y-md">
+          <div class="p-lg rounded DEFAULT bg-light-surface-container-low border border-border-subtle flex items-center justify-between gap-md">
+            <div>
+              <p class="font-label text-label-lg text-light-on-surface">Lucide Icons (2px Stroke)</p>
+              <p class="font-caption text-caption text-muted-text">16px inline • 20px buttons • 24px nav • 32px mic FAB</p>
+            </div>
+            <div class="flex items-center gap-md text-light-primary">
+              <i data-lucide="mic" class="w-6 h-6" aria-hidden="true"></i>
+              <i data-lucide="volume-2" class="w-6 h-6" aria-hidden="true"></i>
+              <i data-lucide="camera" class="w-6 h-6" aria-hidden="true"></i>
+              <i data-lucide="pill" class="w-6 h-6" aria-hidden="true"></i>
+              <i data-lucide="phone-call" class="w-6 h-6" aria-hidden="true"></i>
+            </div>
+          </div>
+          <ul class="space-y-sm font-body text-body-md text-light-on-surface-variant">
+            <li class="flex items-start gap-sm"><i data-lucide="check-circle-2" class="w-5 h-5 text-light-success shrink-0 mt-xs" aria-hidden="true"></i><span><strong>Minimum 48x48px touch targets</strong> with 8px+ gap between adjacent controls.</span></li>
+            <li class="flex items-start gap-sm"><i data-lucide="check-circle-2" class="w-5 h-5 text-light-success shrink-0 mt-xs" aria-hidden="true"></i><span><strong>Keyboard &amp; Screen Reader:</strong> Visible 3px focus ring, ARIA labels, semantic landmarks.</span></li>
+            <li class="flex items-start gap-sm"><i data-lucide="check-circle-2" class="w-5 h-5 text-light-success shrink-0 mt-xs" aria-hidden="true"></i><span><strong>Inclusive Controls:</strong> Text-size toggle (A / A+), high-contrast mode, reduced-motion compliance.</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- 6. REUSABLE COMPONENT EXAMPLES -->
+    <section class="bg-light-surface-container-lowest border border-border-subtle rounded-lg p-3xl space-y-2xl">
+      <div>
+        <h2 class="font-section text-section-heading text-light-on-surface flex items-center gap-sm">
+          <i data-lucide="blocks" class="w-6 h-6 text-light-primary" aria-hidden="true"></i>
+          <span>6. Reusable Component Examples</span>
+        </h2>
+        <p class="font-body text-body-md text-light-on-surface-variant mt-xs">
+          Canonical patterns from the Component Kit ready for Symptom Check and Prescriptions screens.
+        </p>
+      </div>
+
+      <!-- Row 1: Buttons, Voice Mic & Audio Controls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+        <div class="lg:col-span-7 space-y-md">
+          <h3 class="font-card text-card-heading text-light-on-surface">Buttons &amp; Voice Controls</h3>
+          <div class="p-xl rounded-md bg-light-surface-container-low border border-border-subtle flex flex-wrap items-center gap-lg">
+            <button type="button" class="min-h-[52px] px-2xl py-md rounded DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center gap-sm cursor-pointer">
+              <i data-lucide="mic" class="w-5 h-5" aria-hidden="true"></i>
+              <span class="font-telugu">మాట్లాడండి • Speak</span>
+            </button>
+            <button type="button" class="min-h-[52px] px-xl py-md rounded DEFAULT bg-light-surface-container-lowest border border-light-primary text-light-primary font-label text-label-lg inline-flex items-center gap-sm cursor-pointer">
+              <i data-lucide="volume-2" class="w-5 h-5" aria-hidden="true"></i>
+              <span class="font-telugu">వినండి • Listen</span>
+            </button>
+            <button type="button" class="min-h-[52px] px-xl py-md rounded DEFAULT bg-light-emergency text-light-on-emergency font-label text-label-lg inline-flex items-center gap-sm cursor-pointer">
+              <i data-lucide="phone-call" class="w-5 h-5" aria-hidden="true"></i>
+              <span>Call 108</span>
+            </button>
+            <button type="button" aria-label="Voice Microphone" class="w-[68px] h-[68px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center shadow-md cursor-pointer">
+              <i data-lucide="mic" class="w-8 h-8" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-md">
+          <h3 class="font-card text-card-heading text-light-on-surface">Audio Playback Bar</h3>
+          <div class="p-xl rounded-md bg-light-surface-container-lowest border border-border-subtle flex items-center gap-lg">
+            <button type="button" aria-label="Play Telugu audio" class="w-12 h-12 rounded-full bg-accent text-on-accent inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <i data-lucide="play" class="w-6 h-6" aria-hidden="true"></i>
+            </button>
+            <div class="flex-1 space-y-xs">
+              <p class="font-telugu text-label-lg text-light-on-surface">తెలుగులో వినండి • Playing</p>
+              <div class="h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full w-2/3 bg-accent rounded-full"></div>
+              </div>
+            </div>
+            <span class="font-numeric text-label-md text-muted-text">0:14</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Badges, Progress & Tabs -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2xl">
+        <div class="space-y-md">
+          <h3 class="font-card text-card-heading text-light-on-surface">Severity Badges &amp; Step Progress</h3>
+          <div class="p-xl rounded-md bg-light-surface-container-low border border-border-subtle space-y-lg">
+            <div class="flex flex-wrap gap-sm">
+              <span class="px-lg py-xs rounded-full bg-light-emergency-container text-light-on-emergency-container border border-light-emergency font-telugu text-label-md inline-flex items-center gap-xs">
+                <i data-lucide="siren" class="w-4 h-4" aria-hidden="true"></i> అత్యవసరం • Emergency
+              </span>
+              <span class="px-lg py-xs rounded-full bg-light-urgent-container text-light-on-urgent-container border border-light-urgent font-telugu text-label-md inline-flex items-center gap-xs">
+                <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i> తక్షణ శ్రద్ధ • Urgent
+              </span>
+              <span class="px-lg py-xs rounded-full bg-light-non-urgent-container text-light-on-non-urgent-container border border-light-non-urgent font-telugu text-label-md inline-flex items-center gap-xs">
+                <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i> సాధారణం • Non-urgent
+              </span>
+            </div>
+            <div class="space-y-xs">
+              <div class="flex justify-between font-label text-label-md text-light-on-surface-variant">
+                <span>Question 2 of 3</span>
+                <span class="font-telugu">ప్రశ్న 2 / 3</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-light-surface-container-highest overflow-hidden">
+                <div class="h-full w-2/3 bg-light-primary rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-md">
+          <h3 class="font-card text-card-heading text-light-on-surface">Workspace Tabs &amp; Language Toggle</h3>
+          <div class="p-xl rounded-md bg-light-surface-container-low border border-border-subtle space-y-md">
+            <div class="grid grid-cols-2 gap-sm p-xs rounded-md bg-light-surface-container-lowest border border-border-subtle">
+              <button type="button" class="min-h-[48px] rounded DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-xs cursor-pointer">
+                <i data-lucide="stethoscope" class="w-5 h-5" aria-hidden="true"></i> Symptom Check
+              </button>
+              <button type="button" class="min-h-[48px] rounded DEFAULT text-light-on-surface-variant font-label text-label-lg inline-flex items-center justify-center gap-xs cursor-pointer">
+                <i data-lucide="file-text" class="w-5 h-5" aria-hidden="true"></i> Prescriptions
+              </button>
+            </div>
+            <div class="inline-flex p-xs rounded DEFAULT bg-light-surface-container-lowest border border-border-subtle gap-xs">
+              <button type="button" class="px-lg py-xs rounded-sm bg-light-primary text-light-on-primary font-telugu text-label-md cursor-pointer">తెలుగు</button>
+              <button type="button" class="px-lg py-xs rounded-sm text-light-on-surface-variant font-label text-label-md cursor-pointer">English</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Medicine Card, Selection Card & Upload Area -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-xl">
+        <!-- Medicine Card -->
+        <article class="bg-light-surface-container-lowest border border-border-subtle rounded-md p-xl flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-sm">
+            <div>
+              <h4 class="font-card text-card-heading text-light-on-surface">Metformin 500 mg</h4>
+              <p class="font-caption text-caption text-muted-text">After food • భోజనం తర్వాత</p>
+            </div>
+            <span class="px-md py-xs rounded-full bg-light-non-urgent-container text-light-on-non-urgent-container font-numeric text-label-md">1-0-1</span>
+          </div>
+          <p class="font-telugu text-medical-info bg-light-surface-container-low p-md rounded DEFAULT">ఉదయం 1 మాత్ర, రాత్రి 1 మాత్ర వేసుకోండి.</p>
+          <div class="flex gap-sm">
+            <button type="button" class="min-h-[48px] flex-1 rounded DEFAULT bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center gap-xs cursor-pointer">
+              <i data-lucide="volume-2" class="w-4 h-4" aria-hidden="true"></i> వినండి
+            </button>
+            <button type="button" class="min-h-[48px] flex-1 rounded DEFAULT border border-light-primary text-light-primary font-label text-label-md inline-flex items-center justify-center gap-xs cursor-pointer">
+              <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i> Remind
+            </button>
+          </div>
+        </article>
+
+        <!-- Selection Card -->
+        <div class="space-y-md">
+          <div class="bg-light-surface-container-lowest border-2 border-light-primary rounded-md p-xl flex items-center gap-md">
+            <div class="w-12 h-12 rounded DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <i data-lucide="thermometer" class="w-6 h-6" aria-hidden="true"></i>
+            </div>
+            <div class="flex-1">
+              <h4 class="font-telugu text-card-heading text-light-on-surface">జ్వరం ఉంది • Fever</h4>
+              <p class="font-caption text-caption text-muted-text">Selected symptom</p>
+            </div>
+            <i data-lucide="check-circle-2" class="w-6 h-6 text-light-primary shrink-0" aria-hidden="true"></i>
+          </div>
+
+          <div class="bg-light-info-container text-light-on-info-container border-l-4 border-light-info rounded DEFAULT p-lg flex items-start gap-sm">
+            <i data-lucide="info" class="w-5 h-5 shrink-0 mt-xs" aria-hidden="true"></i>
+            <p class="font-body text-label-md">Informational guidance only — not a medical diagnosis.</p>
+          </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="border-2 border-dashed border-light-primary bg-light-surface-container-low rounded-md p-xl flex flex-col items-center justify-center text-center gap-md">
+          <div class="w-12 h-12 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
+            <i data-lucide="camera" class="w-6 h-6" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p class="font-telugu text-card-heading text-light-on-surface">ప్రిస్క్రిప్షన్ ఫోటో తీయండి</p>
+            <p class="font-caption text-caption text-muted-text">Take photo or upload prescription</p>
+          </div>
+          <button type="button" class="min-h-[48px] px-xl rounded DEFAULT bg-light-primary text-light-on-primary font-label text-label-md cursor-pointer">
+            Open Camera
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 4: Loading, Empty & Error States -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-xl">
+        <div class="p-xl rounded-md bg-light-surface-container-low border border-border-subtle flex items-center gap-md">
+          <i data-lucide="loader-2" class="w-6 h-6 text-light-primary animate-spin shrink-0" aria-hidden="true"></i>
+          <div>
+            <p class="font-label text-label-lg text-light-on-surface">Reading Prescription...</p>
+            <p class="font-telugu text-caption text-muted-text">మందుల వివరాలు చదువుతున్నాము</p>
+          </div>
+        </div>
+
+        <div class="p-xl rounded-md bg-light-surface-container-low border border-border-subtle flex items-center gap-md">
+          <i data-lucide="file-plus" class="w-6 h-6 text-muted-text shrink-0" aria-hidden="true"></i>
+          <div>
+            <p class="font-label text-label-lg text-light-on-surface">No Prescriptions Yet</p>
+            <p class="font-caption text-caption text-muted-text">Tap Open Camera to scan your first slip</p>
+          </div>
+        </div>
+
+        <div class="p-xl rounded-md bg-light-error-container text-light-on-error-container border border-light-error flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <i data-lucide="mic-off" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <p class="font-label text-label-md">Couldn&#39;t hear clearly</p>
+          </div>
+          <button type="button" class="min-h-[40px] px-md rounded-sm bg-light-error text-light-on-error font-label text-label-md cursor-pointer">Retry</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+
+</body></html>

@@ -65,6 +65,7 @@ export type FlowEvent =
   | { type: 'SHOW_GRID' }
   | { type: 'LOAD_DEMO'; scenario: DemoId }
   | { type: 'BACK_TO_DESCRIBE' }
+  | { type: 'PREV_QUESTION' }
   | { type: 'RESTART' }
 
 export type AnswerEvent = Extract<FlowEvent, { type: 'ANSWER' }>
@@ -210,6 +211,14 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         emergencyFromTranscript: false,
         notice: null,
       }
+
+    case 'PREV_QUESTION': {
+      if (state.step !== 'followup' || !state.question) return state
+      const idx = QUESTION_ORDER.indexOf(state.question)
+      if (idx <= 0) return { ...state, step: 'confirm', question: null, notice: null }
+      const prevQ = QUESTION_ORDER[idx - 1]!
+      return { ...state, question: prevQ, notice: null }
+    }
 
     case 'RESTART':
       return { ...initialFlowState, consent: state.consent }
