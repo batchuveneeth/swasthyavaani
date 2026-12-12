@@ -1,0 +1,39 @@
+{
+  "id": "rx_08_printed_alt",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "clean",
+  "expected": {
+    "doctor": "Dr. V. Prasad",
+    "clinic": "Janata Hospital",
+    "date": "2026-12-08",
+    "patient_name": "Meena",
+    "patient_age": "48 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Vitamin D3",
+        "strength": "60000IU",
+        "form": "Cap",
+        "dose": "1 Cap",
+        "frequency": "weekly",
+        "food_timing": "any",
+        "duration_days": 56,
+        "source_line_index": 0
+      },
+      {
+        "name": "Shelcal 500",
+        "strength": "500mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "alternate_days",
+        "food_timing": "any",
+        "duration_days": 30,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_08_printed_alt.png"
+}

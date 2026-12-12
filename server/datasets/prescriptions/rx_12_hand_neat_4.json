@@ -1,0 +1,39 @@
+{
+  "id": "rx_12_hand_neat_4",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "neat",
+  "expected": {
+    "doctor": "Dr. T. Deepa",
+    "clinic": "Hope Clinic",
+    "date": "2026-12-04",
+    "patient_name": "Vani",
+    "patient_age": "33 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Levothyroxine",
+        "strength": "50mcg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "before_food",
+        "duration_days": 30,
+        "source_line_index": 0
+      },
+      {
+        "name": "Folvite",
+        "strength": "5mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "after_food",
+        "duration_days": 30,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_12_hand_neat_4.png"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rx_13_hand_neat_5",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "neat",
+  "expected": {
+    "doctor": "Dr. H. Reddy",
+    "clinic": "Kaveri Hospital",
+    "date": "2026-12-05",
+    "patient_name": "Mahesh",
+    "patient_age": "52 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Atorvastatin",
+        "strength": "10mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "HS",
+        "food_timing": "after_food",
+        "duration_days": 30,
+        "source_line_index": 0
+      },
+      {
+        "name": "Ecosprin",
+        "strength": "75mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "after_food",
+        "duration_days": 30,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_13_hand_neat_5.png"
+}

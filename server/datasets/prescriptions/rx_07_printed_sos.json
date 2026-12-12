@@ -1,0 +1,39 @@
+{
+  "id": "rx_07_printed_sos",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "clean",
+  "expected": {
+    "doctor": "Dr. B. Swathi",
+    "clinic": "Metro Clinic",
+    "date": "2026-12-07",
+    "patient_name": "Arjun",
+    "patient_age": "24 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Ondansetron",
+        "strength": "4mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "SOS",
+        "food_timing": "any",
+        "duration_days": 3,
+        "source_line_index": 0
+      },
+      {
+        "name": "ORS",
+        "strength": "21.8g",
+        "form": "Powder",
+        "dose": "UNREADABLE",
+        "frequency": "QID",
+        "food_timing": "any",
+        "duration_days": "till_finished",
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_07_printed_sos.png"
+}

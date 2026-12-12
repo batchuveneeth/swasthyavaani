@@ -1,0 +1,29 @@
+{
+  "id": "rx_19_angled_persp",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "angled",
+  "expected": {
+    "doctor": "Dr. V. Prasad",
+    "clinic": "City Hospital",
+    "date": "2026-12-09",
+    "patient_name": "Venkat",
+    "patient_age": "44 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Metformin",
+        "strength": "500mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "BD",
+        "food_timing": "after_food",
+        "duration_days": 30,
+        "source_line_index": 0
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_19_angled_persp.png"
+}

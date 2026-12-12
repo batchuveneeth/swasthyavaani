@@ -1,7 +1,27 @@
 services:
+  backend:
+    build: ./server
+    image: swasthyavaani-backend:latest
+    env_file:
+      - path: ./server/.env
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////app/data/swasthyavaani.db
+      IMAGE_STORE_DIR: /app/data/encrypted_images
+    volumes:
+      - swasthyavaani_data:/app/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
   swasthyavaani:
     build: .
     image: swasthyavaani:latest
+    depends_on:
+      - backend
     ports:
       - "3000:3000"
     restart: unless-stopped
+
+volumes:
+  swasthyavaani_data:
