@@ -1,0 +1,39 @@
+{
+  "id": "rx_02_printed_uri",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "clean",
+  "expected": {
+    "doctor": "Dr. Anitha Rao",
+    "clinic": "Care Medical Centre",
+    "date": "2026-12-02",
+    "patient_name": "Ravi Kumar",
+    "patient_age": "28 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Azithromycin",
+        "strength": "500mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "after_food",
+        "duration_days": 3,
+        "source_line_index": 0
+      },
+      {
+        "name": "Cetirizine",
+        "strength": "10mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "HS",
+        "food_timing": "any",
+        "duration_days": 5,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_02_printed_uri.png"
+}

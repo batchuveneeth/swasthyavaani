@@ -1,5 +1,3 @@
-import type { MedicineLine } from '../domain/prescriptions/types'
-
 /** Local vector illustration of Vaani (zero external network calls). */
 export function VaaniIllustration({ speaking, listening }: { speaking: boolean; listening: boolean }) {
   return (
@@ -28,102 +26,6 @@ export function VaaniIllustration({ speaking, listening }: { speaking: boolean; 
         <circle cx="190" cy="54" r="22" fill="#004340" />
         <path d="M190 42V66M182 48V60M198 48V60" stroke="#FFB68E" strokeWidth="3" strokeLinecap="round" />
       </svg>
-    </div>
-  )
-}
-
-/** Crisp simulated handwritten prescription SVG with selectable line regions. */
-export function SimulatedRxDocument({
-  doctor,
-  clinic,
-  date,
-  medicines,
-  selectedId,
-  onSelectLine,
-  uploadedImageUrl,
-}: {
-  doctor: string
-  clinic: string
-  date: string
-  medicines: readonly MedicineLine[]
-  selectedId?: string
-  onSelectLine?: (id: string) => void
-  uploadedImageUrl?: string | null
-}) {
-  if (uploadedImageUrl) {
-    return (
-      <div className="rx-doc-wrap">
-        <img src={uploadedImageUrl} alt="Uploaded prescription preview" className="rx-doc-img" />
-        <div className="rx-bbox-overlay" style={{ top: '42%' }}>
-          <span className="rx-bbox-tag">Line 1</span>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="rx-paper" role="img" aria-label={`Prescription from ${doctor} at ${clinic}`}>
-      <div className="rx-paper-head">
-        <div>
-          <p className="rx-paper-clinic">{clinic}</p>
-          <p className="rx-paper-doc">{doctor}</p>
-        </div>
-        <span className="rx-paper-date font-mono">{date}</span>
-      </div>
-      <div className="rx-paper-rx">Rx</div>
-      <ul className="rx-paper-lines">
-        {medicines.map((m, idx) => {
-          const flagged = m.flags.name !== 'ok' || m.flags.strength !== 'ok' || m.flags.frequency !== 'ok'
-          const active = selectedId === m.id
-          return (
-            <li key={m.id}>
-              <button
-                type="button"
-                className={`rx-paper-line ${active ? 'active' : ''} ${flagged ? 'flagged' : ''}`}
-                onClick={() => onSelectLine?.(m.id)}
-              >
-                <span className="rx-paper-line-num font-mono">{idx + 1}.</span>
-                <span className="rx-paper-handwriting">
-                  Tab. {m.name} {m.strength} — {m.frequency} × {m.duration}
-                </span>
-                {active && <span className="rx-bbox-tag">Line {idx + 1}</span>}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <div className="rx-paper-foot">
-        <span>SIMULATED SAMPLE PRESCRIPTION</span>
-        <span className="rx-paper-sig">Sd/- {doctor}</span>
-      </div>
-    </div>
-  )
-}
-
-/** Zoomed crop preview of the selected medicine line. */
-export function ZoomedLinePreview({
-  med,
-  index,
-  uploadedImageUrl,
-}: {
-  med: MedicineLine | undefined
-  index: number
-  uploadedImageUrl?: string | null
-}) {
-  if (!med) return null
-  if (uploadedImageUrl) {
-    return (
-      <div className="rx-zoom-box">
-        <img src={uploadedImageUrl} alt={`Zoomed crop of ${med.name}`} className="rx-zoom-img" />
-      </div>
-    )
-  }
-  return (
-    <div className="rx-zoom-box rx-zoom-sim">
-      <span className="rx-zoom-num font-mono">#{index + 1}</span>
-      <span className="rx-zoom-script">
-        Tab. {med.name} {med.strength} — {med.frequency} ({med.timing.en})
-      </span>
     </div>
   )
 }

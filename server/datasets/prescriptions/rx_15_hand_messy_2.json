@@ -1,0 +1,39 @@
+{
+  "id": "rx_15_hand_messy_2",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "messy",
+  "expected": {
+    "doctor": "Dr. M. Devi",
+    "clinic": "Balaji Clinic",
+    "date": "2026-12-07",
+    "patient_name": "Saroja",
+    "patient_age": "63 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Losartan",
+        "strength": "50mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "any",
+        "duration_days": 30,
+        "source_line_index": 0
+      },
+      {
+        "name": "Rabeprazole",
+        "strength": "20mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "1-0-0",
+        "food_timing": "before_food",
+        "duration_days": 14,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_15_hand_messy_2.png"
+}

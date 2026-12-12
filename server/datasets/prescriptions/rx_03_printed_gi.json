@@ -1,0 +1,39 @@
+{
+  "id": "rx_03_printed_gi",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "clean",
+  "expected": {
+    "doctor": "Dr. M. Suresh",
+    "clinic": "City Hospital",
+    "date": "2026-12-03",
+    "patient_name": "Lakshmi",
+    "patient_age": "42 yrs",
+    "diagnosis": "Acute Gastritis",
+    "medicines": [
+      {
+        "name": "Pan-D",
+        "strength": "40mg+30mg",
+        "form": "Cap",
+        "dose": "1 Cap",
+        "frequency": "1-0-1",
+        "food_timing": "before_food",
+        "duration_days": 14,
+        "source_line_index": 0
+      },
+      {
+        "name": "Gelusil",
+        "strength": "200ml",
+        "form": "Syp",
+        "dose": "200ml",
+        "frequency": "TDS",
+        "food_timing": "after_food",
+        "duration_days": 7,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_03_printed_gi.png"
+}

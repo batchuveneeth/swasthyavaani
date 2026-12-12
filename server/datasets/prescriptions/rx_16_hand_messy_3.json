@@ -1,0 +1,39 @@
+{
+  "id": "rx_16_hand_messy_3",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "messy",
+  "expected": {
+    "doctor": "Dr. P. Verma",
+    "clinic": "Green Hospital",
+    "date": "2026-12-08",
+    "patient_name": "Imran",
+    "patient_age": "27 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Levocetirizine",
+        "strength": "5mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "0-0-1",
+        "food_timing": "any",
+        "duration_days": 7,
+        "source_line_index": 0
+      },
+      {
+        "name": "Ambroxol",
+        "strength": "30mg/5ml",
+        "form": "Syp",
+        "dose": "5ml",
+        "frequency": "TDS",
+        "food_timing": "any",
+        "duration_days": 5,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_16_hand_messy_3.png"
+}

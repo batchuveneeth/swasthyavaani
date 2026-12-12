@@ -1,0 +1,39 @@
+{
+  "id": "rx_10_hand_neat_2",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "neat",
+  "expected": {
+    "doctor": "Dr. N. Priya",
+    "clinic": "Lakshmi Nursing Home",
+    "date": "2026-12-02",
+    "patient_name": "Geetha",
+    "patient_age": "29 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Montair LC",
+        "strength": "10mg+5mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "0-0-1",
+        "food_timing": "after_food",
+        "duration_days": 10,
+        "source_line_index": 0
+      },
+      {
+        "name": "Nasivion 0.05% BD",
+        "strength": "UNREADABLE",
+        "form": "Drops",
+        "dose": "UNREADABLE",
+        "frequency": "BD",
+        "food_timing": "any",
+        "duration_days": 5,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_10_hand_neat_2.png"
+}

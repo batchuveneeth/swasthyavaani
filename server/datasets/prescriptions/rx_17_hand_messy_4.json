@@ -1,0 +1,39 @@
+{
+  "id": "rx_17_hand_messy_4",
+  "synthetic": true,
+  "category": "handwritten",
+  "variant": "messy",
+  "expected": {
+    "doctor": "Dr. A. Khan",
+    "clinic": "Shanti Clinic",
+    "date": "2026-12-09",
+    "patient_name": "Srinivas",
+    "patient_age": "50 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Omeprazole",
+        "strength": "20mg",
+        "form": "Cap",
+        "dose": "1 Cap",
+        "frequency": "BD",
+        "food_timing": "before_food",
+        "duration_days": 7,
+        "source_line_index": 0
+      },
+      {
+        "name": "Domperidone",
+        "strength": "10mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "1-0-1",
+        "food_timing": "before_food",
+        "duration_days": 5,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_17_hand_messy_4.png"
+}

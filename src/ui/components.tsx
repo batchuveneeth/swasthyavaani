@@ -34,7 +34,6 @@ import type { NoticeId, Step } from '../domain/flow'
 import { GRID_SYMPTOMS, SYMPTOM_BY_ID } from '../domain/symptoms'
 import type { DemoId, Lang, SymptomId, Tier, TriageResult } from '../domain/types'
 import { DEMO_LABELS, NOTICES, STEP_LABELS, TIERS, reasonText, symptomLabel, t } from '../i18n/strings'
-import { rx } from '../i18n/prescriptions'
 import type { ToastMessage } from '../app/PrefsContext'
 
 // ---------------------------------------------------------------- brand & header
@@ -229,6 +228,7 @@ export function BottomNav({
         className={`bottom-nav-item ${workspace === 'symptoms' ? 'active' : ''}`}
         aria-current={workspace === 'symptoms' ? 'page' : undefined}
         onClick={() => onSelect('symptoms')}
+        data-testid="nav-symptom"
       >
         <Stethoscope size={20} strokeWidth={workspace === 'symptoms' ? 2.25 : 2} aria-hidden="true" />
         <span>{t(lang, 'workspaceSymptoms')}</span>
@@ -238,6 +238,7 @@ export function BottomNav({
         className={`bottom-nav-item ${workspace === 'prescriptions' ? 'active' : ''}`}
         aria-current={workspace === 'prescriptions' ? 'page' : undefined}
         onClick={() => onSelect('prescriptions')}
+        data-testid="nav-prescription"
       >
         <FileText size={20} strokeWidth={workspace === 'prescriptions' ? 2.25 : 2} aria-hidden="true" />
         <span>{t(lang, 'navPrescriptions')}</span>
@@ -873,12 +874,12 @@ export function DemoPanel({
             <p className="rx-demo-tag">
               <WifiOff size={14} aria-hidden="true" /> OFFLINE · {t(lang, 'simulated')}
             </p>
-            <h3 className="card-title">{rx(lang, 'rxDemoTitle')}</h3>
-            <p className="small">{rx(lang, 'rxDemoDesc')}</p>
+            <h3 className="card-title">{t(lang, 'demoRxBtn')}</h3>
+            <p className="small">{t(lang, 'demoRxSub')}</p>
           </div>
           <BigButton
             icon={<BookOpen size={17} />}
-            label={rx(lang, 'rxDemoBtn')}
+            label={t(lang, 'demoRxBtn')}
             variant="primary"
             onClick={onStartRxDemo}
             testId="demo-rx-story"
