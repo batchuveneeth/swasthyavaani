@@ -1,0 +1,39 @@
+{
+  "id": "rx_18_rotated_7deg",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "rotated",
+  "expected": {
+    "doctor": "Dr. K. Ramesh",
+    "clinic": "Sri Sai Clinic",
+    "date": "2026-12-09",
+    "patient_name": "Anita",
+    "patient_age": "30 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Paracetamol",
+        "strength": "500mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "1-1-1",
+        "food_timing": "after_food",
+        "duration_days": 3,
+        "source_line_index": 0
+      },
+      {
+        "name": "Cetirizine",
+        "strength": "10mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "HS",
+        "food_timing": "any",
+        "duration_days": 5,
+        "source_line_index": 1
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": null,
+  "file": "rx_18_rotated_7deg.png"
+}

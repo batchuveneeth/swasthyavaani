@@ -1,0 +1,29 @@
+{
+  "id": "rx_21_glare",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "glare",
+  "expected": {
+    "doctor": "Dr. B. Swathi",
+    "clinic": "Metro Clinic",
+    "date": "2026-12-09",
+    "patient_name": "Kiran",
+    "patient_age": "35 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Pantoprazole",
+        "strength": "40mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "before_food",
+        "duration_days": 7,
+        "source_line_index": 0
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": "glare",
+  "file": "rx_21_glare.png"
+}

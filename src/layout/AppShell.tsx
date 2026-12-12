@@ -15,7 +15,7 @@ export function AppShell() {
 
   const workspace = location.pathname.startsWith('/prescriptions') ? 'prescriptions' : 'symptoms'
   const onWorkspace = (w: 'symptoms' | 'prescriptions') => {
-    navigate(w === 'symptoms' ? '/symptoms' : '/prescriptions/scan/capture')
+    navigate(w === 'symptoms' ? '/symptoms' : '/prescriptions')
   }
 
   const onPickDemo = (id: DemoId) => {
@@ -25,7 +25,7 @@ export function AppShell() {
 
   const onStartRxDemo = () => {
     setDemoOpen(false)
-    navigate('/prescriptions/scan/capture', { state: { loadSample: true } })
+    navigate('/prescriptions', { state: { loadSample: true } })
   }
 
   return (

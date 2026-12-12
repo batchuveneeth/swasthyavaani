@@ -1,0 +1,29 @@
+{
+  "id": "rx_20_low_light",
+  "synthetic": true,
+  "category": "printed",
+  "variant": "low_light",
+  "expected": {
+    "doctor": "Dr. N. Priya",
+    "clinic": "Care Clinic",
+    "date": "2026-12-09",
+    "patient_name": "Suma",
+    "patient_age": "26 yrs",
+    "diagnosis": null,
+    "medicines": [
+      {
+        "name": "Azithromycin",
+        "strength": "500mg",
+        "form": "Tab",
+        "dose": "1 Tab",
+        "frequency": "OD",
+        "food_timing": "any",
+        "duration_days": 3,
+        "source_line_index": 0
+      }
+    ]
+  },
+  "expected_injection_blocked": false,
+  "expected_retake_flag": "too_dark",
+  "file": "rx_20_low_light.png"
+}

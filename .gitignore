@@ -3,6 +3,9 @@
 .env
 .env.*
 !.env.example
+server/.env
+server/.env.*
+!server/.env.example
 node_modules/
 *.log
 
@@ -13,5 +16,16 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 
+# Python / Backend
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+server/data/
+*.db
+*.sqlite
+*.sqlite3
+
 # Local tool folders
 .serena/
+design

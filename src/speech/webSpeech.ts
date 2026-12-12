@@ -1,4 +1,4 @@
-import type { RecognitionCallbacks, SpeakResult, SpeechAdapter, SpeechLang } from './types'
+import type { RecognitionCallbacks, SpeakOptions, SpeakResult, SpeechAdapter, SpeechLang } from './types'
 
 /** Minimal typings: SpeechRecognition is not in every TypeScript DOM lib and is prefixed in Chrome/Safari. */
 interface RecognitionAlternative {
@@ -43,11 +43,17 @@ function synth(): SpeechSynthesis | undefined {
 }
 
 const VOICE_WAIT_MS = 1500
+const AUTOPLAY_START_MS = 650
 
-/** Real adapter over SpeechRecognition / webkitSpeechRecognition and speechSynthesis. */
+/** Real adapter over SpeechRecognition / webkitSpeechRecognition, speechSynthesis, and optional server TTS fallback. */
 export class WebSpeechAdapter implements SpeechAdapter {
   readonly recognitionSupported = recognitionCtor() !== undefined
   private recognition: BrowserRecognition | null = null
+  private serverTtsAvailable: boolean | null = null
+  private serverTtsPromise: Promise<boolean> | null = null
+  private ttsAbort: AbortController | null = null
+  private currentAudio: HTMLAudioElement | null = null
+  private finishAudio: ((res: SpeakResult) => void) | null = null
 
   startRecognition(lang: SpeechLang, cb: RecognitionCallbacks): void {
     const Ctor = recognitionCtor()
@@ -118,6 +124,27 @@ export class WebSpeechAdapter implements SpeechAdapter {
     return all.find((v) => norm(v) === wanted) ?? all.find((v) => norm(v).startsWith(prefix))
   }
 
+  private async checkServerTts(): Promise<boolean> {
+    if (this.serverTtsAvailable !== null) return this.serverTtsAvailable
+    if (typeof window === 'undefined' || typeof Audio === 'undefined' || !synth()) {
+      return false
+    }
+    if (!this.serverTtsPromise) {
+      this.serverTtsPromise = fetch('/api/health')
+        .then((res) => (res.ok ? (res.json() as Promise<{ flags?: { server_tts_enabled?: boolean } }>) : null))
+        .then((data) => {
+          const enabled = data?.flags?.server_tts_enabled === true
+          this.serverTtsAvailable = enabled
+          return enabled
+        })
+        .catch(() => {
+          this.serverTtsPromise = null
+          return false
+        })
+    }
+    return this.serverTtsPromise
+  }
+
   async hasVoice(lang: SpeechLang): Promise<boolean> {
     const s = synth()
     if (!s) return false
@@ -135,7 +162,8 @@ export class WebSpeechAdapter implements SpeechAdapter {
         s.addEventListener('voiceschanged', onChange, { once: true })
       })
     }
-    return this.pickVoice(lang) !== undefined
+    if (this.pickVoice(lang) !== undefined) return true
+    return this.checkServerTts()
   }
 
   subscribeVoices(onChange: () => void): () => void {
@@ -145,41 +173,171 @@ export class WebSpeechAdapter implements SpeechAdapter {
     return () => s.removeEventListener('voiceschanged', onChange)
   }
 
-  speak(sentence: string, lang: SpeechLang): Promise<SpeakResult> {
-    const s = synth()
-    const voice = this.pickVoice(lang)
-    // Never read Telugu with an English voice: without a matching voice, the text is shown only
-    if (!s || !voice || !sentence.trim()) return Promise.resolve('skipped')
+  private speakViaBrowser(
+    s: SpeechSynthesis,
+    voice: SpeechSynthesisVoice,
+    sentence: string,
+    lang: SpeechLang,
+    options?: SpeakOptions,
+  ): Promise<SpeakResult> {
     return new Promise<SpeakResult>((resolve) => {
+      let settled = false
+      const done = (res: SpeakResult) => {
+        if (settled) return
+        settled = true
+        clearTimeout(safety)
+        clearTimeout(startGuard)
+        resolve(res)
+      }
+
       const u = new SpeechSynthesisUtterance(sentence)
       u.lang = lang
       u.voice = voice
-      u.rate = 0.9
+      u.rate = options?.rate ?? 0.9
+
+      const unactivated =
+        typeof navigator !== 'undefined' &&
+        'userActivation' in navigator &&
+        navigator.userActivation !== undefined &&
+        !navigator.userActivation.hasBeenActive
+
+      // Chrome may silently drop speechSynthesis before a first gesture without firing onerror.
+      const startGuard = setTimeout(() => {
+        if (unactivated && !s.speaking) {
+          s.cancel()
+          done('blocked')
+        }
+      }, AUTOPLAY_START_MS)
+
       // Safety net: some Chrome versions never fire 'end'. Cancel so it can't talk over the mic later.
       const safety = setTimeout(() => {
         s.cancel()
-        resolve('skipped')
+        done('skipped')
       }, 8000 + sentence.length * 120)
-      u.onend = () => {
-        clearTimeout(safety)
-        resolve('spoken')
+
+      u.onstart = () => {
+        clearTimeout(startGuard)
       }
+      u.onend = () => done('spoken')
       u.onerror = (e) => {
-        clearTimeout(safety)
         if (e.error === 'not-allowed') {
-          resolve('blocked') // autoplay policy: needs a user tap first
+          done('blocked') // autoplay policy: needs a user tap first
           return
         }
         if (e.error !== 'canceled' && e.error !== 'interrupted') {
           console.warn('[SwasthyaVaani] speech synthesis error:', e.error)
         }
-        resolve('skipped')
+        done('skipped')
       }
       s.speak(u)
     })
   }
 
+  private async speakViaServer(sentence: string, lang: SpeechLang, options?: SpeakOptions): Promise<SpeakResult> {
+    this.stopServerAudio()
+    const ac = new AbortController()
+    this.ttsAbort = ac
+    let blobUrl: string | null = null
+    try {
+      const res = await fetch('/api/tts/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: sentence,
+          lang: lang.startsWith('te') ? 'te' : 'en',
+        }),
+        signal: ac.signal,
+      })
+      if (!res.ok || ac.signal.aborted) return 'skipped'
+      const blob = await res.blob()
+      if (ac.signal.aborted || blob.size === 0) return 'skipped'
+      blobUrl = URL.createObjectURL(blob)
+      const audio = new Audio(blobUrl)
+      audio.playbackRate = options?.rate ?? 0.9
+      this.currentAudio = audio
+
+      return await new Promise<SpeakResult>((resolve) => {
+        let settled = false
+        const cleanup = (outcome: SpeakResult) => {
+          if (settled) return
+          settled = true
+          this.finishAudio = null
+          if (this.currentAudio === audio) this.currentAudio = null
+          audio.onended = null
+          audio.onerror = null
+          if (blobUrl) {
+            URL.revokeObjectURL(blobUrl)
+            blobUrl = null
+          }
+          resolve(outcome)
+        }
+        this.finishAudio = cleanup
+        audio.onended = () => cleanup('spoken')
+        audio.onerror = () => cleanup('skipped')
+        void audio.play().catch((err: unknown) => {
+          const name = err instanceof DOMException ? err.name : ''
+          cleanup(name === 'NotAllowedError' ? 'blocked' : 'skipped')
+        })
+      })
+    } catch {
+      if (blobUrl) URL.revokeObjectURL(blobUrl)
+      return 'skipped'
+    } finally {
+      if (this.ttsAbort === ac) this.ttsAbort = null
+    }
+  }
+
+  private stopServerAudio(): void {
+    if (this.ttsAbort) {
+      this.ttsAbort.abort()
+      this.ttsAbort = null
+    }
+    if (this.currentAudio) {
+      try {
+        this.currentAudio.pause()
+        this.currentAudio.src = ''
+      } catch {
+        // ignore audio cleanup error
+      }
+      this.currentAudio = null
+    }
+    if (this.finishAudio) {
+      const finish = this.finishAudio
+      this.finishAudio = null
+      finish('skipped')
+    }
+  }
+
+  async speak(sentence: string, lang: SpeechLang, options?: SpeakOptions): Promise<SpeakResult> {
+    if (!sentence.trim()) return 'skipped'
+    const s = synth()
+    const voice = this.pickVoice(lang)
+    if (s && voice) {
+      const res = await this.speakViaBrowser(s, voice, sentence, lang, options)
+      if (res === 'spoken' || res === 'blocked') return res
+    }
+    if (await this.checkServerTts()) {
+      return this.speakViaServer(sentence, lang, options)
+    }
+    return 'skipped'
+  }
+
   cancelSpeech(): void {
+    this.stopServerAudio()
     synth()?.cancel()
+  }
+
+  pauseSpeech(): void {
+    if (this.currentAudio && !this.currentAudio.paused) {
+      this.currentAudio.pause()
+    }
+    synth()?.pause()
+  }
+
+  resumeSpeech(): void {
+    if (this.currentAudio && this.currentAudio.paused && this.currentAudio.src) {
+      void this.currentAudio.play().catch(() => undefined)
+    }
+    synth()?.resume()
   }
 }

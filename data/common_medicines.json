@@ -1,0 +1,5926 @@
+{
+  "version": "1.0-draft",
+  "reviewed_by_human": false,
+  "count": 448,
+  "medicines": [
+    {
+      "name": "Paracetamol",
+      "generic": "Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg",
+        "650mg",
+        "250mg/5ml",
+        "125mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Dolo",
+        "Dolo 650",
+        "Crocin",
+        "Calpol",
+        "P-500",
+        "P-650",
+        "Pacimol",
+        "Febrex"
+      ]
+    },
+    {
+      "name": "Dolo 650",
+      "generic": "Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "650mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Dolo-650",
+        "Dolo650"
+      ]
+    },
+    {
+      "name": "Crocin",
+      "generic": "Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg",
+        "650mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Crocin Advance",
+        "Crocin Pain Relief"
+      ]
+    },
+    {
+      "name": "Calpol",
+      "generic": "Paracetamol",
+      "form": "Syp",
+      "typical_strengths": [
+        "120mg/5ml",
+        "250mg/5ml",
+        "500mg",
+        "650mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Calpol 250",
+        "Calpol 500"
+      ]
+    },
+    {
+      "name": "Ibuprofen",
+      "generic": "Ibuprofen",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg",
+        "400mg",
+        "600mg",
+        "100mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Brufen",
+        "Ibugesic"
+      ]
+    },
+    {
+      "name": "Brufen",
+      "generic": "Ibuprofen",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg",
+        "600mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Brufen 400"
+      ]
+    },
+    {
+      "name": "Combiflam",
+      "generic": "Ibuprofen + Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg+325mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Ibugesic Plus"
+      ]
+    },
+    {
+      "name": "Diclofenac",
+      "generic": "Diclofenac",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg",
+        "75mg",
+        "100mg",
+        "1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Voveran",
+        "Dynapar",
+        "Reactin"
+      ]
+    },
+    {
+      "name": "Voveran",
+      "generic": "Diclofenac",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg",
+        "75mg",
+        "100mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Voveran SR",
+        "Voveran Gel"
+      ]
+    },
+    {
+      "name": "Aceclofenac",
+      "generic": "Aceclofenac",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "200mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zerodol",
+        "Hifenac",
+        "Dolokind"
+      ]
+    },
+    {
+      "name": "Zerodol-P",
+      "generic": "Aceclofenac + Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg+325mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zerodol P",
+        "Hifenac-P"
+      ]
+    },
+    {
+      "name": "Zerodol-SP",
+      "generic": "Aceclofenac + Paracetamol + Serratiopeptidase",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg+325mg+15mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zerodol SP",
+        "Hifenac-D"
+      ]
+    },
+    {
+      "name": "Naproxen",
+      "generic": "Naproxen",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Naprosyn",
+        "Naxdom"
+      ]
+    },
+    {
+      "name": "Naxdom",
+      "generic": "Naproxen + Domperidone",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg+10mg",
+        "500mg+10mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Naxdom 500"
+      ]
+    },
+    {
+      "name": "Etoricoxib",
+      "generic": "Etoricoxib",
+      "form": "Tab",
+      "typical_strengths": [
+        "60mg",
+        "90mg",
+        "120mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Nucoxia",
+        "Etoshine"
+      ]
+    },
+    {
+      "name": "Mefenamic Acid",
+      "generic": "Mefenamic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg",
+        "100mg/5ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Meftal",
+        "Meftal-P"
+      ]
+    },
+    {
+      "name": "Meftal-Spas",
+      "generic": "Mefenamic Acid + Dicyclomine",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg+10mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Meftal Spas"
+      ]
+    },
+    {
+      "name": "Tramadol",
+      "generic": "Tramadol",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Ultracet",
+        "Contramal"
+      ]
+    },
+    {
+      "name": "Ultracet",
+      "generic": "Tramadol + Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "37.5mg+325mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Ultracet Semi"
+      ]
+    },
+    {
+      "name": "Ketorolac",
+      "generic": "Ketorolac",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Ketorol-DT"
+      ]
+    },
+    {
+      "name": "Piroxicam",
+      "generic": "Piroxicam",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Dolonex"
+      ]
+    },
+    {
+      "name": "Serratiopeptidase",
+      "generic": "Serratiopeptidase",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Dazit",
+        "Serakind"
+      ]
+    },
+    {
+      "name": "Trypsin Chymotrypsin",
+      "generic": "Trypsin + Chymotrypsin",
+      "form": "Tab",
+      "typical_strengths": [
+        "100000AU"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Chymoral Forte"
+      ]
+    },
+    {
+      "name": "Chymoral Forte",
+      "generic": "Trypsin + Chymotrypsin",
+      "form": "Tab",
+      "typical_strengths": [
+        "100000AU"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Chymoral"
+      ]
+    },
+    {
+      "name": "Drotaverine",
+      "generic": "Drotaverine",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg",
+        "80mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Drotin",
+        "Drotin-M"
+      ]
+    },
+    {
+      "name": "Dicyclomine",
+      "generic": "Dicyclomine",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Cyclopam",
+        "Colimex"
+      ]
+    },
+    {
+      "name": "Cyclopam",
+      "generic": "Dicyclomine + Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg+500mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Cyclopam Drops"
+      ]
+    },
+    {
+      "name": "Amoxicillin",
+      "generic": "Amoxicillin",
+      "form": "Cap",
+      "typical_strengths": [
+        "250mg",
+        "500mg",
+        "125mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Mox",
+        "Novamox",
+        "Almox"
+      ]
+    },
+    {
+      "name": "Augmentin",
+      "generic": "Amoxicillin + Clavulanic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "625mg",
+        "375mg",
+        "1g",
+        "228.5mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Augmentin 625",
+        "Moxikind-CV",
+        "Clavam",
+        "Clavam 625"
+      ]
+    },
+    {
+      "name": "Clavam 625",
+      "generic": "Amoxicillin + Clavulanic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "625mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Clavam",
+        "Moxclav 625"
+      ]
+    },
+    {
+      "name": "Azithromycin",
+      "generic": "Azithromycin",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg",
+        "100mg/5ml",
+        "200mg/5ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Azee",
+        "Azithral",
+        "Zithromax",
+        "Azax"
+      ]
+    },
+    {
+      "name": "Azee 500",
+      "generic": "Azithromycin",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg",
+        "250mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Azee",
+        "Azithral 500"
+      ]
+    },
+    {
+      "name": "Cefixime",
+      "generic": "Cefixime",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "200mg",
+        "50mg/5ml",
+        "100mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Taxim-O",
+        "Zifi",
+        "Cefspan",
+        "Mahacef"
+      ]
+    },
+    {
+      "name": "Taxim-O",
+      "generic": "Cefixime",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg",
+        "100mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Taxim O",
+        "Zifi 200"
+      ]
+    },
+    {
+      "name": "Cefpodoxime",
+      "generic": "Cefpodoxime",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "200mg",
+        "50mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Cepodem",
+        "Monocef-O",
+        "Cefoprox"
+      ]
+    },
+    {
+      "name": "Cefuroxime",
+      "generic": "Cefuroxime",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Ceftum",
+        "Altacef"
+      ]
+    },
+    {
+      "name": "Cephalexin",
+      "generic": "Cephalexin",
+      "form": "Cap",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Phexin",
+        "Sporidex"
+      ]
+    },
+    {
+      "name": "Ciprofloxacin",
+      "generic": "Ciprofloxacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg",
+        "0.3%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Ciplox",
+        "Cifran"
+      ]
+    },
+    {
+      "name": "Ofloxacin",
+      "generic": "Ofloxacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg",
+        "400mg",
+        "0.3%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Oflox",
+        "Zanocin",
+        "Zenflox"
+      ]
+    },
+    {
+      "name": "Oflox-OZ",
+      "generic": "Ofloxacin + Ornidazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg+500mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "O2",
+        "Ornida-O",
+        "Zenflox-OZ"
+      ]
+    },
+    {
+      "name": "Levofloxacin",
+      "generic": "Levofloxacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg",
+        "750mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Levomac",
+        "Glevo",
+        "Tavanic"
+      ]
+    },
+    {
+      "name": "Norfloxacin",
+      "generic": "Norfloxacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Norflox",
+        "Norflox-TZ"
+      ]
+    },
+    {
+      "name": "Doxycycline",
+      "generic": "Doxycycline",
+      "form": "Cap",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 21,
+      "aliases": [
+        "Doxt-SL",
+        "Doxy-1"
+      ]
+    },
+    {
+      "name": "Metronidazole",
+      "generic": "Metronidazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg",
+        "400mg",
+        "100mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Flagyl",
+        "Metrogyl"
+      ]
+    },
+    {
+      "name": "Flagyl",
+      "generic": "Metronidazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg",
+        "200mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Metrogyl 400"
+      ]
+    },
+    {
+      "name": "Albendazole",
+      "generic": "Albendazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg",
+        "200mg/5ml"
+      ],
+      "max_plausible_days": 3,
+      "aliases": [
+        "Zentel",
+        "Bandy"
+      ]
+    },
+    {
+      "name": "Ivermectin",
+      "generic": "Ivermectin",
+      "form": "Tab",
+      "typical_strengths": [
+        "12mg",
+        "6mg"
+      ],
+      "max_plausible_days": 3,
+      "aliases": [
+        "Ivecop"
+      ]
+    },
+    {
+      "name": "Nitrofurantoin",
+      "generic": "Nitrofurantoin",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Niftas",
+        "Furadantin"
+      ]
+    },
+    {
+      "name": "Cotrimoxazole",
+      "generic": "Sulfamethoxazole + Trimethoprim",
+      "form": "Tab",
+      "typical_strengths": [
+        "800mg+160mg",
+        "400mg+80mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Septran",
+        "Bactrim"
+      ]
+    },
+    {
+      "name": "Clindamycin",
+      "generic": "Clindamycin",
+      "form": "Cap",
+      "typical_strengths": [
+        "300mg",
+        "150mg",
+        "1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Dalacin C",
+        "Clindac-A"
+      ]
+    },
+    {
+      "name": "Linezolid",
+      "generic": "Linezolid",
+      "form": "Tab",
+      "typical_strengths": [
+        "600mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Lizolid",
+        "Linospan"
+      ]
+    },
+    {
+      "name": "Fluconazole",
+      "generic": "Fluconazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg",
+        "200mg",
+        "50mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Forcan",
+        "Zocon"
+      ]
+    },
+    {
+      "name": "Itraconazole",
+      "generic": "Itraconazole",
+      "form": "Cap",
+      "typical_strengths": [
+        "100mg",
+        "200mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Canditral",
+        "Itaspor"
+      ]
+    },
+    {
+      "name": "Terbinafine",
+      "generic": "Terbinafine",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "1%"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Tyza",
+        "Sebifin"
+      ]
+    },
+    {
+      "name": "Acyclovir",
+      "generic": "Acyclovir",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg",
+        "400mg",
+        "800mg",
+        "5%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Acivir",
+        "Zovirax"
+      ]
+    },
+    {
+      "name": "Valacyclovir",
+      "generic": "Valacyclovir",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg",
+        "1000mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Valcivir"
+      ]
+    },
+    {
+      "name": "Rifaximin",
+      "generic": "Rifaximin",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg",
+        "550mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Rifagut"
+      ]
+    },
+    {
+      "name": "Ceftriaxone",
+      "generic": "Ceftriaxone",
+      "form": "Inj",
+      "typical_strengths": [
+        "1g",
+        "500mg",
+        "250mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Monocef"
+      ]
+    },
+    {
+      "name": "Amikacin",
+      "generic": "Amikacin",
+      "form": "Inj",
+      "typical_strengths": [
+        "500mg",
+        "250mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Mikacin"
+      ]
+    },
+    {
+      "name": "Pantoprazole",
+      "generic": "Pantoprazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg",
+        "20mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Pan 40",
+        "Pantocid",
+        "Pantodac",
+        "Pantop"
+      ]
+    },
+    {
+      "name": "Pan 40",
+      "generic": "Pantoprazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Pan-40",
+        "Pantocid 40"
+      ]
+    },
+    {
+      "name": "Pan-D",
+      "generic": "Pantoprazole + Domperidone",
+      "form": "Cap",
+      "typical_strengths": [
+        "40mg+30mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Pantocid-D",
+        "Pan D",
+        "Pantodac DSR"
+      ]
+    },
+    {
+      "name": "Omeprazole",
+      "generic": "Omeprazole",
+      "form": "Cap",
+      "typical_strengths": [
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Omez",
+        "Ocid"
+      ]
+    },
+    {
+      "name": "Omez-D",
+      "generic": "Omeprazole + Domperidone",
+      "form": "Cap",
+      "typical_strengths": [
+        "20mg+10mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Omez D"
+      ]
+    },
+    {
+      "name": "Rabeprazole",
+      "generic": "Rabeprazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Rablet",
+        "Razo",
+        "Happi"
+      ]
+    },
+    {
+      "name": "Razo-D",
+      "generic": "Rabeprazole + Domperidone",
+      "form": "Cap",
+      "typical_strengths": [
+        "20mg+30mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Rablet-D",
+        "Happi-D"
+      ]
+    },
+    {
+      "name": "Esomeprazole",
+      "generic": "Esomeprazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Nexpro",
+        "Sompraz"
+      ]
+    },
+    {
+      "name": "Famotidine",
+      "generic": "Famotidine",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Famocid"
+      ]
+    },
+    {
+      "name": "Ranitidine",
+      "generic": "Ranitidine",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg",
+        "300mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Rantac",
+        "Aciloc"
+      ]
+    },
+    {
+      "name": "Domperidone",
+      "generic": "Domperidone",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "1mg/ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Domstal",
+        "Vomistop"
+      ]
+    },
+    {
+      "name": "Ondansetron",
+      "generic": "Ondansetron",
+      "form": "Tab",
+      "typical_strengths": [
+        "4mg",
+        "8mg",
+        "2mg/5ml"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Emeset",
+        "Ondem",
+        "Vomikind"
+      ]
+    },
+    {
+      "name": "Emeset",
+      "generic": "Ondansetron",
+      "form": "Tab",
+      "typical_strengths": [
+        "4mg",
+        "8mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Emeset 4"
+      ]
+    },
+    {
+      "name": "Sucralfate",
+      "generic": "Sucralfate",
+      "form": "Syp",
+      "typical_strengths": [
+        "1g/5ml",
+        "1g/10ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Sucrafil",
+        "Sparacid"
+      ]
+    },
+    {
+      "name": "Gelusil",
+      "generic": "Magaldrate + Simethicone",
+      "form": "Syp",
+      "typical_strengths": [
+        "170ml",
+        "200ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Digene",
+        "Mucaine Gel"
+      ]
+    },
+    {
+      "name": "Digene",
+      "generic": "Antacid + Simethicone",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Digene Tab"
+      ]
+    },
+    {
+      "name": "ORS",
+      "generic": "Oral Rehydration Salts",
+      "form": "Powder",
+      "typical_strengths": [
+        "21.8g",
+        "4.2g"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Electral",
+        "ORSL",
+        "Walyte"
+      ]
+    },
+    {
+      "name": "Electral",
+      "generic": "Oral Rehydration Salts",
+      "form": "Powder",
+      "typical_strengths": [
+        "21.8g"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Electral Powder"
+      ]
+    },
+    {
+      "name": "Racecadotril",
+      "generic": "Racecadotril",
+      "form": "Cap",
+      "typical_strengths": [
+        "100mg",
+        "10mg",
+        "30mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Redotil",
+        "Zedott"
+      ]
+    },
+    {
+      "name": "Loperamide",
+      "generic": "Loperamide",
+      "form": "Tab",
+      "typical_strengths": [
+        "2mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Eldoper",
+        "Roko"
+      ]
+    },
+    {
+      "name": "Lactulose",
+      "generic": "Lactulose",
+      "form": "Syp",
+      "typical_strengths": [
+        "10g/15ml"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Duphalac",
+        "Looz",
+        "Cremaffin"
+      ]
+    },
+    {
+      "name": "Cremaffin",
+      "generic": "Liquid Paraffin + Milk of Magnesia",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Cremaffin Plus"
+      ]
+    },
+    {
+      "name": "Bisacodyl",
+      "generic": "Bisacodyl",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Dulcoflex"
+      ]
+    },
+    {
+      "name": "Ispaghula",
+      "generic": "Psyllium Husk",
+      "form": "Powder",
+      "typical_strengths": [
+        "3.5g"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Sat Isabgol",
+        "Fybogel"
+      ]
+    },
+    {
+      "name": "Probiotic",
+      "generic": "Lactobacillus + Saccharomyces",
+      "form": "Cap",
+      "typical_strengths": [
+        "1cap"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Econorm",
+        "Darolac",
+        "Vizylac",
+        "Sporlac"
+      ]
+    },
+    {
+      "name": "Econorm",
+      "generic": "Saccharomyces boulardii",
+      "form": "Powder",
+      "typical_strengths": [
+        "250mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Econorm Sachet"
+      ]
+    },
+    {
+      "name": "Ursodeoxycholic Acid",
+      "generic": "UDCA",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg",
+        "300mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Udiliv",
+        "Ursocol"
+      ]
+    },
+    {
+      "name": "Mebeverine",
+      "generic": "Mebeverine",
+      "form": "Tab",
+      "typical_strengths": [
+        "135mg",
+        "200mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Mebiz",
+        "Colospa"
+      ]
+    },
+    {
+      "name": "Cetirizine",
+      "generic": "Cetirizine",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "5mg/5ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Cetzine",
+        "Zyrtec",
+        "Okacet",
+        "Alerid"
+      ]
+    },
+    {
+      "name": "Levocetirizine",
+      "generic": "Levocetirizine",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "2.5mg/5ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Levocet",
+        "Xyzal",
+        "Teczine",
+        "1-AL"
+      ]
+    },
+    {
+      "name": "Fexofenadine",
+      "generic": "Fexofenadine",
+      "form": "Tab",
+      "typical_strengths": [
+        "120mg",
+        "180mg",
+        "30mg/5ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Allegra",
+        "Allegra 120",
+        "Allegra 180"
+      ]
+    },
+    {
+      "name": "Allegra",
+      "generic": "Fexofenadine",
+      "form": "Tab",
+      "typical_strengths": [
+        "120mg",
+        "180mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Allegra M"
+      ]
+    },
+    {
+      "name": "Montelukast",
+      "generic": "Montelukast",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "5mg",
+        "4mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Montair",
+        "Romilast",
+        "Telekast"
+      ]
+    },
+    {
+      "name": "Montair LC",
+      "generic": "Montelukast + Levocetirizine",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg+5mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Montek LC",
+        "Telekast-L",
+        "Montair-LC"
+      ]
+    },
+    {
+      "name": "Chlorpheniramine",
+      "generic": "Chlorpheniramine",
+      "form": "Tab",
+      "typical_strengths": [
+        "4mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Piriton",
+        "CPM"
+      ]
+    },
+    {
+      "name": "Hydroxyzine",
+      "generic": "Hydroxyzine",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "25mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Atarax"
+      ]
+    },
+    {
+      "name": "Bilastine",
+      "generic": "Bilastine",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Bilasure",
+        "Bilazest"
+      ]
+    },
+    {
+      "name": "Dextromethorphan",
+      "generic": "Dextromethorphan",
+      "form": "Syp",
+      "typical_strengths": [
+        "10mg/5ml",
+        "100ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Ascoril-D",
+        "Grilinctus",
+        "TusQ-DX"
+      ]
+    },
+    {
+      "name": "Ambroxol",
+      "generic": "Ambroxol",
+      "form": "Syp",
+      "typical_strengths": [
+        "15mg/5ml",
+        "30mg/5ml",
+        "30mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Mucolite",
+        "Ambrodil"
+      ]
+    },
+    {
+      "name": "Ascoril LS",
+      "generic": "Levosalbutamol + Ambroxol + Guaifenesin",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Ascoril",
+        "Asthakind-LS"
+      ]
+    },
+    {
+      "name": "Benadryl",
+      "generic": "Diphenhydramine + Ammonium Chloride",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml",
+        "150ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Benadryl DR"
+      ]
+    },
+    {
+      "name": "Sinarest",
+      "generic": "Paracetamol + Phenylephrine + Chlorpheniramine",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg+10mg+2mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Sinarest New",
+        "Wikoryl",
+        "Cheston Cold"
+      ]
+    },
+    {
+      "name": "D-Cold Total",
+      "generic": "Paracetamol + Phenylephrine + Caffeine",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Vicks Action 500"
+      ]
+    },
+    {
+      "name": "Salbutamol",
+      "generic": "Salbutamol",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "100mcg",
+        "2mg",
+        "4mg",
+        "2.5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Asthalin",
+        "Asthalin Inhaler",
+        "Ventolin"
+      ]
+    },
+    {
+      "name": "Asthalin",
+      "generic": "Salbutamol",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "100mcg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Asthalin Rotacap",
+        "Asthalin Respules"
+      ]
+    },
+    {
+      "name": "Budesonide",
+      "generic": "Budesonide",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "200mcg",
+        "400mcg",
+        "0.5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Budecort",
+        "Pulmicort"
+      ]
+    },
+    {
+      "name": "Foracort",
+      "generic": "Formoterol + Budesonide",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "200mcg",
+        "400mcg",
+        "100mcg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Foracort 200",
+        "Foracort 400",
+        "Budamate"
+      ]
+    },
+    {
+      "name": "Seroflo",
+      "generic": "Salmeterol + Fluticasone",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "250mcg",
+        "500mcg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Seretide"
+      ]
+    },
+    {
+      "name": "Fluticasone Nasal Spray",
+      "generic": "Fluticasone Furoate",
+      "form": "Drops",
+      "typical_strengths": [
+        "27.5mcg",
+        "50mcg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Flomist",
+        "Avamys",
+        "Metaspray"
+      ]
+    },
+    {
+      "name": "Oxymetazoline",
+      "generic": "Oxymetazoline",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.05%",
+        "0.025%"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Otrivin",
+        "Nasivion"
+      ]
+    },
+    {
+      "name": "Nasivion",
+      "generic": "Oxymetazoline",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.05%",
+        "0.025%"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Otrivin Oxy"
+      ]
+    },
+    {
+      "name": "Saline Nasal Drops",
+      "generic": "Sodium Chloride",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.9%",
+        "0.65%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Nasoclear",
+        "Otrivin Saline"
+      ]
+    },
+    {
+      "name": "N-Acetylcysteine",
+      "generic": "Acetylcysteine",
+      "form": "Tab",
+      "typical_strengths": [
+        "600mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Mucomix",
+        "Mucinac 600"
+      ]
+    },
+    {
+      "name": "Doxofylline",
+      "generic": "Doxofylline",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Doxolin",
+        "Doxobid"
+      ]
+    },
+    {
+      "name": "Etophylline + Theophylline",
+      "generic": "Deriphyllin",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg",
+        "300mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Deriphyllin",
+        "Deriphyllin Retard"
+      ]
+    },
+    {
+      "name": "Amlodipine",
+      "generic": "Amlodipine",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Amlong",
+        "Amlokind",
+        "Stamlo"
+      ]
+    },
+    {
+      "name": "Telmisartan",
+      "generic": "Telmisartan",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg",
+        "40mg",
+        "80mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Telma",
+        "Telma 40",
+        "Telmikind",
+        "Tazloc"
+      ]
+    },
+    {
+      "name": "Telma-H",
+      "generic": "Telmisartan + Hydrochlorothiazide",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg+12.5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Telma H",
+        "Tazloc-H"
+      ]
+    },
+    {
+      "name": "Telma-AM",
+      "generic": "Telmisartan + Amlodipine",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg+5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Telma AM",
+        "Telsartan AM"
+      ]
+    },
+    {
+      "name": "Losartan",
+      "generic": "Losartan",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Losar",
+        "Repace",
+        "Tozaar"
+      ]
+    },
+    {
+      "name": "Olmesartan",
+      "generic": "Olmesartan",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Olmesar",
+        "Olsar"
+      ]
+    },
+    {
+      "name": "Ramipril",
+      "generic": "Ramipril",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Cardace"
+      ]
+    },
+    {
+      "name": "Enalapril",
+      "generic": "Enalapril",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Envas"
+      ]
+    },
+    {
+      "name": "Atenolol",
+      "generic": "Atenolol",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Aten",
+        "Tenormin"
+      ]
+    },
+    {
+      "name": "Metoprolol",
+      "generic": "Metoprolol",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Metolar",
+        "Betaloc",
+        "Seloken XL",
+        "Prolomet XL"
+      ]
+    },
+    {
+      "name": "Bisoprolol",
+      "generic": "Bisoprolol",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Concor",
+        "Bisoheart"
+      ]
+    },
+    {
+      "name": "Nebivolol",
+      "generic": "Nebivolol",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Nebicard"
+      ]
+    },
+    {
+      "name": "Carvedilol",
+      "generic": "Carvedilol",
+      "form": "Tab",
+      "typical_strengths": [
+        "3.125mg",
+        "6.25mg",
+        "12.5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Cardivas"
+      ]
+    },
+    {
+      "name": "Propranolol",
+      "generic": "Propranolol",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Ciplar",
+        "Inderal"
+      ]
+    },
+    {
+      "name": "Furosemide",
+      "generic": "Furosemide",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Lasix"
+      ]
+    },
+    {
+      "name": "Torsemide",
+      "generic": "Torsemide",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Dytor"
+      ]
+    },
+    {
+      "name": "Spironolactone",
+      "generic": "Spironolactone",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Aldactone"
+      ]
+    },
+    {
+      "name": "Hydrochlorothiazide",
+      "generic": "Hydrochlorothiazide",
+      "form": "Tab",
+      "typical_strengths": [
+        "12.5mg",
+        "25mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Aquazide"
+      ]
+    },
+    {
+      "name": "Atorvastatin",
+      "generic": "Atorvastatin",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg",
+        "40mg",
+        "80mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Atorva",
+        "Tonact",
+        "Lipitor",
+        "Storvas"
+      ]
+    },
+    {
+      "name": "Rosuvastatin",
+      "generic": "Rosuvastatin",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg",
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Rosuvas",
+        "Rozavel",
+        "Crestor"
+      ]
+    },
+    {
+      "name": "Ecosprin",
+      "generic": "Aspirin",
+      "form": "Tab",
+      "typical_strengths": [
+        "75mg",
+        "150mg",
+        "325mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Ecosprin 75",
+        "Ecosprin 150",
+        "Disprin"
+      ]
+    },
+    {
+      "name": "Clopidogrel",
+      "generic": "Clopidogrel",
+      "form": "Tab",
+      "typical_strengths": [
+        "75mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Clopilet",
+        "Plavix",
+        "Deplatt"
+      ]
+    },
+    {
+      "name": "Ecosprin AV",
+      "generic": "Aspirin + Atorvastatin",
+      "form": "Cap",
+      "typical_strengths": [
+        "75mg+10mg",
+        "75mg+20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Atorfit CV"
+      ]
+    },
+    {
+      "name": "Clopitab-A",
+      "generic": "Clopidogrel + Aspirin",
+      "form": "Cap",
+      "typical_strengths": [
+        "75mg+75mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Deplatt-A"
+      ]
+    },
+    {
+      "name": "Nitroglycerin",
+      "generic": "Glyceryl Trinitrate",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.5mg",
+        "2.6mg",
+        "6.4mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Sorbitrate",
+        "Nitrocontin"
+      ]
+    },
+    {
+      "name": "Rivaroxaban",
+      "generic": "Rivaroxaban",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "15mg",
+        "20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Xarelto"
+      ]
+    },
+    {
+      "name": "Apixaban",
+      "generic": "Apixaban",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Eliquis"
+      ]
+    },
+    {
+      "name": "Metformin",
+      "generic": "Metformin",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg",
+        "850mg",
+        "1000mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Glycomet",
+        "Glycomet SR",
+        "Obimet",
+        "Glucophage"
+      ]
+    },
+    {
+      "name": "Glycomet-GP",
+      "generic": "Glimepiride + Metformin",
+      "form": "Tab",
+      "typical_strengths": [
+        "1mg+500mg",
+        "2mg+500mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Amaryl M",
+        "Gemer",
+        "Glimestar M"
+      ]
+    },
+    {
+      "name": "Glimepiride",
+      "generic": "Glimepiride",
+      "form": "Tab",
+      "typical_strengths": [
+        "1mg",
+        "2mg",
+        "4mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Amaryl",
+        "Glimestar"
+      ]
+    },
+    {
+      "name": "Gliclazide",
+      "generic": "Gliclazide",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg",
+        "80mg",
+        "60mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Diamicron",
+        "Glizid"
+      ]
+    },
+    {
+      "name": "Sitagliptin",
+      "generic": "Sitagliptin",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Januvia",
+        "Istavel"
+      ]
+    },
+    {
+      "name": "Janumet",
+      "generic": "Sitagliptin + Metformin",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg+500mg",
+        "50mg+1000mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Istamet"
+      ]
+    },
+    {
+      "name": "Vildagliptin",
+      "generic": "Vildagliptin",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Galvus",
+        "Jalra"
+      ]
+    },
+    {
+      "name": "Galvus Met",
+      "generic": "Vildagliptin + Metformin",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg+500mg",
+        "50mg+850mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Jalra M"
+      ]
+    },
+    {
+      "name": "Teneligliptin",
+      "generic": "Teneligliptin",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Teniva",
+        "Tenepla"
+      ]
+    },
+    {
+      "name": "Dapagliflozin",
+      "generic": "Dapagliflozin",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Forxiga",
+        "Dapavel",
+        "Oxra"
+      ]
+    },
+    {
+      "name": "Empagliflozin",
+      "generic": "Empagliflozin",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "25mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Jardiance"
+      ]
+    },
+    {
+      "name": "Pioglitazone",
+      "generic": "Pioglitazone",
+      "form": "Tab",
+      "typical_strengths": [
+        "15mg",
+        "30mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Pioz"
+      ]
+    },
+    {
+      "name": "Voglibose",
+      "generic": "Voglibose",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.2mg",
+        "0.3mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Vogli",
+        "Volibo"
+      ]
+    },
+    {
+      "name": "Insulin Glargine",
+      "generic": "Insulin Glargine",
+      "form": "Inj",
+      "typical_strengths": [
+        "100IU/ml"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Lantus",
+        "Basalog"
+      ]
+    },
+    {
+      "name": "Mixtard",
+      "generic": "Human Insulin 30/70",
+      "form": "Inj",
+      "typical_strengths": [
+        "40IU/ml",
+        "100IU/ml"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Human Mixtard"
+      ]
+    },
+    {
+      "name": "Levothyroxine",
+      "generic": "Levothyroxine",
+      "form": "Tab",
+      "typical_strengths": [
+        "12.5mcg",
+        "25mcg",
+        "50mcg",
+        "75mcg",
+        "100mcg",
+        "125mcg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Thyronorm",
+        "Eltroxin",
+        "Thyrox"
+      ]
+    },
+    {
+      "name": "Thyronorm",
+      "generic": "Levothyroxine",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mcg",
+        "50mcg",
+        "75mcg",
+        "100mcg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Thyronorm 50",
+        "Thyronorm 25"
+      ]
+    },
+    {
+      "name": "Carbimazole",
+      "generic": "Carbimazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Neomercazole"
+      ]
+    },
+    {
+      "name": "Prednisolone",
+      "generic": "Prednisolone",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg",
+        "20mg",
+        "40mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Wysolone",
+        "Omnacortil"
+      ]
+    },
+    {
+      "name": "Wysolone",
+      "generic": "Prednisolone",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Omnacortil"
+      ]
+    },
+    {
+      "name": "Deflazacort",
+      "generic": "Deflazacort",
+      "form": "Tab",
+      "typical_strengths": [
+        "6mg",
+        "12mg",
+        "30mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Defcort",
+        "Dezacor"
+      ]
+    },
+    {
+      "name": "Methylprednisolone",
+      "generic": "Methylprednisolone",
+      "form": "Tab",
+      "typical_strengths": [
+        "4mg",
+        "8mg",
+        "16mg"
+      ],
+      "max_plausible_days": 21,
+      "aliases": [
+        "Medrol"
+      ]
+    },
+    {
+      "name": "Dexamethasone",
+      "generic": "Dexamethasone",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.5mg",
+        "4mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Decdan",
+        "Dexona"
+      ]
+    },
+    {
+      "name": "Norethisterone",
+      "generic": "Norethisterone",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Primolut-N"
+      ]
+    },
+    {
+      "name": "Vitamin D3",
+      "generic": "Cholecalciferol",
+      "form": "Cap",
+      "typical_strengths": [
+        "60000IU",
+        "1000IU",
+        "2000IU"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Uprise D3",
+        "D-Rise",
+        "Calcirol",
+        "Tayo 60K"
+      ]
+    },
+    {
+      "name": "Uprise-D3",
+      "generic": "Cholecalciferol",
+      "form": "Cap",
+      "typical_strengths": [
+        "60000IU"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Uprise D3",
+        "D-Rise 60K"
+      ]
+    },
+    {
+      "name": "Calcium + Vitamin D3",
+      "generic": "Calcium Carbonate + Vitamin D3",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg+250IU",
+        "500mg+500IU"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Shelcal",
+        "Shelcal 500",
+        "Cipcal 500",
+        "Gemcal"
+      ]
+    },
+    {
+      "name": "Shelcal 500",
+      "generic": "Calcium + Vitamin D3",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Shelcal",
+        "Shelcal HD"
+      ]
+    },
+    {
+      "name": "Folic Acid",
+      "generic": "Folic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "400mcg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Folvite"
+      ]
+    },
+    {
+      "name": "Folvite",
+      "generic": "Folic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Folvite MB"
+      ]
+    },
+    {
+      "name": "Iron + Folic Acid",
+      "generic": "Ferrous Ascorbate + Folic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg+1.5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Orofer XT",
+        "Autrin",
+        "Dexorange",
+        "Livogen",
+        "Fefol"
+      ]
+    },
+    {
+      "name": "Orofer XT",
+      "generic": "Ferrous Ascorbate + Folic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg+1.5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Orofer"
+      ]
+    },
+    {
+      "name": "Dexorange",
+      "generic": "Ferric Ammonium Citrate + B12 + Folic Acid",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Dexorange Cap"
+      ]
+    },
+    {
+      "name": "Vitamin B Complex",
+      "generic": "B-Complex + Vitamin C",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Becosules",
+        "Becosules Z",
+        "Cobadex CZS",
+        "Neurobion Forte"
+      ]
+    },
+    {
+      "name": "Becosules",
+      "generic": "B-Complex + Vitamin C",
+      "form": "Cap",
+      "typical_strengths": [
+        "1cap"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Becosules Z"
+      ]
+    },
+    {
+      "name": "Neurobion Forte",
+      "generic": "Vitamin B1 + B6 + B12",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Neurobion"
+      ]
+    },
+    {
+      "name": "Methylcobalamin",
+      "generic": "Methylcobalamin",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mcg",
+        "1500mcg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Nurokind",
+        "Nurokind OD",
+        "Methycobal"
+      ]
+    },
+    {
+      "name": "Vitamin C",
+      "generic": "Ascorbic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Limcee",
+        "Celin"
+      ]
+    },
+    {
+      "name": "Zinc",
+      "generic": "Zinc Sulphate / Acetate",
+      "form": "Tab",
+      "typical_strengths": [
+        "20mg",
+        "50mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zincovit",
+        "Zinconia"
+      ]
+    },
+    {
+      "name": "Zincovit",
+      "generic": "Multivitamin + Zinc",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab",
+        "200ml"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Supradyn",
+        "A to Z"
+      ]
+    },
+    {
+      "name": "Supradyn",
+      "generic": "Multivitamin + Minerals",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "A to Z NS"
+      ]
+    },
+    {
+      "name": "Betahistine",
+      "generic": "Betahistine",
+      "form": "Tab",
+      "typical_strengths": [
+        "8mg",
+        "16mg",
+        "24mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Vertin",
+        "Vertistar"
+      ]
+    },
+    {
+      "name": "Vertin",
+      "generic": "Betahistine",
+      "form": "Tab",
+      "typical_strengths": [
+        "8mg",
+        "16mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Vertin 16"
+      ]
+    },
+    {
+      "name": "Cinnarizine",
+      "generic": "Cinnarizine",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "75mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Stugeron"
+      ]
+    },
+    {
+      "name": "Flunarizine",
+      "generic": "Flunarizine",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Sibelium",
+        "Migranil"
+      ]
+    },
+    {
+      "name": "Sumatriptan",
+      "generic": "Sumatriptan",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Suminat"
+      ]
+    },
+    {
+      "name": "Pregabalin",
+      "generic": "Pregabalin",
+      "form": "Cap",
+      "typical_strengths": [
+        "75mg",
+        "150mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Lyrica",
+        "Pregaba",
+        "Maxgalin",
+        "Nurokind Plus"
+      ]
+    },
+    {
+      "name": "Gabapentin",
+      "generic": "Gabapentin",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "300mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Gabantin",
+        "Neurontin"
+      ]
+    },
+    {
+      "name": "Amitriptyline",
+      "generic": "Amitriptyline",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "25mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Tryptomer",
+        "Sarotena"
+      ]
+    },
+    {
+      "name": "Escitalopram",
+      "generic": "Escitalopram",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Nexito",
+        "Cipralex"
+      ]
+    },
+    {
+      "name": "Sertraline",
+      "generic": "Sertraline",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Serta",
+        "Zoloft",
+        "Daxid"
+      ]
+    },
+    {
+      "name": "Fluoxetine",
+      "generic": "Fluoxetine",
+      "form": "Cap",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Fludac",
+        "Prozac"
+      ]
+    },
+    {
+      "name": "Clonazepam",
+      "generic": "Clonazepam",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.25mg",
+        "0.5mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Clonotril",
+        "Zapiz",
+        "Lonazep"
+      ]
+    },
+    {
+      "name": "Alprazolam",
+      "generic": "Alprazolam",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.25mg",
+        "0.5mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Alprax",
+        "Restyl"
+      ]
+    },
+    {
+      "name": "Zolpidem",
+      "generic": "Zolpidem",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zolfresh",
+        "Stilnox"
+      ]
+    },
+    {
+      "name": "Levetiracetam",
+      "generic": "Levetiracetam",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg",
+        "750mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Levipil",
+        "Levera"
+      ]
+    },
+    {
+      "name": "Sodium Valproate",
+      "generic": "Sodium Valproate",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg",
+        "300mg",
+        "500mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Valparin",
+        "Encorate"
+      ]
+    },
+    {
+      "name": "Phenytoin",
+      "generic": "Phenytoin",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Eptoin"
+      ]
+    },
+    {
+      "name": "Carbamazepine",
+      "generic": "Carbamazepine",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "200mg",
+        "400mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Tegretol",
+        "Zen Retard"
+      ]
+    },
+    {
+      "name": "Mupirocin",
+      "generic": "Mupirocin",
+      "form": "Oint",
+      "typical_strengths": [
+        "2%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "T-Bact",
+        "Mupimet"
+      ]
+    },
+    {
+      "name": "Fusidic Acid",
+      "generic": "Fusidic Acid",
+      "form": "Oint",
+      "typical_strengths": [
+        "2%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Fucidin"
+      ]
+    },
+    {
+      "name": "Clotrimazole",
+      "generic": "Clotrimazole",
+      "form": "Oint",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Candid",
+        "Candid-B",
+        "Surf"
+      ]
+    },
+    {
+      "name": "Ketoconazole",
+      "generic": "Ketoconazole",
+      "form": "Oint",
+      "typical_strengths": [
+        "2%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Nizoral",
+        "Ketocip"
+      ]
+    },
+    {
+      "name": "Luliconazole",
+      "generic": "Luliconazole",
+      "form": "Oint",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Lulifin",
+        "Lulican"
+      ]
+    },
+    {
+      "name": "Betamethasone",
+      "generic": "Betamethasone",
+      "form": "Oint",
+      "typical_strengths": [
+        "0.05%",
+        "0.1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Betnovate",
+        "Betnesol"
+      ]
+    },
+    {
+      "name": "Mometasone",
+      "generic": "Mometasone",
+      "form": "Oint",
+      "typical_strengths": [
+        "0.1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Momate",
+        "Elocon"
+      ]
+    },
+    {
+      "name": "Calamine Lotion",
+      "generic": "Calamine",
+      "form": "Oint",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Lacto Calamine",
+        "Caladryl"
+      ]
+    },
+    {
+      "name": "Povidone Iodine",
+      "generic": "Povidone Iodine",
+      "form": "Oint",
+      "typical_strengths": [
+        "5%",
+        "10%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Betadine"
+      ]
+    },
+    {
+      "name": "Silver Sulfadiazine",
+      "generic": "Silver Sulfadiazine",
+      "form": "Oint",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Silverex"
+      ]
+    },
+    {
+      "name": "Permethrin",
+      "generic": "Permethrin",
+      "form": "Oint",
+      "typical_strengths": [
+        "5%"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Permite"
+      ]
+    },
+    {
+      "name": "Moxifloxacin Eye Drops",
+      "generic": "Moxifloxacin",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.5%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Vigamox",
+        "Moxicip",
+        "Milflox"
+      ]
+    },
+    {
+      "name": "Ciprofloxacin Eye Drops",
+      "generic": "Ciprofloxacin",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.3%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Ciplox Eye Drops"
+      ]
+    },
+    {
+      "name": "Carboxymethylcellulose",
+      "generic": "CMC Eye Drops",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.5%",
+        "1%"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Refresh Tears",
+        "Tear Drops"
+      ]
+    },
+    {
+      "name": "Tobramycin Eye Drops",
+      "generic": "Tobramycin",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.3%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Tobrex"
+      ]
+    },
+    {
+      "name": "Paradichlorobenzene Ear Drops",
+      "generic": "Benzocaine + Chlorbutol",
+      "form": "Drops",
+      "typical_strengths": [
+        "10ml"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Clearwax",
+        "Solivax"
+      ]
+    },
+    {
+      "name": "Chlorhexidine Mouthwash",
+      "generic": "Chlorhexidine",
+      "form": "Syp",
+      "typical_strengths": [
+        "0.2%",
+        "150ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Hexidine"
+      ]
+    },
+    {
+      "name": "Tamsulosin",
+      "generic": "Tamsulosin",
+      "form": "Cap",
+      "typical_strengths": [
+        "0.4mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Urimax",
+        "Veltam"
+      ]
+    },
+    {
+      "name": "Silodosin",
+      "generic": "Silodosin",
+      "form": "Cap",
+      "typical_strengths": [
+        "4mg",
+        "8mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Silodal"
+      ]
+    },
+    {
+      "name": "Potassium Citrate",
+      "generic": "Potassium Citrate + Magnesium Citrate",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Alkacitral",
+        "Urikind-KM",
+        "Cital"
+      ]
+    },
+    {
+      "name": "Allopurinol",
+      "generic": "Allopurinol",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "300mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Zyloric",
+        "Ciploric"
+      ]
+    },
+    {
+      "name": "Febuxostat",
+      "generic": "Febuxostat",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg",
+        "80mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Febustat",
+        "Zurig"
+      ]
+    },
+    {
+      "name": "Colchicine",
+      "generic": "Colchicine",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.5mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zycolchin"
+      ]
+    },
+    {
+      "name": "Tranexamic Acid",
+      "generic": "Tranexamic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Pause",
+        "Trapic"
+      ]
+    },
+    {
+      "name": "Ethamsylate",
+      "generic": "Ethamsylate",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Dicynene"
+      ]
+    },
+    {
+      "name": "Hydroxychloroquine",
+      "generic": "Hydroxychloroquine",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg",
+        "400mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "HCQS"
+      ]
+    },
+    {
+      "name": "Methotrexate",
+      "generic": "Methotrexate",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg",
+        "7.5mg",
+        "10mg",
+        "15mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Folitrax"
+      ]
+    },
+    {
+      "name": "Avil",
+      "generic": "Pheniramine",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Avil 25"
+      ]
+    },
+    {
+      "name": "Dolo 500",
+      "generic": "Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Paracetamol 500"
+      ]
+    },
+    {
+      "name": "Sumo",
+      "generic": "Nimesulide + Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg+325mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Nise-P"
+      ]
+    },
+    {
+      "name": "Nise",
+      "generic": "Nimesulide",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Nimulid"
+      ]
+    },
+    {
+      "name": "Flexon",
+      "generic": "Ibuprofen + Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg+325mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Ibugesic"
+      ]
+    },
+    {
+      "name": "Rantac 150",
+      "generic": "Ranitidine",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Aciloc 150"
+      ]
+    },
+    {
+      "name": "Pantocid",
+      "generic": "Pantoprazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Pantocid DSR"
+      ]
+    },
+    {
+      "name": "Cyra-D",
+      "generic": "Rabeprazole + Domperidone",
+      "form": "Cap",
+      "typical_strengths": [
+        "20mg+30mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Cyra"
+      ]
+    },
+    {
+      "name": "Roko",
+      "generic": "Loperamide",
+      "form": "Cap",
+      "typical_strengths": [
+        "2mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Imodium"
+      ]
+    },
+    {
+      "name": "Zifi 200",
+      "generic": "Cefixime",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zifi 100 DT"
+      ]
+    },
+    {
+      "name": "Mox 500",
+      "generic": "Amoxicillin",
+      "form": "Cap",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Novamox 500"
+      ]
+    },
+    {
+      "name": "Cifran 500",
+      "generic": "Ciprofloxacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Ciplox 500"
+      ]
+    },
+    {
+      "name": "Oflox 200",
+      "generic": "Ofloxacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zenflox 200"
+      ]
+    },
+    {
+      "name": "Monocef-O 200",
+      "generic": "Cefpodoxime",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Cepodem 200"
+      ]
+    },
+    {
+      "name": "Doxt-SL",
+      "generic": "Doxycycline + Lactic Acid Bacillus",
+      "form": "Cap",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Doxy-1 L"
+      ]
+    },
+    {
+      "name": "Zocon 150",
+      "generic": "Fluconazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Forcan 150"
+      ]
+    },
+    {
+      "name": "Atarax 25",
+      "generic": "Hydroxyzine",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Atarax 10"
+      ]
+    },
+    {
+      "name": "Montek LC",
+      "generic": "Montelukast + Levocetirizine",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg+5mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Telekast L"
+      ]
+    },
+    {
+      "name": "Cetzine",
+      "generic": "Cetirizine",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Okacet"
+      ]
+    },
+    {
+      "name": "Wikoryl",
+      "generic": "Paracetamol + Phenylephrine + CPM",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Cheston Cold"
+      ]
+    },
+    {
+      "name": "Grilinctus",
+      "generic": "Dextromethorphan + CPM + Guaifenesin",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Alex Syrup"
+      ]
+    },
+    {
+      "name": "Alex",
+      "generic": "Phenylephrine + CPM + Dextromethorphan",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "TusQ-X"
+      ]
+    },
+    {
+      "name": "Mucolite",
+      "generic": "Ambroxol",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Ambrodil-S"
+      ]
+    },
+    {
+      "name": "Budecort",
+      "generic": "Budesonide",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "200mcg",
+        "100mcg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Budecort Respules"
+      ]
+    },
+    {
+      "name": "Duolin",
+      "generic": "Ipratropium + Levosalbutamol",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "50mcg+50mcg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Duolin Respules"
+      ]
+    },
+    {
+      "name": "Tiova",
+      "generic": "Tiotropium",
+      "form": "Inhaler",
+      "typical_strengths": [
+        "18mcg",
+        "9mcg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Spiriva"
+      ]
+    },
+    {
+      "name": "Amlong 5",
+      "generic": "Amlodipine",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Amlokind 5"
+      ]
+    },
+    {
+      "name": "Stamlo 5",
+      "generic": "Amlodipine",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Stamlo Beta"
+      ]
+    },
+    {
+      "name": "Telma 40",
+      "generic": "Telmisartan",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Telma 20",
+        "Telma 80"
+      ]
+    },
+    {
+      "name": "Cardace 5",
+      "generic": "Ramipril",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "2.5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Ramistar"
+      ]
+    },
+    {
+      "name": "Concor 5",
+      "generic": "Bisoprolol",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "2.5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Bisoheart 5"
+      ]
+    },
+    {
+      "name": "Metolar XR",
+      "generic": "Metoprolol",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Betaloc"
+      ]
+    },
+    {
+      "name": "Lasix 40",
+      "generic": "Furosemide",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Frusenex"
+      ]
+    },
+    {
+      "name": "Dytor 10",
+      "generic": "Torsemide",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Tide"
+      ]
+    },
+    {
+      "name": "Atorva 10",
+      "generic": "Atorvastatin",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Tonact 10"
+      ]
+    },
+    {
+      "name": "Rosuvas 10",
+      "generic": "Rosuvastatin",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Rozavel 10"
+      ]
+    },
+    {
+      "name": "Glycomet 500",
+      "generic": "Metformin",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg",
+        "1000mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Glycomet 500 SR"
+      ]
+    },
+    {
+      "name": "Amaryl 1",
+      "generic": "Glimepiride",
+      "form": "Tab",
+      "typical_strengths": [
+        "1mg",
+        "2mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Glimestar 1"
+      ]
+    },
+    {
+      "name": "Gemer 2",
+      "generic": "Glimepiride + Metformin",
+      "form": "Tab",
+      "typical_strengths": [
+        "2mg+500mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Gemer 1"
+      ]
+    },
+    {
+      "name": "Januvia 100",
+      "generic": "Sitagliptin",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "50mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Istavel 100"
+      ]
+    },
+    {
+      "name": "Eltroxin",
+      "generic": "Levothyroxine",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mcg",
+        "100mcg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Thyrox 50"
+      ]
+    },
+    {
+      "name": "Calcirol",
+      "generic": "Cholecalciferol",
+      "form": "Powder",
+      "typical_strengths": [
+        "60000IU"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Arachitol"
+      ]
+    },
+    {
+      "name": "Evion 400",
+      "generic": "Vitamin E",
+      "form": "Cap",
+      "typical_strengths": [
+        "400mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Evion"
+      ]
+    },
+    {
+      "name": "Limcee",
+      "generic": "Vitamin C",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Celin 500"
+      ]
+    },
+    {
+      "name": "Cobadex CZS",
+      "generic": "Multivitamin + Zinc",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Becosules"
+      ]
+    },
+    {
+      "name": "Liv.52",
+      "generic": "Herbal Liver Support",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab",
+        "100ml"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Liv 52 DS"
+      ]
+    },
+    {
+      "name": "Udiliv 300",
+      "generic": "Ursodeoxycholic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "300mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Ursocol 300"
+      ]
+    },
+    {
+      "name": "Nurokind-LC",
+      "generic": "Levocarnitine + Methylcobalamin + Folic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Carnisure"
+      ]
+    },
+    {
+      "name": "Maxgalin 75",
+      "generic": "Pregabalin",
+      "form": "Cap",
+      "typical_strengths": [
+        "75mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Pregaba 75"
+      ]
+    },
+    {
+      "name": "Tryptomer 10",
+      "generic": "Amitriptyline",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "25mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Sarotena 10"
+      ]
+    },
+    {
+      "name": "Nexito 10",
+      "generic": "Escitalopram",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Nexito Plus"
+      ]
+    },
+    {
+      "name": "Levipil 500",
+      "generic": "Levetiracetam",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Levera 500"
+      ]
+    },
+    {
+      "name": "Betnovate-C",
+      "generic": "Betamethasone + Clioquinol",
+      "form": "Oint",
+      "typical_strengths": [
+        "30g"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Betnovate-N"
+      ]
+    },
+    {
+      "name": "Candid-B",
+      "generic": "Clotrimazole + Beclometasone",
+      "form": "Oint",
+      "typical_strengths": [
+        "15g"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Quadriderm"
+      ]
+    },
+    {
+      "name": "T-Bact",
+      "generic": "Mupirocin",
+      "form": "Oint",
+      "typical_strengths": [
+        "2%",
+        "5g"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Bactroban"
+      ]
+    },
+    {
+      "name": "Betadine",
+      "generic": "Povidone Iodine",
+      "form": "Oint",
+      "typical_strengths": [
+        "5%",
+        "10%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Betadine Gargle"
+      ]
+    },
+    {
+      "name": "Refresh Tears",
+      "generic": "Carboxymethylcellulose",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.5%"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Genteal"
+      ]
+    },
+    {
+      "name": "Ciplox-D",
+      "generic": "Ciprofloxacin + Dexamethasone",
+      "form": "Drops",
+      "typical_strengths": [
+        "10ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Oflox-D"
+      ]
+    },
+    {
+      "name": "Urimax 0.4",
+      "generic": "Tamsulosin",
+      "form": "Cap",
+      "typical_strengths": [
+        "0.4mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Urimax D"
+      ]
+    },
+    {
+      "name": "Cital",
+      "generic": "Disodium Hydrogen Citrate",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml",
+        "200ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Alkasol"
+      ]
+    },
+    {
+      "name": "Gaviscon",
+      "generic": "Sodium Alginate + Antacid",
+      "form": "Syp",
+      "typical_strengths": [
+        "150ml"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Gaviscon Peppermint"
+      ]
+    },
+    {
+      "name": "Eno",
+      "generic": "Sodium Bicarbonate + Citric Acid",
+      "form": "Powder",
+      "typical_strengths": [
+        "5g"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Eno Regular"
+      ]
+    },
+    {
+      "name": "Meftal-P",
+      "generic": "Mefenamic Acid",
+      "form": "Syp",
+      "typical_strengths": [
+        "100mg/5ml"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Meftal P"
+      ]
+    },
+    {
+      "name": "Ibugesic Plus",
+      "generic": "Ibuprofen + Paracetamol",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Combiflam Syp"
+      ]
+    },
+    {
+      "name": "Ondem",
+      "generic": "Ondansetron",
+      "form": "Syp",
+      "typical_strengths": [
+        "2mg/5ml",
+        "4mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Vomikind"
+      ]
+    },
+    {
+      "name": "Otrivin",
+      "generic": "Xylometazoline",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.1%",
+        "0.05%"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Otrivin Pediatric"
+      ]
+    },
+    {
+      "name": "Asthakind-DX",
+      "generic": "Chlorpheniramine + Dextromethorphan + Phenylephrine",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Corex DX"
+      ]
+    },
+    {
+      "name": "TusQ-DX",
+      "generic": "Dextromethorphan + CPM",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Zedex"
+      ]
+    },
+    {
+      "name": "Koflet",
+      "generic": "Herbal Cough Syrup",
+      "form": "Syp",
+      "typical_strengths": [
+        "100ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Honitus"
+      ]
+    },
+    {
+      "name": "Volini",
+      "generic": "Diclofenac + Methyl Salicylate",
+      "form": "Oint",
+      "typical_strengths": [
+        "30g",
+        "75g"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Moov",
+        "Omnigel"
+      ]
+    },
+    {
+      "name": "Omnigel",
+      "generic": "Diclofenac Diethylamine",
+      "form": "Oint",
+      "typical_strengths": [
+        "30g",
+        "75g"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Voveran Emulgel"
+      ]
+    },
+    {
+      "name": "Soframycin",
+      "generic": "Framycetin",
+      "form": "Oint",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Neosporin"
+      ]
+    },
+    {
+      "name": "Neosporin",
+      "generic": "Neomycin + Polymyxin B + Bacitracin",
+      "form": "Oint",
+      "typical_strengths": [
+        "10g"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Neosporin Powder"
+      ]
+    },
+    {
+      "name": "Dulcolax",
+      "generic": "Bisacodyl",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Dulcoflex"
+      ]
+    },
+    {
+      "name": "Pudin Hara",
+      "generic": "Mint Oil",
+      "form": "Cap",
+      "typical_strengths": [
+        "1cap"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Gasex"
+      ]
+    },
+    {
+      "name": "Normaxin",
+      "generic": "Chlordiazepoxide + Clidinium + Dicyclomine",
+      "form": "Tab",
+      "typical_strengths": [
+        "1tab"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Librax"
+      ]
+    },
+    {
+      "name": "Stemetil",
+      "generic": "Prochlorperazine",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Stemetil MD"
+      ]
+    },
+    {
+      "name": "Avomine",
+      "generic": "Promethazine",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Phenergan"
+      ]
+    },
+    {
+      "name": "Rantac-D",
+      "generic": "Ranitidine + Domperidone",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg+10mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Aciloc-RD"
+      ]
+    },
+    {
+      "name": "Sompraz-D",
+      "generic": "Esomeprazole + Domperidone",
+      "form": "Cap",
+      "typical_strengths": [
+        "40mg+30mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Nexpro-RD"
+      ]
+    },
+    {
+      "name": "Nexpro-RD 40",
+      "generic": "Esomeprazole + Domperidone",
+      "form": "Cap",
+      "typical_strengths": [
+        "40mg+30mg"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Nexpro 40"
+      ]
+    },
+    {
+      "name": "Clavam",
+      "generic": "Amoxicillin + Clavulanic Acid",
+      "form": "Syp",
+      "typical_strengths": [
+        "228.5mg/5ml",
+        "625mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Augmentin Duo"
+      ]
+    },
+    {
+      "name": "Taxim-O Forte",
+      "generic": "Cefixime",
+      "form": "Syp",
+      "typical_strengths": [
+        "100mg/5ml"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Zifi 100"
+      ]
+    },
+    {
+      "name": "Mahacef 200",
+      "generic": "Cefixime",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Cefixime 200"
+      ]
+    },
+    {
+      "name": "Azithral 500",
+      "generic": "Azithromycin",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Azithral 250"
+      ]
+    },
+    {
+      "name": "Bandy-Plus",
+      "generic": "Albendazole + Ivermectin",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg+6mg"
+      ],
+      "max_plausible_days": 3,
+      "aliases": [
+        "Zentel Plus"
+      ]
+    },
+    {
+      "name": "Moxifloxacin",
+      "generic": "Moxifloxacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "400mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Moxif"
+      ]
+    },
+    {
+      "name": "Doxycycline + LB",
+      "generic": "Doxycycline + Lactobacillus",
+      "form": "Cap",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Minocycline"
+      ]
+    },
+    {
+      "name": "Tetracycline",
+      "generic": "Tetracycline",
+      "form": "Cap",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Hostacycline"
+      ]
+    },
+    {
+      "name": "Erythromycin",
+      "generic": "Erythromycin",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Althrocin"
+      ]
+    },
+    {
+      "name": "Clarithromycin",
+      "generic": "Clarithromycin",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Claribid"
+      ]
+    },
+    {
+      "name": "Cefadroxil",
+      "generic": "Cefadroxil",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Odoxil",
+        "Droxy"
+      ]
+    },
+    {
+      "name": "Cefaclor",
+      "generic": "Cefaclor",
+      "form": "Cap",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Distaclor"
+      ]
+    },
+    {
+      "name": "Ornidazole",
+      "generic": "Ornidazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Ornida"
+      ]
+    },
+    {
+      "name": "Tinidazole",
+      "generic": "Tinidazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Tiniba"
+      ]
+    },
+    {
+      "name": "Secnidazole",
+      "generic": "Secnidazole",
+      "form": "Tab",
+      "typical_strengths": [
+        "1g"
+      ],
+      "max_plausible_days": 3,
+      "aliases": [
+        "Secnil"
+      ]
+    },
+    {
+      "name": "Oseltamivir",
+      "generic": "Oseltamivir",
+      "form": "Cap",
+      "typical_strengths": [
+        "75mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Fluvir",
+        "Antiflu"
+      ]
+    },
+    {
+      "name": "Lopinavir",
+      "generic": "Antiviral",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": []
+    },
+    {
+      "name": "Hydrocortisone Cream",
+      "generic": "Hydrocortisone",
+      "form": "Oint",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Cortisone"
+      ]
+    },
+    {
+      "name": "Acitrom",
+      "generic": "Acenocoumarol",
+      "form": "Tab",
+      "typical_strengths": [
+        "1mg",
+        "2mg",
+        "4mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Warfarin"
+      ]
+    },
+    {
+      "name": "Warfarin",
+      "generic": "Warfarin",
+      "form": "Tab",
+      "typical_strengths": [
+        "1mg",
+        "2mg",
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Warf"
+      ]
+    },
+    {
+      "name": "Digoxin",
+      "generic": "Digoxin",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.25mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Lanoxin"
+      ]
+    },
+    {
+      "name": "Amiodarone",
+      "generic": "Amiodarone",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg",
+        "200mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Cordarone"
+      ]
+    },
+    {
+      "name": "Diltiazem",
+      "generic": "Diltiazem",
+      "form": "Tab",
+      "typical_strengths": [
+        "30mg",
+        "60mg",
+        "90mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Dilzem"
+      ]
+    },
+    {
+      "name": "Verapamil",
+      "generic": "Verapamil",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg",
+        "80mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Calaptin"
+      ]
+    },
+    {
+      "name": "Nifedipine",
+      "generic": "Nifedipine",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Nicardia"
+      ]
+    },
+    {
+      "name": "Clonidine",
+      "generic": "Clonidine",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.1mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Arkamin"
+      ]
+    },
+    {
+      "name": "Prazosin",
+      "generic": "Prazosin",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Minipress XL"
+      ]
+    },
+    {
+      "name": "Ivabradine",
+      "generic": "Ivabradine",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "7.5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Ivabrad"
+      ]
+    },
+    {
+      "name": "Sacubitril + Valsartan",
+      "generic": "Sacubitril + Valsartan",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Vymada"
+      ]
+    },
+    {
+      "name": "Fenofibrate",
+      "generic": "Fenofibrate",
+      "form": "Tab",
+      "typical_strengths": [
+        "160mg",
+        "200mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Lipicard"
+      ]
+    },
+    {
+      "name": "Ezetimibe",
+      "generic": "Ezetimibe",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Ezedoc"
+      ]
+    },
+    {
+      "name": "Rosuvastatin + Aspirin",
+      "generic": "Rosuvastatin + Aspirin",
+      "form": "Cap",
+      "typical_strengths": [
+        "10mg+75mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Rozavel-A"
+      ]
+    },
+    {
+      "name": "Atorvastatin + Clopidogrel",
+      "generic": "Atorvastatin + Clopidogrel",
+      "form": "Cap",
+      "typical_strengths": [
+        "10mg+75mg",
+        "20mg+75mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Clopilet-A"
+      ]
+    },
+    {
+      "name": "Glibenclamide",
+      "generic": "Glibenclamide",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Daonil"
+      ]
+    },
+    {
+      "name": "Repaglinide",
+      "generic": "Repaglinide",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.5mg",
+        "1mg",
+        "2mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Novonorm"
+      ]
+    },
+    {
+      "name": "Canagliflozin",
+      "generic": "Canagliflozin",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Invokana"
+      ]
+    },
+    {
+      "name": "Linagliptin",
+      "generic": "Linagliptin",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Trajenta"
+      ]
+    },
+    {
+      "name": "Saxagliptin",
+      "generic": "Saxagliptin",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Onglyza"
+      ]
+    },
+    {
+      "name": "Insulin Aspart",
+      "generic": "Insulin Aspart",
+      "form": "Inj",
+      "typical_strengths": [
+        "100IU/ml"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "NovoRapid"
+      ]
+    },
+    {
+      "name": "Insulin Lispro",
+      "generic": "Insulin Lispro",
+      "form": "Inj",
+      "typical_strengths": [
+        "100IU/ml"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Humalog"
+      ]
+    },
+    {
+      "name": "Propylthiouracil",
+      "generic": "Propylthiouracil",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "PTU"
+      ]
+    },
+    {
+      "name": "Cabergoline",
+      "generic": "Cabergoline",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Cabgolin"
+      ]
+    },
+    {
+      "name": "Bromocriptine",
+      "generic": "Bromocriptine",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Proctinal"
+      ]
+    },
+    {
+      "name": "Sildenafil",
+      "generic": "Sildenafil",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Penegra"
+      ]
+    },
+    {
+      "name": "Tadalafil",
+      "generic": "Tadalafil",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Cialis"
+      ]
+    },
+    {
+      "name": "Finasteride",
+      "generic": "Finasteride",
+      "form": "Tab",
+      "typical_strengths": [
+        "1mg",
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Finpecia",
+        "Finax"
+      ]
+    },
+    {
+      "name": "Dutasteride",
+      "generic": "Dutasteride",
+      "form": "Cap",
+      "typical_strengths": [
+        "0.5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Dutas"
+      ]
+    },
+    {
+      "name": "Mirabegron",
+      "generic": "Mirabegron",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Mirago"
+      ]
+    },
+    {
+      "name": "Solifenacin",
+      "generic": "Solifenacin",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Soliten"
+      ]
+    },
+    {
+      "name": "Alendronate",
+      "generic": "Alendronate",
+      "form": "Tab",
+      "typical_strengths": [
+        "70mg",
+        "35mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Osteofos"
+      ]
+    },
+    {
+      "name": "Zoledronic Acid",
+      "generic": "Zoledronic Acid",
+      "form": "Inj",
+      "typical_strengths": [
+        "5mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Zoldria"
+      ]
+    },
+    {
+      "name": "Diclofenac Injection",
+      "generic": "Diclofenac",
+      "form": "Inj",
+      "typical_strengths": [
+        "75mg/3ml"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Dynapar AQ"
+      ]
+    },
+    {
+      "name": "Ondansetron Injection",
+      "generic": "Ondansetron",
+      "form": "Inj",
+      "typical_strengths": [
+        "2mg/ml"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Emeset Inj"
+      ]
+    },
+    {
+      "name": "Pantoprazole Injection",
+      "generic": "Pantoprazole",
+      "form": "Inj",
+      "typical_strengths": [
+        "40mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Pan IV"
+      ]
+    },
+    {
+      "name": "Hydrocortisone Injection",
+      "generic": "Hydrocortisone",
+      "form": "Inj",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Primacort"
+      ]
+    },
+    {
+      "name": "Tetanus Toxoid",
+      "generic": "TT Vaccine",
+      "form": "Inj",
+      "typical_strengths": [
+        "0.5ml"
+      ],
+      "max_plausible_days": 1,
+      "aliases": [
+        "TT",
+        "Tetanus"
+      ]
+    },
+    {
+      "name": "Insulin Syringe",
+      "generic": "Medical Device",
+      "form": "Other",
+      "typical_strengths": [
+        "40IU",
+        "100IU"
+      ],
+      "max_plausible_days": 90,
+      "aliases": []
+    },
+    {
+      "name": "Nebulizer Saline",
+      "generic": "Normal Saline",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.9%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "NS Respules"
+      ]
+    },
+    {
+      "name": "Dextrose Saline",
+      "generic": "Dextrose + Sodium Chloride",
+      "form": "Inj",
+      "typical_strengths": [
+        "500ml"
+      ],
+      "max_plausible_days": 3,
+      "aliases": [
+        "DNS"
+      ]
+    },
+    {
+      "name": "Ringer Lactate",
+      "generic": "Compound Sodium Lactate",
+      "form": "Inj",
+      "typical_strengths": [
+        "500ml"
+      ],
+      "max_plausible_days": 3,
+      "aliases": [
+        "RL"
+      ]
+    },
+    {
+      "name": "Sorbitol",
+      "generic": "Sorbitol",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Sorbitol Solution"
+      ]
+    },
+    {
+      "name": "Magnesium Hydroxide",
+      "generic": "Milk of Magnesia",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "MOM"
+      ]
+    },
+    {
+      "name": "Activated Charcoal",
+      "generic": "Activated Charcoal",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Charcoal"
+      ]
+    },
+    {
+      "name": "Riboflavin",
+      "generic": "Vitamin B2",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "B2"
+      ]
+    },
+    {
+      "name": "Pyridoxine",
+      "generic": "Vitamin B6",
+      "form": "Tab",
+      "typical_strengths": [
+        "40mg",
+        "10mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Benadon"
+      ]
+    },
+    {
+      "name": "Thiamine",
+      "generic": "Vitamin B1",
+      "form": "Tab",
+      "typical_strengths": [
+        "100mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Benalgis"
+      ]
+    },
+    {
+      "name": "Biotin",
+      "generic": "Biotin",
+      "form": "Tab",
+      "typical_strengths": [
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Keraglo"
+      ]
+    },
+    {
+      "name": "Omega 3 Fatty Acids",
+      "generic": "EPA + DHA",
+      "form": "Cap",
+      "typical_strengths": [
+        "1000mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Maxepa"
+      ]
+    },
+    {
+      "name": "Coenzyme Q10",
+      "generic": "Ubiquinone",
+      "form": "Cap",
+      "typical_strengths": [
+        "100mg",
+        "300mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "CoQ10"
+      ]
+    },
+    {
+      "name": "Glucosamine",
+      "generic": "Glucosamine + Chondroitin",
+      "form": "Tab",
+      "typical_strengths": [
+        "750mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Cartigen"
+      ]
+    },
+    {
+      "name": "Diacerein",
+      "generic": "Diacerein",
+      "form": "Cap",
+      "typical_strengths": [
+        "50mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Orcerin"
+      ]
+    },
+    {
+      "name": "Baclofen",
+      "generic": "Baclofen",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Liofen"
+      ]
+    },
+    {
+      "name": "Thiocolchicoside",
+      "generic": "Thiocolchicoside",
+      "form": "Cap",
+      "typical_strengths": [
+        "4mg",
+        "8mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Myoril"
+      ]
+    },
+    {
+      "name": "Chlorzoxazone",
+      "generic": "Chlorzoxazone + Diclofenac + Paracetamol",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Mobizox"
+      ]
+    },
+    {
+      "name": "Tizanidine",
+      "generic": "Tizanidine",
+      "form": "Tab",
+      "typical_strengths": [
+        "2mg",
+        "4mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Sirdalud"
+      ]
+    },
+    {
+      "name": "Tolperisone",
+      "generic": "Tolperisone",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Myotop"
+      ]
+    },
+    {
+      "name": "Sumatriptan + Naproxen",
+      "generic": "Sumatriptan + Naproxen",
+      "form": "Tab",
+      "typical_strengths": [
+        "85mg+500mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Headset"
+      ]
+    },
+    {
+      "name": "Topiramate",
+      "generic": "Topiramate",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Topamac"
+      ]
+    },
+    {
+      "name": "Propranolol LA",
+      "generic": "Propranolol",
+      "form": "Cap",
+      "typical_strengths": [
+        "40mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Ciplar LA"
+      ]
+    },
+    {
+      "name": "Divalproex",
+      "generic": "Divalproex Sodium",
+      "form": "Tab",
+      "typical_strengths": [
+        "250mg",
+        "500mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Divaa OD"
+      ]
+    },
+    {
+      "name": "Lamotrigine",
+      "generic": "Lamotrigine",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Lametec"
+      ]
+    },
+    {
+      "name": "Oxcarbazepine",
+      "generic": "Oxcarbazepine",
+      "form": "Tab",
+      "typical_strengths": [
+        "150mg",
+        "300mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Oxetol"
+      ]
+    },
+    {
+      "name": "Olanzapine",
+      "generic": "Olanzapine",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg",
+        "5mg",
+        "10mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Oleanz"
+      ]
+    },
+    {
+      "name": "Risperidone",
+      "generic": "Risperidone",
+      "form": "Tab",
+      "typical_strengths": [
+        "1mg",
+        "2mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Sizodon"
+      ]
+    },
+    {
+      "name": "Quetiapine",
+      "generic": "Quetiapine",
+      "form": "Tab",
+      "typical_strengths": [
+        "25mg",
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Qutan"
+      ]
+    },
+    {
+      "name": "Paroxetine",
+      "generic": "Paroxetine",
+      "form": "Tab",
+      "typical_strengths": [
+        "12.5mg",
+        "25mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Pexep"
+      ]
+    },
+    {
+      "name": "Duloxetine",
+      "generic": "Duloxetine",
+      "form": "Cap",
+      "typical_strengths": [
+        "20mg",
+        "30mg",
+        "60mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Duzela"
+      ]
+    },
+    {
+      "name": "Venlafaxine",
+      "generic": "Venlafaxine",
+      "form": "Cap",
+      "typical_strengths": [
+        "37.5mg",
+        "75mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Venlor"
+      ]
+    },
+    {
+      "name": "Mirtazapine",
+      "generic": "Mirtazapine",
+      "form": "Tab",
+      "typical_strengths": [
+        "7.5mg",
+        "15mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Mirnite"
+      ]
+    },
+    {
+      "name": "Melatonin",
+      "generic": "Melatonin",
+      "form": "Tab",
+      "typical_strengths": [
+        "3mg",
+        "5mg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Meloset"
+      ]
+    },
+    {
+      "name": "Etizolam",
+      "generic": "Etizolam",
+      "form": "Tab",
+      "typical_strengths": [
+        "0.25mg",
+        "0.5mg"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Etizola"
+      ]
+    },
+    {
+      "name": "Doxylamine + Pyridoxine",
+      "generic": "Doxylamine + Vitamin B6",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg+10mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Doxinate"
+      ]
+    },
+    {
+      "name": "Progesterone",
+      "generic": "Natural Micronized Progesterone",
+      "form": "Cap",
+      "typical_strengths": [
+        "100mg",
+        "200mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Susten",
+        "Duphaston"
+      ]
+    },
+    {
+      "name": "Dydrogesterone",
+      "generic": "Dydrogesterone",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Duphaston"
+      ]
+    },
+    {
+      "name": "Misoprostol",
+      "generic": "Misoprostol",
+      "form": "Tab",
+      "typical_strengths": [
+        "200mcg"
+      ],
+      "max_plausible_days": 3,
+      "aliases": []
+    },
+    {
+      "name": "Tranexamic + Mefenamic",
+      "generic": "Tranexamic Acid + Mefenamic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg+250mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Pause MF"
+      ]
+    },
+    {
+      "name": "Mefenamic + Tranexamic",
+      "generic": "Tranexamic Acid + Mefenamic Acid",
+      "form": "Tab",
+      "typical_strengths": [
+        "500mg+250mg"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Trapic MF"
+      ]
+    },
+    {
+      "name": "Clomiphene",
+      "generic": "Clomiphene Citrate",
+      "form": "Tab",
+      "typical_strengths": [
+        "50mg",
+        "100mg"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Fertomid"
+      ]
+    },
+    {
+      "name": "Letrozole",
+      "generic": "Letrozole",
+      "form": "Tab",
+      "typical_strengths": [
+        "2.5mg"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Letoval"
+      ]
+    },
+    {
+      "name": "Tamoxifen",
+      "generic": "Tamoxifen",
+      "form": "Tab",
+      "typical_strengths": [
+        "10mg",
+        "20mg"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Tamodex"
+      ]
+    },
+    {
+      "name": "Somatropin",
+      "generic": "Growth Hormone",
+      "form": "Inj",
+      "typical_strengths": [
+        "4IU"
+      ],
+      "max_plausible_days": 180,
+      "aliases": []
+    },
+    {
+      "name": "Latanoprost",
+      "generic": "Latanoprost Eye Drops",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.005%"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Xalatan"
+      ]
+    },
+    {
+      "name": "Timolol Eye Drops",
+      "generic": "Timolol",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.5%"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Glucomol"
+      ]
+    },
+    {
+      "name": "Olopatadine Eye Drops",
+      "generic": "Olopatadine",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.1%",
+        "0.2%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Patanol",
+        "Winolap"
+      ]
+    },
+    {
+      "name": "Nepafenac Eye Drops",
+      "generic": "Nepafenac",
+      "form": "Drops",
+      "typical_strengths": [
+        "0.1%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Nevanac"
+      ]
+    },
+    {
+      "name": "Prednisolone Eye Drops",
+      "generic": "Prednisolone Acetate",
+      "form": "Drops",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Pred Forte"
+      ]
+    },
+    {
+      "name": "Azelastine Nasal Spray",
+      "generic": "Azelastine",
+      "form": "Drops",
+      "typical_strengths": [
+        "140mcg"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Azelast"
+      ]
+    },
+    {
+      "name": "Budesonide Nasal Spray",
+      "generic": "Budesonide",
+      "form": "Drops",
+      "typical_strengths": [
+        "64mcg"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Rhinocort"
+      ]
+    },
+    {
+      "name": "Candid Mouth Paint",
+      "generic": "Clotrimazole",
+      "form": "Drops",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Candid Lotion"
+      ]
+    },
+    {
+      "name": "Zytee Gel",
+      "generic": "Choline Salicylate + Benzalkonium",
+      "form": "Oint",
+      "typical_strengths": [
+        "10ml"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Orasep"
+      ]
+    },
+    {
+      "name": "Dologel",
+      "generic": "Choline Salicylate + Lidocaine",
+      "form": "Oint",
+      "typical_strengths": [
+        "15g"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Mucopain"
+      ]
+    },
+    {
+      "name": "Lignocaine Gel",
+      "generic": "Lidocaine",
+      "form": "Oint",
+      "typical_strengths": [
+        "2%"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Xylocaine Jelly"
+      ]
+    },
+    {
+      "name": "Adapalene",
+      "generic": "Adapalene",
+      "form": "Oint",
+      "typical_strengths": [
+        "0.1%"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Deriva"
+      ]
+    },
+    {
+      "name": "Benzoyl Peroxide",
+      "generic": "Benzoyl Peroxide",
+      "form": "Oint",
+      "typical_strengths": [
+        "2.5%",
+        "5%"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Benzac AC"
+      ]
+    },
+    {
+      "name": "Tretinoin Cream",
+      "generic": "Tretinoin",
+      "form": "Oint",
+      "typical_strengths": [
+        "0.025%",
+        "0.05%"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Retino-A"
+      ]
+    },
+    {
+      "name": "Hydroquinone Cream",
+      "generic": "Hydroquinone",
+      "form": "Oint",
+      "typical_strengths": [
+        "2%",
+        "4%"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Melalite"
+      ]
+    },
+    {
+      "name": "Minoxidil",
+      "generic": "Minoxidil",
+      "form": "Drops",
+      "typical_strengths": [
+        "2%",
+        "5%"
+      ],
+      "max_plausible_days": 365,
+      "aliases": [
+        "Mintop",
+        "Tugain"
+      ]
+    },
+    {
+      "name": "Ketoconazole Shampoo",
+      "generic": "Ketoconazole",
+      "form": "Syp",
+      "typical_strengths": [
+        "2%"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Scalpe",
+        "Nizral"
+      ]
+    },
+    {
+      "name": "Zinc Pyrithione Shampoo",
+      "generic": "ZPTO",
+      "form": "Syp",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Scalpe Plus"
+      ]
+    },
+    {
+      "name": "Tacrolimus Ointment",
+      "generic": "Tacrolimus",
+      "form": "Oint",
+      "typical_strengths": [
+        "0.03%",
+        "0.1%"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Tacroz"
+      ]
+    },
+    {
+      "name": "Pimecrolimus Cream",
+      "generic": "Pimecrolimus",
+      "form": "Oint",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Elidel"
+      ]
+    },
+    {
+      "name": "Aciclovir Cream",
+      "generic": "Acyclovir",
+      "form": "Oint",
+      "typical_strengths": [
+        "5%"
+      ],
+      "max_plausible_days": 10,
+      "aliases": [
+        "Zovirax Cream"
+      ]
+    },
+    {
+      "name": "Luliconazole Cream",
+      "generic": "Luliconazole",
+      "form": "Oint",
+      "typical_strengths": [
+        "1%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Lulimac"
+      ]
+    },
+    {
+      "name": "Amorolfine",
+      "generic": "Amorolfine",
+      "form": "Oint",
+      "typical_strengths": [
+        "5%"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "Loceryl"
+      ]
+    },
+    {
+      "name": "Salicylic Acid Ointment",
+      "generic": "Salicylic Acid",
+      "form": "Oint",
+      "typical_strengths": [
+        "6%",
+        "12%"
+      ],
+      "max_plausible_days": 30,
+      "aliases": [
+        "Protat"
+      ]
+    },
+    {
+      "name": "Urea Cream",
+      "generic": "Urea",
+      "form": "Oint",
+      "typical_strengths": [
+        "10%",
+        "20%"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Cotaryl"
+      ]
+    },
+    {
+      "name": "Cetaphil Cleanser",
+      "generic": "Gentle Skin Cleanser",
+      "form": "Other",
+      "typical_strengths": [
+        "125ml"
+      ],
+      "max_plausible_days": 180,
+      "aliases": []
+    },
+    {
+      "name": "Sunscreen SPF 50",
+      "generic": "Sunscreen",
+      "form": "Oint",
+      "typical_strengths": [
+        "50g"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "La Shield"
+      ]
+    },
+    {
+      "name": "ORS Liquid",
+      "generic": "Oral Rehydration Solution",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "ORSL"
+      ]
+    },
+    {
+      "name": "Zinc Syrup",
+      "generic": "Zinc Gluconate",
+      "form": "Syp",
+      "typical_strengths": [
+        "20mg/5ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Zinconia Syp"
+      ]
+    },
+    {
+      "name": "B-Complex Syrup",
+      "generic": "Multivitamin",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 60,
+      "aliases": [
+        "Zincovit Syp"
+      ]
+    },
+    {
+      "name": "Calcium Syrup",
+      "generic": "Calcium + Vitamin D3",
+      "form": "Syp",
+      "typical_strengths": [
+        "200ml"
+      ],
+      "max_plausible_days": 90,
+      "aliases": [
+        "Ostocalcium"
+      ]
+    },
+    {
+      "name": "Amoxycillin Pediatric Drops",
+      "generic": "Amoxicillin",
+      "form": "Drops",
+      "typical_strengths": [
+        "100mg/ml"
+      ],
+      "max_plausible_days": 7,
+      "aliases": [
+        "Novamox Drops"
+      ]
+    },
+    {
+      "name": "Paracetamol Pediatric Drops",
+      "generic": "Paracetamol",
+      "form": "Drops",
+      "typical_strengths": [
+        "100mg/ml"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Calpol Drops",
+        "Crocin Drops"
+      ]
+    },
+    {
+      "name": "Simethicone Drops",
+      "generic": "Simethicone",
+      "form": "Drops",
+      "typical_strengths": [
+        "40mg/ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Colicaid",
+        "Espumisan"
+      ]
+    },
+    {
+      "name": "Colicaid",
+      "generic": "Simethicone + Dill Oil + Fennel Oil",
+      "form": "Drops",
+      "typical_strengths": [
+        "30ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Colimex Drops"
+      ]
+    },
+    {
+      "name": "Gripe Water",
+      "generic": "Dill Seed Oil + Sodium Bicarbonate",
+      "form": "Syp",
+      "typical_strengths": [
+        "130ml"
+      ],
+      "max_plausible_days": 14,
+      "aliases": [
+        "Woodwards"
+      ]
+    },
+    {
+      "name": "Vitamin D3 Drops",
+      "generic": "Cholecalciferol",
+      "form": "Drops",
+      "typical_strengths": [
+        "400IU/ml",
+        "800IU/ml"
+      ],
+      "max_plausible_days": 180,
+      "aliases": [
+        "D-Rise Drops"
+      ]
+    },
+    {
+      "name": "Domstal Baby Drops",
+      "generic": "Domperidone",
+      "form": "Drops",
+      "typical_strengths": [
+        "10mg/ml"
+      ],
+      "max_plausible_days": 5,
+      "aliases": [
+        "Domstal Drops"
+      ]
+    },
+    {
+      "name": "Ondem Drops",
+      "generic": "Ondansetron",
+      "form": "Drops",
+      "typical_strengths": [
+        "2mg/ml"
+      ],
+      "max_plausible_days": 3,
+      "aliases": [
+        "Emeset Drops"
+      ]
+    }
+  ]
+}

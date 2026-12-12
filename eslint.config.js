@@ -21,7 +21,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/app/**/*', 'src/workspaces/prescriptions/RxContext.tsx'],
+    files: ['src/app/**/*'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

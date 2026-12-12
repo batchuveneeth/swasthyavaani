@@ -21,6 +21,10 @@ export interface RecognitionCallbacks {
  */
 export type SpeakResult = 'spoken' | 'skipped' | 'blocked'
 
+export interface SpeakOptions {
+  rate?: number
+}
+
 /**
  * Thin boundary around browser speech APIs, so the app logic and tests never touch
  * SpeechRecognition / speechSynthesis directly (see DECISIONS D-011).
@@ -30,8 +34,10 @@ export interface SpeechAdapter {
   startRecognition(lang: SpeechLang, callbacks: RecognitionCallbacks): void
   stopRecognition(): void
   /** Never rejects. */
-  speak(sentence: string, lang: SpeechLang): Promise<SpeakResult>
+  speak(sentence: string, lang: SpeechLang, options?: SpeakOptions): Promise<SpeakResult>
   cancelSpeech(): void
+  pauseSpeech?(): void
+  resumeSpeech?(): void
   /** Whether a voice for this language exists (waits briefly for voices to load). */
   hasVoice(lang: SpeechLang): Promise<boolean>
   /** Notifies when the browser's voice list changes (voices can load late). Returns an unsubscribe. */
