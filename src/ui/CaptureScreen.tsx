@@ -41,6 +41,8 @@ export function CaptureScreen({
   const [busy, setBusy] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [cameraOpen, setCameraOpen] = useState(false)
+  /** "Upload" was said: browsers open the photo picker only after a touch, so the whole screen becomes the button. */
+  const [picking, setPicking] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -53,6 +55,21 @@ export function CaptureScreen({
   }
 
   useEffect(() => stopCamera, [])
+
+  // The picker was closed without choosing a photo
+  useEffect(() => {
+    const input = fileInputRef.current
+    const onCancel = () => setPicking(false)
+    input?.addEventListener('cancel', onCancel)
+    return () => input?.removeEventListener('cancel', onCancel)
+  }, [])
+
+  const pickByVoice = () => {
+    stopCamera()
+    setErrorMsg(null)
+    if (navigator.userActivation?.isActive) fileInputRef.current?.click()
+    else setPicking(true)
+  }
 
   const onConsent = (given: boolean) => {
     saveStoreConsent(given)
@@ -130,6 +147,7 @@ export function CaptureScreen({
     if (!picked || picked.length === 0) return
     const next = [...files, ...Array.from(picked)]
     if (fileInputRef.current) fileInputRef.current.value = '' // allow picking the same photo again
+    setPicking(false)
     setFiles(next)
     void runPreprocess(next)
   }
@@ -164,8 +182,8 @@ export function CaptureScreen({
 
   const retakeText = retakeReasons.map((r) => t(lang, RETAKE_TEXT[r]))
 
-  const step = cameraOpen ? 'camera' : files.length > 0 ? 'ready' : consented ? 'start' : 'consent'
-  const prompt = { consent: 'rxVConsent', camera: 'rxVCamera', start: 'rxVCapture', ready: 'rxVCloud' } as const
+  const step = picking ? 'pick' : cameraOpen ? 'camera' : files.length > 0 ? 'ready' : consented ? 'start' : 'consent'
+  const prompt = { pick: 'rxVPick', consent: 'rxVConsent', camera: 'rxVCamera', start: 'rxVCapture', ready: 'rxVCloud' } as const
   // While busy the key stays the same, so "Reading your prescription" is not cut off
   const [spokenStep, setSpokenStep] = useState<string>(step)
   const nextStep = busy ? spokenStep : `${step}:${files.length}:${errorMsg ?? ''}`
@@ -184,6 +202,18 @@ export function CaptureScreen({
         return true
       }
       const cmd = interpretCaptureCommand(text)
+      if (step === 'pick') {
+        if (cmd === 'close') setPicking(false)
+        else if (cmd === 'photo') {
+          setPicking(false)
+          void openCamera()
+        } else return false
+        return true
+      }
+      if (cmd === 'upload') {
+        pickByVoice()
+        return true
+      }
       if (step === 'ready') {
         if (cmd === 'again') {
           onResetPages()
@@ -205,7 +235,7 @@ export function CaptureScreen({
 
   return (
     <section className="screen" data-testid="rx-capture-screen">
-      {!busy && <BackButton lang={lang} onBack={step === 'camera' ? stopCamera : step === 'ready' ? onResetPages : onLeave} />}
+      {!busy && <BackButton lang={lang} onBack={step === 'pick' ? () => setPicking(false) : step === 'camera' ? stopCamera : step === 'ready' ? onResetPages : onLeave} />}
       <div className="assistant">
         {voice.canSpeak && <ListenButton label={t(lang, 'listenNow')} speaking={voice.speaking} onClick={() => voice.convo?.replay()} />}
         <h2 className="screen-title">{t(lang, 'rxCaptureTitle')}</h2>
@@ -222,6 +252,21 @@ export function CaptureScreen({
         onChange={(e) => onFilesPicked(e.target.files)}
         data-testid="rx-file-input"
       />
+
+      {picking && (
+        <button
+          type="button"
+          className="pick-overlay"
+          onClick={() => {
+            voice.convo?.stop()
+            fileInputRef.current?.click()
+          }}
+          data-testid="rx-pick-overlay"
+        >
+          <Image size={72} aria-hidden="true" />
+          <span>{t(lang, 'rxVPick')}</span>
+        </button>
+      )}
 
       {errorMsg && (
         <div className="notice notice-error" role="alert" data-testid="rx-error">

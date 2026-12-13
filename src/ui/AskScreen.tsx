@@ -3,7 +3,7 @@ import { Send, ShieldCheck } from 'lucide-react'
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { askPrescriptionRemote } from '../prescription/api'
-import { answerFromPrescription, type RxAnswer } from '../prescription/questions'
+import { answerFromPrescription, spokenPieces, type RxAnswer } from '../prescription/questions'
 import type { ConfirmedPrescription } from '../prescription/types'
 import { interpretReviewAnswer } from '../prescription/voiceCommands'
 import { Call108, ListenButton } from './components'
@@ -17,13 +17,27 @@ interface Exchange {
 const SAMPLES = ['rxAskWhen', 'rxAskFood', 'rxAskDays', 'rxAskFor'] as const
 
 /** Ask about a saved prescription by voice or text. Answers come from the prescription first, Gemini only if allowed. */
-export function AskScreen({ lang, rx, voice, onDone }: { lang: Lang; rx: ConfirmedPrescription; voice: RxVoice; onDone: () => void }) {
-  const [log, setLog] = useState<Exchange[]>([])
+export function AskScreen({
+  lang,
+  rx,
+  voice,
+  firstQuestion = null,
+  onDone,
+}: {
+  lang: Lang
+  rx: ConfirmedPrescription
+  voice: RxVoice
+  /** Already asked aloud on the previous screen. */
+  firstQuestion?: string | null
+  onDone: () => void
+}) {
+  const [firstAnswer] = useState(() => (firstQuestion ? answerFromPrescription(firstQuestion, rx, lang) : null))
+  const [log, setLog] = useState<Exchange[]>(() => (firstQuestion && firstAnswer ? [{ question: firstQuestion, answer: firstAnswer }] : []))
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
   const [cloud, setCloud] = useState(false)
   /** A question that needs Gemini, waiting for the user's permission. */
-  const [waiting, setWaiting] = useState<string | null>(null)
+  const [waiting, setWaiting] = useState<string | null>(firstAnswer ? null : firstQuestion)
   const [busy, setBusy] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
   const alive = useRef(true)
@@ -78,7 +92,7 @@ export function AskScreen({ lang, rx, voice, onDone }: { lang: Lang; rx: Confirm
   }
 
   const last = log.at(-1)?.answer
-  const spoken = waiting ? [t(lang, 'rxAskConsent')] : last ? [last.text, t(lang, 'rxAskMore')] : [t(lang, 'rxAskPrompt')]
+  const spoken = waiting ? [t(lang, 'rxAskConsent')] : last ? [...spokenPieces(last.text), t(lang, 'rxAskMore')] : [t(lang, 'rxAskPrompt')]
   useVoiceStep(voice, typing || busy ? null : `${log.length}:${waiting ?? ''}`, spoken, (text) => {
     if (waiting) {
       const a = interpretReviewAnswer(text)?.kind

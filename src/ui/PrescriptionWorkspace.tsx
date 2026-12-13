@@ -63,6 +63,7 @@ export function PrescriptionWorkspace({
   const [capturedFiles, setCapturedFiles] = useState<File[]>([])
   const [library, setLibrary] = useState<ConfirmedPrescription[]>(() => loadLocalRxLibrary())
   const [confirmed, setConfirmed] = useState<ConfirmedPrescription | null>(() => library[0] ?? null)
+  const [question, setQuestion] = useState<string | null>(null)
   const [scriptedDemoActive] = useState(initialDemo)
 
   // Hydrate confirmed prescriptions from SQLite backend when available (runs only when user enters Prescriptions tab)
@@ -146,6 +147,11 @@ export function PrescriptionWorkspace({
     setConfirmed((c) => (c?.prescription_id === rx.prescription_id ? (next[0] ?? null) : c))
   }
 
+  const openAsk = (asked?: string) => {
+    setQuestion(asked ?? null)
+    setView('ask')
+  }
+
   const startNewScan = () => {
     setExtraction(null)
     setCapturedFiles([])
@@ -226,13 +232,17 @@ export function PrescriptionWorkspace({
             setConfirmed(rx)
             setView('confirmed')
           }}
+          onAsk={(rx, asked) => {
+            setConfirmed(rx)
+            openAsk(asked)
+          }}
           onDelete={handleDelete}
           onNewScan={startNewScan}
         />
       )}
 
       {view === 'ask' && confirmed && (
-        <AskScreen key={confirmed.prescription_id} lang={lang} rx={confirmed} voice={voice} onDone={onBack} />
+        <AskScreen key={confirmed.prescription_id} lang={lang} rx={confirmed} voice={voice} firstQuestion={question} onDone={onBack} />
       )}
 
       {view === 'confirmed' && confirmed && (
@@ -240,7 +250,7 @@ export function PrescriptionWorkspace({
           lang={lang}
           rx={confirmed}
           voice={voice}
-          onAsk={() => setView('ask')}
+          onAsk={openAsk}
           onReminders={() => setView('reminders')}
           onNewScan={startNewScan}
         />

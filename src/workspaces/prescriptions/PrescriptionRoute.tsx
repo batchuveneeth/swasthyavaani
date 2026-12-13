@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLang } from '../../app/LangContext'
-import { loadClientSettings } from '../../prescription/schedulerClient'
+import { isFixedText } from '../../i18n/strings'
+import { loadClientSettings, loadStoreConsent } from '../../prescription/schedulerClient'
 import { PrescriptionWorkspace } from '../../ui/PrescriptionWorkspace'
 import { VoiceController, createSpeechAdapter, type SpeechLang } from '../../speech'
 import { Conversation, IDLE, type ConversationState } from '../../speech/conversation'
@@ -14,7 +15,8 @@ export function PrescriptionRoute() {
 
   // Meal times and voice speed: the built-in defaults (the Settings screen was removed).
   const [settings] = useState(() => loadClientSettings())
-  const [controller] = useState(() => new VoiceController(createSpeechAdapter()))
+  // Prescription details go to the cloud voice only after the person agrees; until then this device reads them.
+  const [controller] = useState(() => new VoiceController(createSpeechAdapter((text) => isFixedText(text) || loadStoreConsent())))
   const [voiceAvailable, setVoiceAvailable] = useState<boolean | null>(null)
 
   const speechLang: SpeechLang = lang === 'te' ? 'te-IN' : 'en-IN'

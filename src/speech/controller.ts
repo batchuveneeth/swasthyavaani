@@ -107,9 +107,12 @@ export class VoiceController {
     try {
       const wait = VoiceController.micClosedAt + MIC_TO_SPEECH_MS - Date.now()
       if (wait > 0 && sentences.length > 0) await new Promise((resolve) => setTimeout(resolve, wait))
-      for (const sentence of sentences) {
+      for (const [i, sentence] of sentences.entries()) {
         if (token !== this.speechToken) return { finished: false, blocked: false }
-        const result = await this.adapter.speak(sentence, lang, options)
+        const next = sentences[i + 1]
+        const speaking = this.adapter.speak(sentence, lang, options)
+        if (next) this.adapter.prepare?.(next, lang)
+        const result = await speaking
         if (result === 'blocked') return { finished: false, blocked: token === this.speechToken }
         if (result === 'spoken') this.spokenAt = Date.now()
       }

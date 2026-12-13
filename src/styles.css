@@ -4032,3 +4032,23 @@ html[data-reduced-motion='true'] *::after {
   background: var(--primary-50);
   font-size: 1.1rem;
 }
+
+/* "Upload" by voice: one touch anywhere opens the photos */
+.pick-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px;
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.5;
+}

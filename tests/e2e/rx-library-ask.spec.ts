@@ -145,7 +145,7 @@ test('questions: when Gemini is down the user is told to ask the doctor', async 
 })
 
 test('prescription: when sound is blocked the screen says so', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('swasthyavaani.rx_consent.v1', 'test'))
+  await page.addInitScript(() => localStorage.setItem('swasthyavaani.rx_consent.v2', 'test'))
   await page.addInitScript(() => {
     ;(window as Window & { __SV_FAKE_SPEECH__?: unknown }).__SV_FAKE_SPEECH__ = { supported: true, voice: true, blockSpeech: true }
   })
@@ -159,4 +159,22 @@ test('saved prescription: says what each medicine is for and reads the written p
   await expect(page.getByTestId('med-use-0')).toContainText('జ్వరం')
   await expect(page.getByTestId('med-use-1')).toContainText('ఎసిడిటీ')
   await expect(page.getByTestId('rx-summary')).toContainText(/డాక్టర్/)
+})
+
+test('questions: asked directly on an opened prescription are answered, not refused', async ({ page }) => {
+  await boot(page, { supported: true, voice: true, results: [{ final: 'అవును' }, { final: 'అవును' }, { final: 'ఈ మందులు ఎప్పుడు వేసుకోవాలి' }] })
+  await openSampleRx(page)
+  await expect(page.getByTestId('rx-answer-0')).toContainText('Paracetamol')
+})
+
+test('upload by voice: one touch anywhere opens the photo picker', async ({ page }) => {
+  await mockPreprocess(page)
+  await page.addInitScript(() => Object.defineProperty(navigator, 'userActivation', { value: { isActive: false, hasBeenActive: true } }))
+  await boot(page, { supported: true, voice: true, results: [{ final: 'అప్‌లోడ్' }] })
+  await page.getByTestId('start-rx').click()
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByTestId('rx-pick-overlay').click()
+  await (await chooser).setFiles(png)
+  await expect(page.getByTestId('rx-extract-btn')).toBeEnabled()
+  await expect(page.getByTestId('rx-pick-overlay')).toHaveCount(0)
 })

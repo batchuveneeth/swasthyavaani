@@ -71,8 +71,8 @@ const UI = {
   rxAskEmergency: { te: 'ఇది అత్యవసరం కావచ్చు. వెంటనే 108కి కాల్ చేయండి.', en: 'This may be an emergency. Call 108 now.' },
   rxAskFailed: { te: 'ఇప్పుడు సమాధానం దొరకలేదు. మళ్లీ అడగండి, లేదా మీ డాక్టర్‌ను అడగండి.', en: 'I could not get an answer now. Try again, or ask your doctor.' },
   rxAskConsent: { te: 'దీనికి Google Gemini సహాయం కావాలి. మీ ప్రశ్న, మందుల వివరాలు మాత్రమే పంపుతాము; పేరు, ఫోటో పంపము. పంపమంటారా?', en: 'I need Google Gemini for this. Only your question and the medicine details are sent, not your name or photo. May I send them?' },
-  rxConsentStore: { te: 'నా చీటీ ఫోటో, మందుల వివరాలు ఈ యాప్‌లో భద్రపరచడానికి ఒప్పుకుంటున్నాను. ఎప్పుడైనా తొలగించవచ్చు.', en: 'I agree to keep my prescription photo and medicine details in this app. I can delete them any time.' },
-  rxVConsent: { te: 'మీ చీటీ ఫోటోను, మందుల వివరాలను ఈ యాప్‌లో భద్రపరచమంటారా? ఎప్పుడైనా తొలగించవచ్చు. "అవును" లేదా "కాదు" అనండి.', en: 'May I keep your prescription photo and medicine details in this app? You can delete them any time. Say "yes" or "no".' },
+  rxConsentStore: { te: 'నా చీటీ ఫోటో, మందుల వివరాలు ఈ యాప్‌లో భద్రపరచడానికి, చదివి వినిపించేందుకు చీటీలోని వివరాలను Sarvam AIకి పంపడానికి ఒప్పుకుంటున్నాను. ఎప్పుడైనా తొలగించవచ్చు.', en: 'I agree to keep my prescription photo and medicine details in this app, and to send the prescription text to Sarvam AI so it can be read aloud. I can delete what is saved here any time.' },
+  rxVConsent: { te: 'మీ చీటీ ఫోటోను, మందుల వివరాలను ఈ యాప్‌లో భద్రపరచమంటారా? చదివి వినిపించేందుకు చీటీలోని వివరాలు సర్వం ఏఐకి వెళ్తాయి. ఎప్పుడైనా తొలగించవచ్చు. "అవును" లేదా "కాదు" అనండి.', en: 'May I keep your prescription photo and medicine details in this app? To read it aloud, the prescription text goes to Sarvam AI. You can delete them any time. Say "yes" or "no".' },
   rxConsentNeeded: { te: 'సరే. మీరు ఒప్పుకుంటేనే చీటీ చదవగలను.', en: 'All right. I can read a prescription only if you agree.' },
   rxStoredNote: { te: 'ఫోటోలు తాళం వేసి (encrypted) భద్రపరచాం. తొలగిస్తే ఫోటో, మందులు, రిమైండర్లు అన్నీ పోతాయి.', en: 'Photos are stored encrypted. Deleting removes the photo, medicines and reminders.' },
   rxLibraryTitle: { te: 'నా చీటీలు', en: 'My prescriptions' },
@@ -162,7 +162,8 @@ const UI = {
   rxFFood: { te: 'భోజనం', en: 'Food' },
   rxFDays: { te: 'ఎన్ని రోజులు', en: 'Days' },
   rxFInstr: { te: 'సూచనలు', en: 'Instructions' },
-  rxVCapture: { te: 'చీటీని ఫోటో తీయడానికి "ఫోటో" అనండి. ఫోన్‌లో ఉన్న ఫోటో కావాలంటే రెండో బటన్ నొక్కండి.', en: 'Say "photo" to take a photo of your prescription. To use one from your phone, tap the second button.' },
+  rxVCapture: { te: 'చీటీని ఫోటో తీయడానికి "ఫోటో" అనండి. ఫోన్‌లో ఉన్న ఫోటో కావాలంటే "అప్‌లోడ్" అనండి.', en: 'Say "photo" to take a photo of your prescription. To use one from your phone, say "upload".' },
+  rxVPick: { te: 'ఫోటోలు తెరవడానికి స్క్రీన్‌పై ఒక్కసారి నొక్కండి.', en: 'Tap the screen once to open your photos.' },
   rxVCamera: { te: 'చీటీ మొత్తం కనపడేలా పెట్టి, "తీయండి" అనండి.', en: 'Hold the whole prescription in view and say "take".' },
   rxVCloud: { te: 'ఫోటోను Google Gemini కి పంపి చదివించమంటారా? "అవును" లేదా "కాదు" అనండి. ఫోటో మళ్లీ తీయాలంటే "మళ్లీ" అనండి.', en: 'May I send the photo to Google Gemini to read it? Say "yes" or "no". Say "again" to retake the photo.' },
   rxVReading: { te: 'చీటీ చదువుతున్నాను. కొంచెం ఆగండి.', en: 'Reading your prescription. Please wait.' },
@@ -185,6 +186,10 @@ const UI = {
 } satisfies Record<string, Dict>
 
 export type UiKey = keyof typeof UI
+
+const FIXED_TEXTS = new Set(Object.values(UI).flatMap((d) => [d.te, d.en]))
+/** The app's own wording, with nothing personal in it. */
+export const isFixedText = (text: string) => FIXED_TEXTS.has(text) && !text.includes('{')
 
 export function t(lang: Lang, key: UiKey, params: Record<string, string | number> = {}): string {
   return UI[key][lang].replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`))

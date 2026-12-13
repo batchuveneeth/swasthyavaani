@@ -47,20 +47,39 @@ const AUTOPLAY_START_MS = 650
 /** A sentence that has not started by now was dropped by the browser (common after audio devices change). */
 const START_MS = { local: 1500, remote: 4000 }
 const RETRY_PAUSE_MS = 200
+/** How long to wait for the server's voice before the device speaks instead. */
+const SERVER_VOICE_MS = 7000
+const HEALTH_MS = 2000
+/** After a failure, use the device voice for this long, so people do not wait before every sentence. */
+const SERVER_PAUSE_MS = 60_000
+const AUDIO_CACHE_SIZE = 60
+
+interface ServerVoice {
+  available: boolean
+  preferred: boolean
+}
+const NO_SERVER_VOICE: ServerVoice = { available: false, preferred: false }
 
 /** Real adapter over SpeechRecognition / webkitSpeechRecognition, speechSynthesis, and optional server TTS fallback. */
 export class WebSpeechAdapter implements SpeechAdapter {
   readonly recognitionSupported = recognitionCtor() !== undefined
   private recognition: BrowserRecognition | null = null
-  private serverTtsAvailable: boolean | null = null
-  private serverTtsPromise: Promise<boolean> | null = null
-  private ttsAbort: AbortController | null = null
+  private serverVoice: ServerVoice | null = null
+  private serverVoicePromise: Promise<ServerVoice> | null = null
+  private serverRetryAt = 0
+  private readonly audioCache = new Map<string, Promise<Blob | null>>()
   private currentAudio: HTMLAudioElement | null = null
   private finishAudio: ((res: SpeakResult) => void) | null = null
   /** Kept here because Chrome forgets an utterance nobody holds on to, and then never reports its end. */
   private utterance: SpeechSynthesisUtterance | null = null
   private finishUtterance: ((res: SpeakResult) => void) | null = null
   private speechGen = 0
+  private readonly maySendToServer: (sentence: string) => boolean
+
+  /** maySendToServer: false keeps a sentence on the device (for example, medicine details without consent). */
+  constructor(maySendToServer: (sentence: string) => boolean = () => true) {
+    this.maySendToServer = maySendToServer
+  }
 
   startRecognition(lang: SpeechLang, cb: RecognitionCallbacks): void {
     const Ctor = recognitionCtor()
@@ -133,25 +152,25 @@ export class WebSpeechAdapter implements SpeechAdapter {
     return exact.find((v) => v.localService) ?? exact[0] ?? all.find((v) => norm(v).startsWith(prefix))
   }
 
-  private async checkServerTts(): Promise<boolean> {
-    if (this.serverTtsAvailable !== null) return this.serverTtsAvailable
-    if (typeof window === 'undefined' || typeof Audio === 'undefined' || !synth()) {
-      return false
-    }
-    if (!this.serverTtsPromise) {
-      this.serverTtsPromise = fetch('/api/health')
-        .then((res) => (res.ok ? (res.json() as Promise<{ flags?: { server_tts_enabled?: boolean } }>) : null))
-        .then((data) => {
-          const enabled = data?.flags?.server_tts_enabled === true
-          this.serverTtsAvailable = enabled
-          return enabled
-        })
-        .catch(() => {
-          this.serverTtsPromise = null
-          return false
-        })
-    }
-    return this.serverTtsPromise
+  /** Whether the server can speak, and whether its voice should be used before the device's own. */
+  private async checkServerTts(): Promise<ServerVoice> {
+    if (this.serverVoice) return this.serverVoice
+    if (typeof window === 'undefined' || typeof Audio === 'undefined' || !synth()) return NO_SERVER_VOICE
+    this.serverVoicePromise ??= fetch('/api/health', { signal: AbortSignal.timeout(HEALTH_MS) })
+      .then((res) => (res.ok ? (res.json() as Promise<{ flags?: Record<string, unknown> }>) : null))
+      .then((data) => {
+        if (!data) return NO_SERVER_VOICE
+        this.serverVoice = {
+          available: data.flags?.server_tts_enabled === true,
+          preferred: data.flags?.server_tts_preferred === true,
+        }
+        return this.serverVoice
+      })
+      .catch(() => NO_SERVER_VOICE)
+      .finally(() => {
+        this.serverVoicePromise = null
+      })
+    return this.serverVoicePromise
   }
 
   async hasVoice(lang: SpeechLang): Promise<boolean> {
@@ -172,7 +191,7 @@ export class WebSpeechAdapter implements SpeechAdapter {
       })
     }
     if (this.pickVoice(lang) !== undefined) return true
-    return this.checkServerTts()
+    return (await this.checkServerTts()).available
   }
 
   subscribeVoices(onChange: () => void): () => void {
@@ -267,65 +286,66 @@ export class WebSpeechAdapter implements SpeechAdapter {
     })
   }
 
-  private async speakViaServer(sentence: string, lang: SpeechLang, options?: SpeakOptions): Promise<SpeakResult> {
-    this.stopServerAudio()
-    const ac = new AbortController()
-    this.ttsAbort = ac
-    let blobUrl: string | null = null
-    try {
-      const res = await fetch('/api/tts/speak', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: sentence,
-          lang: lang.startsWith('te') ? 'te' : 'en',
-        }),
-        signal: ac.signal,
+  /** Audio for a sentence from the server, or null on any failure. Kept so repeats are instant and free. */
+  private serverAudio(sentence: string, lang: SpeechLang): Promise<Blob | null> {
+    const key = `${lang}:${sentence}`
+    const cached = this.audioCache.get(key)
+    if (cached) return cached
+    const request = fetch('/api/tts/speak', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: sentence, lang: lang.startsWith('te') ? 'te' : 'en' }),
+      signal: AbortSignal.timeout(SERVER_VOICE_MS),
+    })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => (blob && blob.size > 0 ? blob : null))
+      .catch(() => null)
+      .then((blob) => {
+        if (!blob) this.audioCache.delete(key)
+        return blob
       })
-      if (!res.ok || ac.signal.aborted) return 'skipped'
-      const blob = await res.blob()
-      if (ac.signal.aborted || blob.size === 0) return 'skipped'
-      blobUrl = URL.createObjectURL(blob)
-      const audio = new Audio(blobUrl)
-      audio.playbackRate = options?.rate ?? 0.9
-      this.currentAudio = audio
+    this.audioCache.set(key, request)
+    const oldest = this.audioCache.keys().next().value
+    if (this.audioCache.size > AUDIO_CACHE_SIZE && oldest !== undefined) this.audioCache.delete(oldest)
+    return request
+  }
 
-      return await new Promise<SpeakResult>((resolve) => {
-        let settled = false
-        const cleanup = (outcome: SpeakResult) => {
-          if (settled) return
-          settled = true
-          this.finishAudio = null
-          if (this.currentAudio === audio) this.currentAudio = null
-          audio.onended = null
-          audio.onerror = null
-          if (blobUrl) {
-            URL.revokeObjectURL(blobUrl)
-            blobUrl = null
-          }
-          resolve(outcome)
-        }
-        this.finishAudio = cleanup
-        audio.onended = () => cleanup('spoken')
-        audio.onerror = () => cleanup('skipped')
-        void audio.play().catch((err: unknown) => {
-          const name = err instanceof DOMException ? err.name : ''
-          cleanup(name === 'NotAllowedError' ? 'blocked' : 'skipped')
-        })
-      })
-    } catch {
-      if (blobUrl) URL.revokeObjectURL(blobUrl)
-      return 'skipped'
-    } finally {
-      if (this.ttsAbort === ac) this.ttsAbort = null
+  private async speakViaServer(sentence: string, lang: SpeechLang, options?: SpeakOptions): Promise<SpeakResult | 'failed'> {
+    this.stopServerAudio()
+    const gen = this.speechGen
+    const blob = await this.serverAudio(sentence, lang)
+    if (gen !== this.speechGen) return 'skipped'
+    if (!blob) {
+      console.warn('[SwasthyaVaani] server voice failed; using the device voice for a while')
+      this.serverRetryAt = Date.now() + SERVER_PAUSE_MS
+      return 'failed'
     }
+    const blobUrl = URL.createObjectURL(blob)
+    const audio = new Audio(blobUrl)
+    audio.playbackRate = options?.rate ?? 0.9
+    this.currentAudio = audio
+    return new Promise((resolve) => {
+      let settled = false
+      const finish = (outcome: SpeakResult | 'failed') => {
+        if (settled) return
+        settled = true
+        if (this.finishAudio === finish) this.finishAudio = null
+        if (this.currentAudio === audio) this.currentAudio = null
+        audio.onended = null
+        audio.onerror = null
+        URL.revokeObjectURL(blobUrl)
+        resolve(outcome)
+      }
+      this.finishAudio = finish
+      audio.onended = () => finish('spoken')
+      audio.onerror = () => finish('failed')
+      void audio.play().catch((err: unknown) => {
+        finish(err instanceof DOMException && err.name === 'NotAllowedError' ? 'blocked' : 'failed')
+      })
+    })
   }
 
   private stopServerAudio(): void {
-    if (this.ttsAbort) {
-      this.ttsAbort.abort()
-      this.ttsAbort = null
-    }
     if (this.currentAudio) {
       try {
         this.currentAudio.pause()
@@ -342,16 +362,36 @@ export class WebSpeechAdapter implements SpeechAdapter {
     }
   }
 
+  private serverReady(sentence: string): boolean {
+    return Date.now() >= this.serverRetryAt && this.maySendToServer(sentence)
+  }
+
+  prepare(sentence: string, lang: SpeechLang): void {
+    if (this.serverVoice?.preferred && this.serverReady(sentence)) void this.serverAudio(sentence, lang)
+  }
+
   async speak(sentence: string, lang: SpeechLang, options?: SpeakOptions): Promise<SpeakResult> {
     if (!sentence.trim()) return 'skipped'
+    const gen = this.speechGen
+    const server = await this.checkServerTts()
+    if (gen !== this.speechGen) return 'skipped'
+    let triedServer = false
+    if (server.preferred && this.serverReady(sentence)) {
+      triedServer = true
+      const res = await this.speakViaServer(sentence, lang, options)
+      if (res !== 'failed') return res
+      if (gen !== this.speechGen) return 'skipped'
+    }
     const s = synth()
     const voice = this.pickVoice(lang)
     if (s && voice) {
       const res = await this.speakViaBrowser(s, voice, sentence, lang, options)
       if (res === 'spoken' || res === 'blocked') return res
+      if (gen !== this.speechGen) return 'skipped'
     }
-    if (await this.checkServerTts()) {
-      return this.speakViaServer(sentence, lang, options)
+    if (server.available && !triedServer && this.maySendToServer(sentence)) {
+      const res = await this.speakViaServer(sentence, lang, options)
+      return res === 'failed' ? 'skipped' : res
     }
     return 'skipped'
   }
