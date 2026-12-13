@@ -30,7 +30,6 @@ from app.db.models import (
     ReaderMetric,
     Reminder,
     UserSettings,
-    VoiceWebhookEvent,
 )
 from app.db.session import create_session_factory, db_session_dep
 from app.parser.rules import MedicineCatalog
@@ -44,16 +43,6 @@ from app.security.crypto import EncryptedImageStore
 from app.triage_ai.router import build_triage_router, service_from_settings
 from app.triage_ai.service import TriageAiService
 from app.vision.preprocessor import ProcessedPage, UploadValidationError, preprocess_page, validate_and_rasterize
-from app.voice.edesy_webhook import (
-    WebhookSignatureError,
-    event_storage_id,
-    parse_edesy_webhook_event,
-    patient_from_event,
-    summarize_edesy_event,
-    verify_edesy_webhook_bearer,
-    verify_edesy_webhook_signature,
-)
-from app.voice.guidance import build_voice_guidance
 from app.whatsapp.cloud import (
     WhatsAppWebhookError,
     iter_inbound_messages,
@@ -120,10 +109,6 @@ class TtsSpeakPayload(BaseModel):
     lang: str = Field(default="te", pattern="^(te|en)$")
 
 
-class VoiceTriagePayload(BaseModel):
-    lang: str = Field(default="te", pattern="^(te|en)$")
-    transcript: str = Field(min_length=1, max_length=2000)
-    patient: str = Field(default="self", pattern="^(self|child|elderly|pregnant)$")
 
 
 
@@ -292,175 +277,6 @@ def create_app(
                 "server_tts_preferred": cfg.sarvam_active,
             },
             "vapid_public_key": cfg.vapid_public_key,
-        }
-
-    def _persist_voice_webhook(db: Session, event: dict[str, Any], summary: dict[str, Any], raw: bytes) -> str:
-        row_id = event_storage_id(event, summary)
-        existing = db.get(VoiceWebhookEvent, row_id)
-        if existing is not None:
-            return row_id
-        agent_raw = summary.get("agent_id")
-        agent_id = int(agent_raw) if isinstance(agent_raw, int) else None
-        if agent_id is None and isinstance(agent_raw, str) and agent_raw.isdigit():
-            agent_id = int(agent_raw)
-        row = VoiceWebhookEvent(
-            id=row_id,
-            external_event_id=str(summary.get("event_id")) if summary.get("event_id") else None,
-            event_type=str(summary.get("type") or "unknown"),
-            agent_id=agent_id,
-            conversation_id=(
-                str(summary["conversation_id"]) if summary.get("conversation_id") is not None else None
-            ),
-            disposition=str(summary["disposition"]) if summary.get("disposition") else None,
-            duration_seconds=summary.get("call_duration")
-            if isinstance(summary.get("call_duration"), int)
-            else None,
-            transcript=summary.get("transcript") if isinstance(summary.get("transcript"), str) else None,
-            summary=summary.get("summary") if isinstance(summary.get("summary"), str) else None,
-            payload_json=raw.decode("utf-8", errors="replace"),
-        )
-        db.add(row)
-        db.commit()
-        return row_id
-
-    @app.post("/api/webhooks/edesy")
-    async def edesy_voice_webhook(
-        request: Request,
-        db: Session = Depends(get_db),
-        x_webhook_signature: str | None = Header(default=None, alias="X-Webhook-Signature"),
-        authorization: str | None = Header(default=None),
-    ) -> dict[str, Any]:
-        if not cfg.edesy_webhook_secret and not cfg.edesy_webhook_bearer and not cfg.edesy_webhook_allow_unsigned:
-            raise HTTPException(
-                status_code=503,
-                detail="Set EDESY_WEBHOOK_SECRET, EDESY_WEBHOOK_BEARER, or EDESY_WEBHOOK_ALLOW_UNSIGNED.",
-            )
-        raw = await request.body()
-        authenticated = False
-        try:
-            if cfg.edesy_webhook_bearer and authorization:
-                verify_edesy_webhook_bearer(authorization, cfg.edesy_webhook_bearer)
-                authenticated = True
-            elif cfg.edesy_webhook_secret and x_webhook_signature:
-                verify_edesy_webhook_signature(
-                    raw,
-                    x_webhook_signature,
-                    cfg.edesy_webhook_secret,
-                    tolerance_seconds=cfg.edesy_webhook_tolerance_seconds,
-                )
-                authenticated = True
-            elif cfg.edesy_webhook_allow_unsigned and not authorization and not x_webhook_signature:
-                authenticated = True
-            if not authenticated:
-                raise WebhookSignatureError("Missing Authorization or X-Webhook-Signature header")
-            event = parse_edesy_webhook_event(raw)
-        except WebhookSignatureError as exc:
-            raise HTTPException(status_code=401, detail=str(exc)) from exc
-
-        summary = summarize_edesy_event(event)
-        stored_id = _persist_voice_webhook(db, event, summary, raw)
-        log.info(
-            "edesy webhook stored=%s type=%s agent=%s",
-            stored_id,
-            summary.get("type"),
-            summary.get("agent_id"),
-        )
-        return {"ok": True, "stored_id": stored_id, **summary}
-
-    @app.get("/api/voice/call-events")
-    def list_voice_call_events(
-        db: Session = Depends(get_db),
-        agent_id: int | None = Query(default=None),
-        limit: int = Query(default=20, ge=1, le=100),
-    ) -> dict[str, Any]:
-        q = select(VoiceWebhookEvent).order_by(VoiceWebhookEvent.created_at.desc()).limit(limit)
-        if agent_id is not None:
-            q = q.where(VoiceWebhookEvent.agent_id == agent_id)
-        rows = db.execute(q).scalars().all()
-        return {
-            "events": [
-                {
-                    "id": r.id,
-                    "event_type": r.event_type,
-                    "agent_id": r.agent_id,
-                    "conversation_id": r.conversation_id,
-                    "disposition": r.disposition,
-                    "duration_seconds": r.duration_seconds,
-                    "transcript": r.transcript,
-                    "summary": r.summary,
-                    "created_at": r.created_at.isoformat(),
-                }
-                for r in rows
-            ],
-            "count": len(rows),
-        }
-
-    @app.get("/api/voice/call-events/{event_id}")
-    def get_voice_call_event(event_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
-        row = db.get(VoiceWebhookEvent, event_id)
-        if row is None:
-            raise HTTPException(status_code=404, detail="Event not found")
-        return {
-            "id": row.id,
-            "event_type": row.event_type,
-            "agent_id": row.agent_id,
-            "conversation_id": row.conversation_id,
-            "disposition": row.disposition,
-            "duration_seconds": row.duration_seconds,
-            "transcript": row.transcript,
-            "summary": row.summary,
-            "created_at": row.created_at.isoformat(),
-            "payload": json.loads(row.payload_json),
-        }
-
-    @app.post("/api/voice/call-events/{event_id}/guidance")
-    def guidance_for_stored_call(event_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
-        row = db.get(VoiceWebhookEvent, event_id)
-        if row is None:
-            raise HTTPException(status_code=404, detail="Event not found")
-        if not row.transcript:
-            raise HTTPException(status_code=400, detail="No transcript on this event")
-        event = json.loads(row.payload_json)
-        return build_voice_guidance(
-            cfg,
-            transcript=row.transcript,
-            patient=patient_from_event(event if isinstance(event, dict) else {}),
-            lang="te",
-            triage_ai=triage_ai,
-        )
-
-    @app.post("/api/voice/triage")
-    def voice_triage(payload: VoiceTriagePayload) -> dict[str, Any]:
-        log.info(
-            "voice/triage tool hit patient=%s transcript_chars=%s",
-            payload.patient,
-            len(payload.transcript),
-        )
-        return build_voice_guidance(
-            cfg,
-            transcript=payload.transcript,
-            patient=payload.patient,
-            lang=payload.lang,
-            triage_ai=triage_ai,
-        )
-
-    @app.get("/api/voice/demo-status")
-    def voice_demo_status(db: Session = Depends(get_db)) -> dict[str, Any]:
-        ai, ai_reason = service_from_settings(cfg)
-        recent = (
-            db.execute(select(VoiceWebhookEvent).order_by(VoiceWebhookEvent.created_at.desc()).limit(3)).scalars().all()
-        )
-        return {
-            "ready": bool(cfg.edesy_webhook_bearer or cfg.edesy_webhook_secret or cfg.edesy_webhook_allow_unsigned),
-            "webhook_path": "/api/webhooks/edesy",
-            "triage_tool_path": "/api/voice/triage",
-            "auth": {
-                "bearer_configured": bool(cfg.edesy_webhook_bearer),
-                "hmac_configured": bool(cfg.edesy_webhook_secret),
-                "allow_unsigned_agent_webhook": cfg.edesy_webhook_allow_unsigned,
-            },
-            "triage_ai": {"enabled": ai is not None, "reason_if_off": ai_reason or None},
-            "recent_call_events": len(recent),
         }
 
     @app.get("/api/webhooks/whatsapp")

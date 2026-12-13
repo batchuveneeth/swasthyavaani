@@ -87,4 +87,4 @@ def test_whatsapp_inbound_sends_triage_reply(tmp_path: Path) -> None:
             send_mock.assert_awaited_once()
             kwargs = send_mock.await_args.kwargs
             assert kwargs["to_wa_id"] == "919876543210"
-            assert "jwaram" in kwargs["body"].lower() or "Prototype" in kwargs["body"]
+            assert "doctor" in kwargs["body"].lower() or "డాక్టర్" in kwargs["body"]

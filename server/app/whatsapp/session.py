@@ -8,30 +8,39 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Medicine, Prescription
+from app.parser.rules import MedicineCatalog
+from app.whatsapp.display import (
+    clean_display_name,
+    detect_reply_lang,
+    format_full_summary,
+    format_medicine_block,
+    format_medicine_list_answer,
+    format_medicine_list_from_db,
+)
 
 ASK_DOCTOR = re.compile(
     r"(doctor|dr\.?|డాక్టర్|వైద్యుడు)",
     re.I,
 )
 ASK_CLINIC = re.compile(
-    r"(clinic|hospital|ఆసుపత్రి|క్లినిక్|voopiri|voopiri)",
+    r"(clinic|hospital|ఆసుపత్రి|క్లినిక్|center|centre)",
     re.I,
 )
 ASK_MED_LIST = re.compile(
-    r"(medicine|meds?|drugs?|tablets?|pills?|గులిక|మందు|మందులు|mandu|mandulu|"
-    r"medicine\s*name|పేరు|ఏ\s*మందు|what.*(medicine|drug)|list)",
+    r"(medicine\s*names?|meds?|drugs?|tablets?|pills?|list\s*of|what.*(medicine|med|drug)|"
+    r"గులిక|మందు|మందులు|mandu|mandulu|medicine\s*name|పేరు|ఏ\s*మందు)",
     re.I,
 )
 ASK_DOSE = re.compile(
-    r"(dose|dosage|how\s*much|ఎంత|డోస్|మోతాదు)",
+    r"(dose|dosage|how\s*much|how\s*to\s*take|ఎంత|డోస్|మోతాదు)",
     re.I,
 )
 ASK_FREQ = re.compile(
-    r"(frequency|how\s*often|ఎన్ని\s*సార్లు|ఫ్రీక్వెన్సీ|రోజుకి)",
+    r"(frequency|how\s*often|when\s*to\s*take|ఎన్ని\s*సార్లు|ఫ్రీక్వెన్సీ|రోజుకి|ఎప్పుడు)",
     re.I,
 )
 ASK_RECAP = re.compile(
-    r"(summary|recap|repeat|మళ్లీ|సారాంశం|చిట్టీ|prescription|ప్రిస్క్రిప్షన్|చదవు|read\s*again)",
+    r"(summary|recap|repeat|full\s*details|మళ్లీ|సారాంశం|చిట్టీ|prescription|ప్రిస్క్రిప్షన్)",
     re.I,
 )
 SYMPTOM_TRIAGE = re.compile(
@@ -61,11 +70,6 @@ def get_session(wa_id: str) -> WhatsAppUserSession:
     return row
 
 
-def clear_prescription_context(sess: WhatsAppUserSession) -> None:
-    sess.prescription_id = None
-    sess.last_summary_te = ""
-
-
 def _load_rx(db: Session, rx_id: str) -> tuple[Prescription | None, list[Medicine]]:
     rx = db.get(Prescription, rx_id)
     if rx is None:
@@ -74,110 +78,111 @@ def _load_rx(db: Session, rx_id: str) -> tuple[Prescription | None, list[Medicin
     return rx, meds
 
 
-def format_medicine_lines(meds: list[Medicine]) -> list[str]:
-    lines: list[str] = []
-    for med in meds:
-        if not med.name or med.name == "UNREADABLE":
-            continue
-        part = f"• {med.name}"
-        if med.strength and med.strength != "UNREADABLE":
-            part += f" ({med.strength})"
-        if med.dose and med.dose != "UNREADABLE":
-            part += f" — డోస్: {med.dose}"
-        if med.frequency_raw and med.frequency_raw != "UNREADABLE":
-            part += f", {med.frequency_raw}"
-        lines.append(part)
-    return lines
-
-
-def format_full_prescription_te(db: Session, rx_id: str) -> str:
-    rx, meds = _load_rx(db, rx_id)
-    if rx is None:
-        return "ఈ ప్రిస్క్రిప్షన్ సెషన్ కాలిసింది. కొత్త PDF/ఫోటో పంపండి."
-    lines = [f"ప్రిస్క్రిప్షన్ {rx_id}:"]
-    if rx.doctor and rx.doctor != "UNREADABLE":
-        lines.append(f"డాక్టర్: {rx.doctor}")
-    if rx.clinic:
-        lines.append(f"క్లినిక్: {rx.clinic}")
-    if rx.patient_name:
-        lines.append(f"రోగి: {rx.patient_name}")
-    if rx.diagnosis:
-        lines.append(f"గుర్తింపు: {rx.diagnosis}")
-    med_lines = format_medicine_lines(meds)
-    if med_lines:
-        lines.append("\nమందులు:")
-        lines.extend(med_lines)
-    else:
-        lines.append("\nమందు పేర్లు చదవలేకపోయాము (ఫోటో స్పష్టంగా లేదు). మళ్లీ పంపండి.")
-    lines.append("\n(నిర్ధారణ కాదు — డాక్టర్‌ని అడగండి.)")
-    return "\n".join(lines)
-
-
-def _match_medicine_in_question(meds: list[Medicine], question: str) -> Medicine | None:
+def _match_medicine_in_question(meds: list[Medicine], question: str, catalog: MedicineCatalog | None) -> Medicine | None:
     q = question.lower()
     for med in meds:
-        name = (med.name or "").strip()
-        if len(name) >= 3 and name.lower() in q:
-            return med
-        # partial token match for long names
-        for token in name.lower().split():
-            if len(token) >= 4 and token in q:
+        raw = (med.name or "").strip()
+        display, _ = clean_display_name(raw, catalog)
+        for candidate in (raw, display):
+            if len(candidate) >= 3 and candidate.lower() in q:
                 return med
+            for token in candidate.lower().split():
+                if len(token) >= 4 and token in q:
+                    return med
     return None
 
 
-def answer_from_prescription(db: Session, rx_id: str, question: str) -> str:
-    """Grounded replies from the active WhatsApp prescription until a new file is sent."""
+def _single_med_answer(med: Medicine, catalog: MedicineCatalog | None, lang: str) -> str:
+    block = format_medicine_block(med, 1, catalog, lang=lang)
+    if block:
+        return block
+    return (
+        "Could not read this medicine clearly. Try another spelling from the photo."
+        if lang == "en"
+        else "ఈ మందు స్పష్టంగా కనిపించలేదు. ఫోటోలో ఉన్న పేరు టైప్ చేయండి."
+    )
+
+
+def answer_from_prescription(
+    db: Session,
+    rx_id: str,
+    question: str,
+    catalog: MedicineCatalog | None = None,
+) -> str:
     rx, meds = _load_rx(db, rx_id)
     if rx is None:
-        return "ఈ ప్రిస్క్రిప్షన్ లేదు. కొత్త PDF/ఫోటో పంపండి."
+        return (
+            "This prescription session expired. Send a new photo or PDF.\n"
+            "ఈ సెషన్ ముగిసింది. కొత్త ఫోటో/PDF పంపండి."
+        )
 
     q = question.strip()
+    lang = detect_reply_lang(q)
+
     if not q:
-        return format_full_prescription_te(db, rx_id)
+        return format_full_summary(rx, meds, catalog, lang=lang if lang != "both" else "both")
 
     if ASK_RECAP.search(q):
-        return format_full_prescription_te(db, rx_id)
+        return format_full_summary(rx, meds, catalog, lang=lang if lang != "both" else "both")
 
     if ASK_DOCTOR.search(q):
-        doc = rx.doctor if rx.doctor and rx.doctor != "UNREADABLE" else "చదవలేకపోయాము"
-        return f"డాక్టర్: {doc}"
+        doc = rx.doctor if rx.doctor and rx.doctor != "UNREADABLE" else None
+        if not doc:
+            return (
+                "Doctor name was not read clearly from the image."
+                if lang == "en"
+                else "డాక్టర్ పేరు స్పష్టంగా కనిపించలేదు." if lang == "te" else "Doctor / డాక్టర్: not read clearly."
+            )
+        if lang == "te":
+            return f"👨‍⚕️ డాక్టర్: {doc}"
+        if lang == "en":
+            return f"👨‍⚕️ Doctor: {doc}"
+        return f"👨‍⚕️ Doctor / డాక్టర్: {doc}"
 
     if ASK_CLINIC.search(q):
-        clinic = rx.clinic or "చదవలేకపోయాము"
-        return f"క్లినిక్/ఆసుపత్రి: {clinic}"
-
-    matched = _match_medicine_in_question(meds, q)
-    if matched:
-        return (
-            f"{matched.name}:\n"
-            f"  డోస్: {matched.dose}\n"
-            f"  ఫ్రీక్వెన్సీ: {matched.frequency_raw}\n"
-            f"  భోజనం: {matched.food_timing}\n"
-            f"  సూచనలు: {matched.instructions or '—'}\n"
-            "(డాక్టర్ నిర్ధారణ కాదు.)"
-        )
-
-    med_lines = format_medicine_lines(meds)
-
-    if ASK_MED_LIST.search(q) or ASK_DOSE.search(q) or ASK_FREQ.search(q):
-        if not med_lines:
+        clinic = (rx.clinic or "").strip().rstrip(":") or None
+        if not clinic:
             return (
-                "మందు పేర్లు ఈ చిత్రం/ PDF నుండి స్పష్టంగా కనిపించలేదు. "
-                "దయచేసి పేపర్ నేరుగా, లైట్ బాగా ఉండేలా మళ్లీ ఫోటో పంపండి."
+                "Clinic name was not read clearly."
+                if lang == "en"
+                else "క్లినిక్ పేరు స్పష్టంగా కనిపించలేదు." if lang == "te" else "Clinic / క్లినిక్: not read clearly."
             )
-        if ASK_DOSE.search(q) or ASK_FREQ.search(q):
-            return "ఒక్కొక్క మందు కోసం పేరు టైప్ చేయండి. లేదా:\n" + "\n".join(med_lines)
-        return "ఈ చిట్టీలో చదివిన మందులు:\n" + "\n".join(med_lines)
+        if lang == "te":
+            return f"🏥 క్లినిక్: {clinic}"
+        if lang == "en":
+            return f"🏥 Clinic: {clinic}"
+        return f"🏥 Clinic / క్లినిక్: {clinic}"
 
-    # Default: stay on prescription context (do not fall through to symptom triage)
-    if med_lines:
-        return (
-            "మీ ప్రిస్క్రిప్షన్ సెషన్ చురుకుగా ఉంది. అడగండి:\n"
-            "• మందు పేర్లు\n• ఒక మందు పేరు (డోస్/ఫ్రీక్వెన్సీ)\n• డాక్టర్ / క్లినిక్\n• సారాంశం\n\n"
-            + "\n".join(med_lines[:6])
+    matched = _match_medicine_in_question(meds, q, catalog)
+    if matched:
+        return _single_med_answer(matched, catalog, lang if lang != "both" else "both")
+
+    med_blocks = format_medicine_list_from_db(meds, catalog, lang=lang if lang != "both" else "both")
+
+    if ASK_MED_LIST.search(q):
+        return format_medicine_list_answer(rx, meds, catalog, lang=lang if lang != "both" else "both")
+
+    if (ASK_DOSE.search(q) or ASK_FREQ.search(q)) and med_blocks:
+        hint = (
+            "Type the medicine name for dose details, e.g. *Duolin dose*."
+            if lang == "en"
+            else "డోస్ కోసం మందు పేరు టైప్ చేయండి. ఉదా: *Duolin డోస్*."
+            if lang == "te"
+            else "Type a medicine name for dose / డోస్, e.g. *Duolin*."
         )
-    return format_full_prescription_te(db, rx_id)
+        return hint + "\n\n" + "\n\n".join(med_blocks[:5])
+
+    if med_blocks:
+        menu = (
+            "You can ask:\n• medicine names\n• dose for <name>\n• doctor / clinic / summary"
+            if lang == "en"
+            else "ఇలా అడగవచ్చు:\n• మందు పేర్లు\n• <పేరు> డోస్\n• డాక్టర్ / క్లినిక్ / సారాంశం"
+            if lang == "te"
+            else "Ask | అడగండి:\n• medicine names / మందు పేర్లు\n• dose for <name>\n• doctor / clinic / summary"
+        )
+        return menu + "\n\n" + "\n\n".join(med_blocks[:4])
+
+    return format_medicine_list_answer(rx, meds, catalog, lang=lang if lang != "both" else "both")
 
 
 def is_symptom_triage_intent(question: str) -> bool:

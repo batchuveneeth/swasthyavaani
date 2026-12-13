@@ -2,6 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.db.models import Base, Medicine, Prescription
+from app.parser.rules import MedicineCatalog
 from app.whatsapp.session import answer_from_prescription
 
 
@@ -31,6 +32,7 @@ def test_medicine_name_question_lists_meds() -> None:
             )
         )
         db.commit()
-        out = answer_from_prescription(db, "rx_test1", "మందు పేరు")
+        catalog = MedicineCatalog()
+        out = answer_from_prescription(db, "rx_test1", "మందు పేరు", catalog)
         assert "Paracetamol" in out
         assert "మందులు" in out or "చిట్టీలో" in out

@@ -46,12 +46,6 @@ class Settings(BaseSettings):
     max_pages_per_rx: int = 6
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
-    # Edesy Vani voice-agent webhook subscriptions (Settings → Webhooks)
-    edesy_webhook_secret: str = ""
-    edesy_webhook_bearer: str = ""
-    edesy_webhook_tolerance_seconds: int = Field(default=300, ge=0, le=3600)
-    edesy_webhook_allow_unsigned: bool = False
-
     # Meta WhatsApp Cloud API (developers.facebook.com → Configuration / API Setup)
     whatsapp_app_id: str = ""
     whatsapp_phone_number_id: str = ""
