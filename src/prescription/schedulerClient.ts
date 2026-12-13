@@ -245,3 +245,31 @@ export function saveClientSettings(s: ClientSettings): void {
     // ignore
   }
 }
+
+const CONSENT_KEY = 'swasthyavaani.rx_consent.v1'
+
+/** The user agreed to keep prescription photos and medicine details in the app. */
+export function loadStoreConsent(): boolean {
+  try {
+    return localStorage.getItem(CONSENT_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
+export function saveStoreConsent(given: boolean): void {
+  try {
+    if (given) localStorage.setItem(CONSENT_KEY, new Date().toISOString())
+    else localStorage.removeItem(CONSENT_KEY)
+  } catch {
+    // private mode: asked again next time
+  }
+}
+
+export function deleteReminderLog(rxId: string): void {
+  try {
+    localStorage.removeItem(LOG_KEY + rxId)
+  } catch {
+    // nothing stored
+  }
+}

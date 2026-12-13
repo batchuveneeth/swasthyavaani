@@ -1,5 +1,5 @@
 import type { Lang } from '../domain/types'
-import type { ExtractionResult, PreprocessResponse } from './types'
+import type { ConfirmedPrescription, ExtractionResult, PreprocessResponse } from './types'
 
 export class ApiError extends Error {
   readonly code: string
@@ -52,6 +52,7 @@ export async function extractPrescriptionFiles(
 ): Promise<ExtractionResult> {
   const form = new FormData()
   for (const f of files) form.append('files', f)
+  form.append('consent_store', 'true') // the capture screen asks before any photo is taken
   form.append('consent_cloud', consentCloud ? 'true' : 'false')
   form.append('reader_mode', readerMode)
   const res = await fetch('/api/prescriptions/extract', { method: 'POST', body: form })
@@ -88,4 +89,45 @@ export async function confirmPrescriptionRemote(rx: ExtractionResult): Promise<v
 
 export function decryptedPageUrl(rxId: string, pageIndex: number): string {
   return `/api/prescriptions/${encodeURIComponent(rxId)}/pages/${pageIndex}`
+}
+
+/** Deletes the photo, medicines and reminders on the server. Already gone counts as done. */
+export async function deletePrescriptionRemote(rxId: string): Promise<void> {
+  const res = await fetch(`/api/prescriptions/${encodeURIComponent(rxId)}`, { method: 'DELETE' })
+  if (!res.ok && res.status !== 404) throw await parseError(res)
+}
+
+export interface RemoteAnswer {
+  kind: 'answer' | 'ask_doctor' | 'emergency'
+  answer: string
+}
+
+/** Sends the question and the medicine details only (no names, no photo). Null when no answer came. */
+export async function askPrescriptionRemote(question: string, rx: ConfirmedPrescription, lang: Lang): Promise<RemoteAnswer | null> {
+  try {
+    const res = await fetch('/api/prescriptions/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(20_000),
+      body: JSON.stringify({
+        question: question.slice(0, 400),
+        lang,
+        consent_cloud: true,
+        medicines: rx.medicines.map((m) => ({
+          name: m.name,
+          strength: m.strength,
+          form: m.form,
+          dose: m.dose,
+          frequency: m.frequency,
+          food_timing: m.food_timing,
+          duration_days: String(m.duration_days),
+        })),
+      }),
+    })
+    if (!res.ok) return null
+    const body = (await res.json()) as RemoteAnswer
+    return ['answer', 'ask_doctor', 'emergency'].includes(body.kind) ? body : null
+  } catch {
+    return null
+  }
 }

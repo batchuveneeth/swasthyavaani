@@ -21,7 +21,7 @@ import { isEmergencySymptom } from '../../domain/symptoms'
 import type { DemoId, SymptomId } from '../../domain/types'
 import { AUDIO_BLOCKED, NOTICES, t } from '../../i18n/strings'
 import { VoiceController, createSpeechAdapter, type ListenOutcome, type SpeechLang } from '../../speech'
-import { Notice, Stepper, VoiceDock } from '../../ui/components'
+import { BackButton, Notice, Stepper, VoiceDock } from '../../ui/components'
 import { promptSentences } from '../../ui/prompts'
 import {
   ClarifyScreen,
@@ -368,6 +368,12 @@ export function SymptomWorkspace() {
     dispatch({ type: 'BACK_TO_DESCRIBE' })
   }
 
+  const onBack = () => {
+    stopVoice()
+    cancelUnderstanding()
+    dispatch({ type: 'BACK' })
+  }
+
   const onListenNow = () => {
     setAudioBlocked(false)
     void sayThenListen(promptSentences(state, lang), true)
@@ -394,6 +400,7 @@ export function SymptomWorkspace() {
   return (
     <>
       <Stepper step={state.step} lang={lang} />
+      {state.step !== 'welcome' && <BackButton lang={lang} onBack={onBack} />}
       {voiceAvailable === false && state.step !== 'welcome' && (
         <p className="voice-note" role="status" data-testid="voice-missing">
           <VolumeX size={18} aria-hidden="true" /> {t(lang, 'voiceMissing')}
@@ -450,7 +457,6 @@ export function SymptomWorkspace() {
           voice={voice}
           question={state.question}
           onAnswer={dispatch}
-          onPrev={() => dispatch({ type: 'PREV_QUESTION' })}
         />
       )}
       {state.step === 'result' && !awaitingAi && (

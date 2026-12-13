@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Activity,
   AlertCircle,
+  ArrowLeft,
   Bandage,
   BookOpen,
   Brain,
@@ -28,6 +29,7 @@ import {
   Wind,
   X,
 } from 'lucide-react'
+import { setBackHandler } from './backStep'
 import { DEMO_SCENARIOS } from '../domain/demo'
 import type { NoticeId, Step } from '../domain/flow'
 import { GRID_SYMPTOMS, SYMPTOM_BY_ID } from '../domain/symptoms'
@@ -36,6 +38,20 @@ import { DEMO_LABELS, NOTICES, TIERS, symptomLabel, t } from '../i18n/strings'
 import type { ToastMessage } from '../app/PrefsContext'
 
 // ---------------------------------------------------------------- brand & header
+
+/** Same place on every screen; the phone's own Back button does the same thing. */
+export function BackButton({ lang, onBack }: { lang: Lang; onBack: () => void }) {
+  const latest = useRef(onBack)
+  useEffect(() => {
+    latest.current = onBack
+  })
+  useEffect(() => setBackHandler(() => latest.current()), [])
+  return (
+    <button type="button" className="back-btn" onClick={onBack} data-testid="back">
+      <ArrowLeft size={22} aria-hidden="true" /> {t(lang, 'prevQuestion')}
+    </button>
+  )
+}
 
 export function Call108({ lang, size = 'normal' }: { lang: Lang; size?: 'compact' | 'normal' | 'big' }) {
   const label = size === 'compact' ? t(lang, 'call108Compact') : t(lang, 'call108')

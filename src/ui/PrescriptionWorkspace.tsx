@@ -1,19 +1,24 @@
 import { useEffect, useState } from 'react'
-import { Bell, Clapperboard, ScanLine } from 'lucide-react'
+import { Bell, Clapperboard, FolderHeart, ScanLine } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { createDemoExtraction } from '../prescription/demoFixtures'
+import { deletePrescriptionRemote } from '../prescription/api'
 import {
+  deleteReminderLog,
   loadLocalRxLibrary,
   saveLocalRxLibrary,
   type ClientSettings,
 } from '../prescription/schedulerClient'
 import type { ConfirmedPrescription, ExtractionResult, ParsedSchedule } from '../prescription/types'
+import { AskScreen } from './AskScreen'
 import { CaptureScreen } from './CaptureScreen'
+import { LibraryScreen } from './LibraryScreen'
 import { PrescriptionReadAloud } from './PrescriptionReadAloud'
 import { RemindersScreen } from './RemindersScreen'
 import { ReviewScreen } from './ReviewScreen'
-import { VoiceDock } from './components'
+import { BackButton, VoiceDock } from './components'
 import type { RxVoice } from './useVoiceStep'
 
 interface BackendPrescriptionList {
@@ -38,6 +43,8 @@ interface BackendPrescriptionList {
   }>
 }
 
+type View = 'capture' | 'review' | 'library' | 'confirmed' | 'ask' | 'reminders'
+
 export function PrescriptionWorkspace({
   lang,
   settings,
@@ -49,8 +56,8 @@ export function PrescriptionWorkspace({
   initialDemo?: boolean
   voice: RxVoice
 }) {
-  const [subTab, setSubTab] = useState<'scan' | 'reminders'>('scan')
-  const [stage, setStage] = useState<'capture' | 'review' | 'confirmed'>(() => (initialDemo ? 'review' : 'capture'))
+  const navigate = useNavigate()
+  const [view, setView] = useState<View>(() => (initialDemo ? 'review' : 'capture'))
   const [extraction, setExtraction] = useState<ExtractionResult | null>(() => (initialDemo ? createDemoExtraction() : null))
   const [capturedFiles, setCapturedFiles] = useState<File[]>([])
   const [library, setLibrary] = useState<ConfirmedPrescription[]>(() => loadLocalRxLibrary())
@@ -111,38 +118,66 @@ export function PrescriptionWorkspace({
   // Each step opens at the top of the page
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [subTab, stage])
+  }, [view])
 
   const handleConfirmed = (c: ConfirmedPrescription) => {
     setConfirmed(c)
     const nextLib = [c, ...library.filter((x) => x.prescription_id !== c.prescription_id)]
     setLibrary(nextLib)
     saveLocalRxLibrary(nextLib)
-    setStage('confirmed')
+    setExtraction(null)
+    setCapturedFiles([])
+    setView('confirmed')
   }
+
+  /** An unchecked reading is not kept: its photo is removed from the server too. */
+  const dropDraft = () => {
+    if (extraction && !extraction.is_demo) void deletePrescriptionRemote(extraction.prescription_id).catch(() => undefined)
+    setExtraction(null)
+  }
+
+  const handleDelete = async (rx: ConfirmedPrescription) => {
+    if (!rx.is_demo) await deletePrescriptionRemote(rx.prescription_id)
+    deleteReminderLog(rx.prescription_id)
+    const next = library.filter((x) => x.prescription_id !== rx.prescription_id)
+    setLibrary(next)
+    saveLocalRxLibrary(next)
+    setConfirmed((c) => (c?.prescription_id === rx.prescription_id ? (next[0] ?? null) : c))
+  }
+
+  const startNewScan = () => {
+    setExtraction(null)
+    setCapturedFiles([])
+    setView('capture')
+  }
+
+  const onBack = () => {
+    if (view === 'review') {
+      dropDraft()
+      setView('capture')
+    } else if (view === 'library') setView('capture')
+    else if (view === 'confirmed') setView('library')
+    else setView('confirmed')
+  }
+
+  const tabs = [
+    { id: 'subtab-scan', label: 'tabScan', Icon: ScanLine, view: 'capture', on: view === 'capture' },
+    { id: 'subtab-library', label: 'rxLibraryTitle', Icon: FolderHeart, view: 'library', on: view === 'library' || view === 'confirmed' || view === 'ask' },
+    ...(confirmed ? [{ id: 'subtab-reminders', label: 'tabReminders', Icon: Bell, view: 'reminders', on: view === 'reminders' } as const] : []),
+  ] as const
 
   return (
     <div data-testid="prescription-workspace">
-      {confirmed && (
-      <div className="subtabs">
-        <button
-          type="button"
-          className={`pill-btn ${subTab === 'scan' ? 'pill-primary' : ''}`}
-          onClick={() => setSubTab('scan')}
-          data-testid="subtab-scan"
-        >
-          <ScanLine size={18} aria-hidden="true" /> {t(lang, 'tabScan')}
-        </button>
-        <button
-          type="button"
-          className={`pill-btn ${subTab === 'reminders' ? 'pill-primary' : ''}`}
-          onClick={() => setSubTab('reminders')}
-          data-testid="subtab-reminders"
-        >
-          <Bell size={18} aria-hidden="true" /> {t(lang, 'tabReminders')}
-        </button>
-      </div>
+      {view !== 'review' && (
+        <div className="subtabs">
+          {tabs.map(({ id, label, Icon, view: to, on }) => (
+            <button key={id} type="button" className={`pill-btn ${on ? 'pill-primary' : ''}`} aria-pressed={on} onClick={() => setView(to)} data-testid={id}>
+              <Icon size={18} aria-hidden="true" /> {t(lang, label)}
+            </button>
+          ))}
+        </div>
       )}
+      {view !== 'capture' && <BackButton lang={lang} onBack={onBack} />}
 
       {scriptedDemoActive && (
         <p className="small with-icon demo-note" data-testid="scripted-demo-banner">
@@ -150,50 +185,67 @@ export function PrescriptionWorkspace({
         </p>
       )}
 
-      {subTab === 'scan' && stage === 'capture' && (
+      {view === 'capture' && (
         <CaptureScreen
           lang={lang}
           voice={voice}
           initialFiles={capturedFiles}
+          onClear={() => setCapturedFiles([])}
+          onLeave={() => void navigate('/symptoms', { replace: true })}
           onExtracted={(res, files) => {
             setExtraction(res)
             setCapturedFiles(files)
-            setStage('review')
+            setView('review')
           }}
         />
       )}
 
-      {subTab === 'scan' && stage === 'review' && extraction && (
+      {view === 'review' && extraction && (
         <ReviewScreen
           key={extraction.prescription_id}
           lang={lang}
           voice={voice}
           extraction={extraction}
           onRetake={() => {
+            dropDraft()
             setCapturedFiles([])
-            setExtraction(null)
-            setStage('capture')
+            setView('capture')
           }}
-          onAddPage={() => setStage('capture')}
+          onAddPage={onBack}
           onConfirmed={handleConfirmed}
         />
       )}
 
-      {subTab === 'scan' && stage === 'confirmed' && confirmed && (
+      {view === 'library' && (
+        <LibraryScreen
+          lang={lang}
+          items={library}
+          voice={voice}
+          onOpen={(rx) => {
+            setConfirmed(rx)
+            setView('confirmed')
+          }}
+          onDelete={handleDelete}
+          onNewScan={startNewScan}
+        />
+      )}
+
+      {view === 'ask' && confirmed && (
+        <AskScreen key={confirmed.prescription_id} lang={lang} rx={confirmed} voice={voice} onDone={onBack} />
+      )}
+
+      {view === 'confirmed' && confirmed && (
         <PrescriptionReadAloud
           lang={lang}
           rx={confirmed}
           voice={voice}
-          onReminders={() => setSubTab('reminders')}
-          onNewScan={() => {
-            setExtraction(null)
-            setCapturedFiles([])
-            setStage('capture')
-          }}
+          onAsk={() => setView('ask')}
+          onReminders={() => setView('reminders')}
+          onNewScan={startNewScan}
         />
       )}
 
-      {subTab === 'reminders' && confirmed && (
+      {view === 'reminders' && confirmed && (
         <RemindersScreen
           key={confirmed.prescription_id}
           lang={lang}

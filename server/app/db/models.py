@@ -37,6 +37,18 @@ class Prescription(Base):
     )
 
 
+class ConsentRecord(Base):
+    """What the user agreed to when a prescription was uploaded."""
+
+    __tablename__ = "consents"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    prescription_id: Mapped[str] = mapped_column(String(64), index=True)
+    store: Mapped[bool] = mapped_column(Boolean, default=False)
+    cloud: Mapped[bool] = mapped_column(Boolean, default=False)
+    given_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class PrescriptionPage(Base):
     __tablename__ = "prescription_pages"
 
