@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Ban, Check, FilePlus2, Mic, RotateCcw, Send, TriangleAlert, Volume2 } from 'lucide-react'
+import { Ban, Check, FilePlus2, Mic, Pencil, RotateCcw, TriangleAlert, Volume2 } from 'lucide-react'
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { ApiError, confirmPrescriptionRemote, decryptedPageUrl } from '../prescription/api'
+import { parseFrequency } from '../prescription/frequency'
+import { medicineReadAloudSentence } from '../prescription/readAloud'
 import type {
   ConfirmedMedicine,
   ConfirmedPrescription,
@@ -15,6 +17,21 @@ const UNREADABLE = 'UNREADABLE'
 
 type EditableMedKey = 'name' | 'strength' | 'form' | 'dose' | 'frequency' | 'food_timing' | 'duration_days' | 'instructions'
 type EditableHeaderKey = 'doctor' | 'clinic' | 'date' | 'patient_name' | 'patient_age' | 'diagnosis'
+
+function toConfirmed(m: ExtractedMedicine): ConfirmedMedicine {
+  return {
+    id: m.id,
+    name: String(m.name.value),
+    strength: String(m.strength.value),
+    form: String(m.form.value),
+    dose: String(m.dose.value),
+    frequency: String(m.frequency.value),
+    parsed_schedule: m.parsed_schedule,
+    food_timing: String(m.food_timing.value),
+    duration_days: m.duration_days.value,
+    instructions: String(m.instructions.value),
+  }
+}
 
 function countFlagged(rx: ExtractionResult): number {
   let count = 0
@@ -84,7 +101,8 @@ export function ReviewScreen({
 }) {
   const [draft, setDraft] = useState<ExtractionResult>(extraction)
   const [activeMedIdx, setActiveMedIdx] = useState(0)
-  const [commandText, setCommandText] = useState('')
+  /** Medicines opened with the Edit button; otherwise only doubtful fields are shown. */
+  const [editing, setEditing] = useState<ReadonlySet<string>>(new Set())
   const [cmdFeedback, setCmdFeedback] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -99,10 +117,7 @@ export function ReviewScreen({
 
   useEffect(() => {
     if (!canReadAloud || flaggedRemaining === 0) return
-    const msg =
-      lang === 'te'
-        ? `దయచేసి ${flaggedRemaining} గుర్తించిన ఫీల్డ్‌లను సరిచూడండి. ${t(lang, 'rxHandwritingWarn')}`
-        : `Please verify ${flaggedRemaining} flagged fields. ${t(lang, 'rxHandwritingWarn')}`
+    const msg = `${t(lang, 'rxReviewTitle')}. ${t(lang, 'rxHandwritingWarn')}`
     onReadAloud(msg)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -126,7 +141,14 @@ export function ReviewScreen({
     setDraft((prev) => ({
       ...prev,
       medicines: prev.medicines.map((m, i) =>
-        i === medIdx ? { ...m, [key]: { ...m[key], value, status } } : m,
+        i === medIdx
+          ? {
+              ...m,
+              [key]: { ...m[key], value, status },
+              // Read-aloud and reminders use the schedule, so it must follow a corrected frequency
+              ...(key === 'frequency' ? { parsed_schedule: parseFrequency(String(value)) } : {}),
+            }
+          : m,
       ),
     }))
   }
@@ -205,25 +227,22 @@ export function ReviewScreen({
     setActiveMedIdx(draft.medicines.length)
   }
 
-  const applyVoiceOrTextCommand = (raw: string) => {
+  const applyVoiceCommand = (raw: string) => {
     const trimmed = raw.trim()
     if (!trimmed) return
     setCmdFeedback(null)
     const lower = trimmed.toLowerCase()
     if (lower === 'confirm all' || trimmed === 'అన్నీ సరే') {
       confirmEverythingFlagged(false)
-      setCommandText('')
       return
     }
     if (lower === 'confirm' || lower === 'ok' || lower === 'yes' || trimmed === 'సరే' || trimmed === 'అవును') {
       confirmHeaderAll()
       confirmMedAll(activeMedIdx, false)
-      setCommandText('')
       return
     }
     if (lower === 'unreadable' || trimmed.includes('చదవలేము')) {
       confirmMedAll(activeMedIdx, true)
-      setCommandText('')
       return
     }
     const match = /^(name|strength|form|dose|frequency|food|days|instructions)\s+(.+)$/i.exec(trimmed)
@@ -243,20 +262,15 @@ export function ReviewScreen({
       const fKey = keyMap[rawKey]!
       const parsedVal = fKey === 'duration_days' && /^\d+$/.test(val) ? Number(val) : val
       updateMedField(activeMedIdx, fKey, parsedVal, 'confirmed')
-      setCommandText('')
       return
     }
-    setCmdFeedback(
-      lang === 'te'
-        ? 'ఉదా: "సరే", "confirm", "unreadable", లేదా "name Paracetamol" అని టైప్ చేయండి.'
-        : 'Try "confirm", "confirm all", "unreadable", or "name Paracetamol".',
-    )
+    setCmdFeedback(t(lang, 'rxVoiceHint'))
   }
 
   const handleVoiceCommand = async () => {
     if (!onListenOnce) return
     const spoken = await onListenOnce()
-    if (spoken) applyVoiceOrTextCommand(spoken)
+    if (spoken) applyVoiceCommand(spoken)
   }
 
   const submitConfirmAll = async () => {
@@ -267,18 +281,7 @@ export function ReviewScreen({
       if (!draft.is_demo) {
         await confirmPrescriptionRemote(draft)
       }
-      const confirmedMeds: ConfirmedMedicine[] = draft.medicines.map((m) => ({
-        id: m.id,
-        name: String(m.name.value),
-        strength: String(m.strength.value),
-        form: String(m.form.value),
-        dose: String(m.dose.value),
-        frequency: String(m.frequency.value),
-        parsed_schedule: m.parsed_schedule,
-        food_timing: String(m.food_timing.value),
-        duration_days: m.duration_days.value,
-        instructions: String(m.instructions.value),
-      }))
+      const confirmedMeds = draft.medicines.map(toConfirmed)
       onConfirmed({
         prescription_id: draft.prescription_id,
         doctor: String(draft.header.doctor.value || UNREADABLE),
@@ -311,11 +314,12 @@ export function ReviewScreen({
     return (
       <div className={`rx-field ${isFlagged ? 'rx-field-flagged' : ''}`} data-testid={`${testIdPrefix}-row`}>
         <div className="rx-field-top">
-          <label>{label}</label>
-          <span className={`rx-badge status-${field.status}`}>{field.status}</span>
+          <label htmlFor={`${testIdPrefix}-input`}>{label}</label>
+          {isFlagged && <span className="rx-badge status-flagged">{t(lang, 'rxCheckThis')}</span>}
         </div>
         <div className="rx-field-edit">
           <input
+            id={`${testIdPrefix}-input`}
             type="text"
             value={String(field.value ?? '')}
             onChange={(e) => onChange(e.target.value)}
@@ -332,11 +336,6 @@ export function ReviewScreen({
             </>
           )}
         </div>
-        {isFlagged && field.secondary_value && (
-          <p className="small">
-            Readers: {String(field.primary_value)} vs {String(field.secondary_value)}
-          </p>
-        )}
       </div>
     )
   }
@@ -349,28 +348,24 @@ export function ReviewScreen({
     draft.header.patient_age,
     draft.header.diagnosis,
   ].some((f) => f.status === 'flagged')
+  // Only doubtful details are shown. Uses the original reading, so a row stays while it is being edited.
+  const showHeader = Object.values(extraction.header).some((f) => f.status === 'flagged')
 
   return (
     <section className="screen" data-testid="rx-review-screen">
-      <div className="card">
-        <div className="rx-card-head">
-          <h2 className="screen-title">{t(lang, 'rxReviewTitle')}</h2>
-          <button
-            type="button"
-            className="pill-btn"
-            onClick={() => onReadAloud(`${t(lang, 'rxReviewTitle')}. ${t(lang, 'rxFlaggedPending')} ${flaggedRemaining}`)}
-            disabled={!canReadAloud}
-          >
-            <Volume2 size={15} aria-hidden="true" /> {t(lang, 'readAloud')}
-          </button>
-        </div>
-        <p className="small warn-text">
-          <TriangleAlert size={14} aria-hidden="true" /> {t(lang, 'rxHandwritingWarn')}
-        </p>
-        <p className="small" data-testid="rx-flagged-count">
-          {t(lang, 'rxFlaggedPending')} <strong>{flaggedRemaining}</strong>
-        </p>
-      </div>
+      <h2 className="screen-title">{t(lang, 'rxReviewTitle')}</h2>
+      <p className="small" data-testid="rx-flagged-count" data-count={flaggedRemaining}>
+        {t(lang, 'rxFlaggedPending')} <strong>{flaggedRemaining}</strong>
+      </p>
+      {canReadAloud && (
+        <button
+          type="button"
+          className="big-btn ghost"
+          onClick={() => onReadAloud(`${t(lang, 'rxReviewTitle')}. ${t(lang, 'rxFlaggedPending')} ${flaggedRemaining}`)}
+        >
+          <Volume2 size={20} aria-hidden="true" /> {t(lang, 'listenNow')}
+        </button>
+      )}
 
       <div className="review-split">
         <div className="card review-image-pane">
@@ -402,60 +397,61 @@ export function ReviewScreen({
         </div>
 
         <div className="review-fields-pane">
+          {showHeader && (
           <div className="card">
             <div className="rx-card-head">
-              <strong>Header</strong>
+              <strong>{t(lang, 'rxHeaderCard')}</strong>
               {headerHasFlagged && (
                 <button type="button" className="pill-btn pill-primary" onClick={confirmHeaderAll} data-testid="hdr-confirm-card">
                   <Check size={14} aria-hidden="true" /> {t(lang, 'rxConfirmField')}
                 </button>
               )}
             </div>
-            {renderFieldRow(
-              'Doctor',
+            {extraction.header.doctor.status === 'flagged' && renderFieldRow(
+              t(lang, 'rxFDoctor'),
               draft.header.doctor,
               (v) => updateHeader('doctor', v, 'confirmed'),
               () => updateHeader('doctor', String(draft.header.doctor.value), 'confirmed'),
               () => updateHeader('doctor', UNREADABLE, 'marked_unreadable'),
               'hdr-doctor',
             )}
-            {renderFieldRow(
-              'Clinic',
+            {extraction.header.clinic.status === 'flagged' && renderFieldRow(
+              t(lang, 'rxFClinic'),
               draft.header.clinic,
               (v) => updateHeader('clinic', v, 'confirmed'),
               () => updateHeader('clinic', String(draft.header.clinic.value), 'confirmed'),
               () => updateHeader('clinic', UNREADABLE, 'marked_unreadable'),
               'hdr-clinic',
             )}
-            {renderFieldRow(
-              'Date',
+            {extraction.header.date.status === 'flagged' && renderFieldRow(
+              t(lang, 'rxFDate'),
               draft.header.date,
               (v) => updateHeader('date', v, 'confirmed'),
               () => updateHeader('date', String(draft.header.date.value), 'confirmed'),
               () => updateHeader('date', UNREADABLE, 'marked_unreadable'),
               'hdr-date',
             )}
-            {(draft.header.patient_name.value || draft.header.patient_name.status === 'flagged') &&
+            {extraction.header.patient_name.status === 'flagged' &&
               renderFieldRow(
-                'Patient',
+                t(lang, 'rxFPatient'),
                 draft.header.patient_name,
                 (v) => updateHeader('patient_name', v, 'confirmed'),
                 () => updateHeader('patient_name', draft.header.patient_name.value, 'confirmed'),
                 () => updateHeader('patient_name', UNREADABLE, 'marked_unreadable'),
                 'hdr-patient',
               )}
-            {(draft.header.patient_age.value || draft.header.patient_age.status === 'flagged') &&
+            {extraction.header.patient_age.status === 'flagged' &&
               renderFieldRow(
-                'Age',
+                t(lang, 'rxFAge'),
                 draft.header.patient_age,
                 (v) => updateHeader('patient_age', v, 'confirmed'),
                 () => updateHeader('patient_age', draft.header.patient_age.value, 'confirmed'),
                 () => updateHeader('patient_age', UNREADABLE, 'marked_unreadable'),
                 'hdr-age',
               )}
-            {(draft.header.diagnosis.value || draft.header.diagnosis.status === 'flagged') &&
+            {extraction.header.diagnosis.status === 'flagged' &&
               renderFieldRow(
-                'Diagnosis (printed)',
+                t(lang, 'rxFDiagnosis'),
                 draft.header.diagnosis,
                 (v) => updateHeader('diagnosis', v, 'confirmed'),
                 () => updateHeader('diagnosis', draft.header.diagnosis.value, 'confirmed'),
@@ -463,29 +459,21 @@ export function ReviewScreen({
                 'hdr-diagnosis',
               )}
           </div>
+          )}
 
           {draft.medicines.length === 0 && (
             <div className="notice notice-warn" data-testid="rx-no-meds-warn">
               <TriangleAlert size={16} aria-hidden="true" />
               <span>
-                {lang === 'te'
-                  ? 'చేతిరాత నుండి మందులు గుర్తించబడలేదు. దయచేసి కింద "+ మందు జోడించు" నొక్కి మీరే నమోదు చేయండి లేదా ఫోటో మళ్లీ తీయండి.'
-                  : 'No medicines were auto-detected from this image (common with handwriting). Add a medicine manually below, or Retake / try Auto mode.'}
+                {t(lang, 'rxNoMeds')}
               </span>
             </div>
           )}
 
           {draft.medicines.map((med: ExtractedMedicine, idx: number) => {
-            const medHasFlagged = [
-              med.name,
-              med.strength,
-              med.form,
-              med.dose,
-              med.frequency,
-              med.food_timing,
-              med.duration_days,
-              med.instructions,
-            ].some((f) => f.status === 'flagged')
+            const original = extraction.medicines.find((m) => m.id === med.id)
+            // Uses the original reading, so a field stays on screen while it is being corrected
+            const show = (key: EditableMedKey) => !original || editing.has(med.id) || original[key].status === 'flagged'
 
             return (
               <div
@@ -494,34 +482,21 @@ export function ReviewScreen({
                 onClick={() => setActiveMedIdx(idx)}
                 data-testid={`review-med-${idx}`}
               >
-                <div className="rx-card-head">
-                  <strong>Medicine #{idx + 1}</strong>
-                  {medHasFlagged && (
-                    <button
-                      type="button"
-                      className="pill-btn pill-primary"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        confirmMedAll(idx, false)
-                      }}
-                      data-testid={`med-${idx}-confirm-card`}
-                    >
-                      <Check size={14} aria-hidden="true" /> {t(lang, 'rxConfirmField')} #{idx + 1}
-                    </button>
-                  )}
-                  {med.plausibility_flags.length > 0 && (
-                    <span className="warn-pill">
-                      <TriangleAlert size={13} aria-hidden="true" /> {t(lang, 'rxPlausibilityWarn')}
-                    </span>
-                  )}
-                </div>
+                <p className="lead" data-testid={`review-sentence-${idx}`}>
+                  {med.name.value ? medicineReadAloudSentence(toConfirmed(med), lang) : `${t(lang, 'rxFName')} ${idx + 1}`}
+                </p>
+                {med.plausibility_flags.length > 0 && (
+                  <p className="notice notice-error">
+                    <TriangleAlert size={20} aria-hidden="true" /> <span>{t(lang, 'rxPlausibilityWarn')}</span>
+                  </p>
+                )}
                 {med.duplicate_notice && (
                   <p className="notice notice-info" data-testid={`dup-notice-${idx}`}>
                     {t(lang, 'rxDuplicateWarn')} ({med.duplicate_notice.medicine_name})
                   </p>
                 )}
-                {renderFieldRow(
-                  'Medicine',
+                {show('name') && renderFieldRow(
+                  t(lang, 'rxFName'),
                   med.name,
                   (v) => updateMedField(idx, 'name', v, 'confirmed'),
                   () => updateMedField(idx, 'name', String(med.name.value), 'confirmed'),
@@ -543,93 +518,85 @@ export function ReviewScreen({
                     ))}
                   </div>
                 )}
-                {renderFieldRow(
-                  'Strength',
+                {show('strength') && renderFieldRow(
+                  t(lang, 'rxFStrength'),
                   med.strength,
                   (v) => updateMedField(idx, 'strength', v, 'confirmed'),
                   () => updateMedField(idx, 'strength', String(med.strength.value), 'confirmed'),
                   () => updateMedField(idx, 'strength', UNREADABLE, 'marked_unreadable'),
                   `med-${idx}-strength`,
                 )}
-                {(med.form.value !== UNREADABLE || med.form.status === 'flagged') &&
+                {show('form') &&
                   renderFieldRow(
-                    'Form',
+                    t(lang, 'rxFForm'),
                     med.form,
                     (v) => updateMedField(idx, 'form', v, 'confirmed'),
                     () => updateMedField(idx, 'form', String(med.form.value), 'confirmed'),
                     () => updateMedField(idx, 'form', UNREADABLE, 'marked_unreadable'),
                     `med-${idx}-form`,
                   )}
-                {(med.dose.value !== UNREADABLE || med.dose.status === 'flagged') &&
+                {show('dose') &&
                   renderFieldRow(
-                    'Dose',
+                    t(lang, 'rxFDose'),
                     med.dose,
                     (v) => updateMedField(idx, 'dose', v, 'confirmed'),
                     () => updateMedField(idx, 'dose', String(med.dose.value), 'confirmed'),
                     () => updateMedField(idx, 'dose', UNREADABLE, 'marked_unreadable'),
                     `med-${idx}-dose`,
                   )}
-                {renderFieldRow(
-                  'Frequency',
+                {show('frequency') && renderFieldRow(
+                  t(lang, 'rxFFreq'),
                   med.frequency,
                   (v) => updateMedField(idx, 'frequency', v, 'confirmed'),
                   () => updateMedField(idx, 'frequency', String(med.frequency.value), 'confirmed'),
                   () => updateMedField(idx, 'frequency', UNREADABLE, 'marked_unreadable'),
                   `med-${idx}-frequency`,
                 )}
-                {renderFieldRow(
-                  'Food',
+                {show('food_timing') && renderFieldRow(
+                  t(lang, 'rxFFood'),
                   med.food_timing,
                   (v) => updateMedField(idx, 'food_timing', v, 'confirmed'),
                   () => updateMedField(idx, 'food_timing', String(med.food_timing.value), 'confirmed'),
                   () => updateMedField(idx, 'food_timing', UNREADABLE, 'marked_unreadable'),
                   `med-${idx}-food`,
                 )}
-                {renderFieldRow(
-                  'Days',
+                {show('duration_days') && renderFieldRow(
+                  t(lang, 'rxFDays'),
                   med.duration_days,
                   (v) => updateMedField(idx, 'duration_days', /^\d+$/.test(v) ? Number(v) : v, 'confirmed'),
                   () => updateMedField(idx, 'duration_days', med.duration_days.value, 'confirmed'),
                   () => updateMedField(idx, 'duration_days', UNREADABLE, 'marked_unreadable'),
                   `med-${idx}-days`,
                 )}
-                {(Boolean(med.instructions.value) || med.instructions.status === 'flagged') &&
+                {show('instructions') &&
                   renderFieldRow(
-                    'Instructions',
+                    t(lang, 'rxFInstr'),
                     med.instructions,
                     (v) => updateMedField(idx, 'instructions', v, 'confirmed'),
                     () => updateMedField(idx, 'instructions', String(med.instructions.value), 'confirmed'),
                     () => updateMedField(idx, 'instructions', UNREADABLE, 'marked_unreadable'),
                     `med-${idx}-instructions`,
                   )}
+                {original && !editing.has(med.id) && (
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => setEditing((prev) => new Set(prev).add(med.id))}
+                    data-testid={`med-${idx}-edit`}
+                  >
+                    <Pencil size={16} aria-hidden="true" /> {t(lang, 'editText')}
+                  </button>
+                )}
               </div>
             )
           })}
 
-          <form
-            className="card step-text-bar"
-            onSubmit={(e) => {
-              e.preventDefault()
-              applyVoiceOrTextCommand(commandText)
-            }}
-          >
-            <input
-              type="text"
-              className="step-text-input"
-              value={commandText}
-              onChange={(e) => setCommandText(e.target.value)}
-              placeholder={t(lang, 'rxVoiceConfirmPlaceholder')}
-              data-testid="rx-review-text-cmd"
-            />
-            <button type="submit" className="pill-btn pill-primary" data-testid="rx-review-text-submit">
-              <Send size={14} aria-hidden="true" />
+          {voiceAvailable && onListenOnce && (
+            <button type="button" className="big-btn secondary" onClick={() => void handleVoiceCommand()} data-testid="rx-review-voice-cmd">
+              <Mic size={20} aria-hidden="true" />
+              <span>{t(lang, 'micSpeak')}</span>
             </button>
-            {voiceAvailable && onListenOnce && (
-              <button type="button" className="pill-btn" onClick={() => void handleVoiceCommand()} data-testid="rx-review-voice-cmd">
-                <Mic size={15} aria-hidden="true" />
-              </button>
-            )}
-          </form>
+          )}
           {cmdFeedback && <p className="small warn-text">{cmdFeedback}</p>}
 
           <button
@@ -645,24 +612,6 @@ export function ReviewScreen({
             <div className="notice notice-error" role="alert">
               {saveError}
             </div>
-          )}
-
-          {draft.medicines.length === 0 && (
-            <p className="small warn-text">
-              <TriangleAlert size={14} aria-hidden="true" />{' '}
-              {lang === 'te'
-                ? 'సేవ్ చేయడానికి కనీసం ఒక మందును జోడించండి.'
-                : 'Add at least one medicine above before confirming.'}
-            </p>
-          )}
-
-          {flaggedRemaining > 0 && (
-            <p className="small warn-text">
-              <TriangleAlert size={14} aria-hidden="true" />{' '}
-              {lang === 'te'
-                ? `అన్నీ నిర్ధారించండి బటన్ తెరుచుకోవడానికి పైన ఉన్న ${flaggedRemaining} హైలైట్ చేసిన ఫీల్డ్‌లను నిర్ధారించండి.`
-                : `Confirm or mark unreadable the ${flaggedRemaining} highlighted field(s) above to unlock Confirm all.`}
-            </p>
           )}
 
           <button

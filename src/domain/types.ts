@@ -69,6 +69,7 @@ export type ReasonId =
   | 'urgent.dehydration_risk'
   | 'urgent.elderly_injury'
   | 'nonurgent.default'
+  | 'ai.raised'
 
 export interface Reason {
   id: ReasonId

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, Clapperboard, FilePlus2, RotateCcw, ShieldCheck, Sparkles, TriangleAlert, Upload, Volume2, X } from 'lucide-react'
+import { BookOpen, Camera, FilePlus2, Image, RotateCcw, TriangleAlert, Volume2, X } from 'lucide-react'
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { ApiError, extractPrescriptionFiles, preprocessFiles } from '../prescription/api'
-import { createDemoExtraction } from '../prescription/demoFixtures'
 import type { ExtractionResult, PageQuality, RetakeReason } from '../prescription/types'
 
 const RETAKE_TEXT: Record<RetakeReason, 'rxRetakeDark' | 'rxRetakeBlurry' | 'rxRetakeGlare' | 'rxRetakeCropped'> = {
@@ -26,7 +25,8 @@ export function CaptureScreen({
   onExtracted: (result: ExtractionResult, files: File[]) => void
   initialFiles?: File[]
 }) {
-  const [consentChoice, setConsentChoice] = useState<'local' | 'cloud' | null>(null)
+  // The photo leaves our own server only if the user ticks the box.
+  const [cloudAllowed, setCloudAllowed] = useState(false)
   const [files, setFiles] = useState<File[]>(initialFiles)
   const [previews, setPreviews] = useState<PageQuality[]>([])
   const [busy, setBusy] = useState(false)
@@ -103,19 +103,20 @@ export function CaptureScreen({
   const onFilesPicked = (picked: FileList | null) => {
     if (!picked || picked.length === 0) return
     const next = [...files, ...Array.from(picked)]
+    if (fileInputRef.current) fileInputRef.current.value = '' // allow picking the same photo again
     setFiles(next)
     void runPreprocess(next)
   }
 
   const onExtract = async () => {
-    if (files.length === 0 || consentChoice === null) return
+    if (files.length === 0) return
     setBusy(true)
     setErrorMsg(null)
     try {
       const result = await extractPrescriptionFiles(
         files,
-        consentChoice === 'cloud',
-        consentChoice === 'local' ? 'local_only' : 'auto',
+        cloudAllowed,
+        cloudAllowed ? 'auto' : 'local_only',
       )
       onExtracted(result, files)
     } catch (err) {
@@ -131,156 +132,105 @@ export function CaptureScreen({
     setErrorMsg(null)
   }
 
+  const retakeReasons = [...new Set(previews.flatMap((p) => p.retake_reasons))]
+
   return (
     <section className="screen" data-testid="rx-capture-screen">
-      <div className="card">
-        <div className="rx-card-head">
-          <h2 className="screen-title">{t(lang, 'rxConsentTitle')}</h2>
-          <button
-            type="button"
-            className="pill-btn"
-            onClick={() => onReadAloud(`${t(lang, 'rxConsentTitle')}. ${t(lang, 'rxConsentBody')}`)}
-            disabled={!canReadAloud}
-            data-testid="rx-consent-read"
-          >
-            <Volume2 size={15} aria-hidden="true" />
-            <span>{t(lang, 'readAloud')}</span>
-          </button>
-        </div>
-        <p>{t(lang, 'rxConsentBody')}</p>
-        <div className="tile-row">
-          <button
-            type="button"
-            className={`tile ${consentChoice === 'local' ? 'tone-good active-choice' : 'tone-neutral'}`}
-            onClick={() => setConsentChoice('local')}
-            data-testid="rx-consent-local"
-          >
-            <ShieldCheck size={24} aria-hidden="true" />
-            <span className="tile-label">{t(lang, 'rxConsentLocal')}</span>
-          </button>
-          <button
-            type="button"
-            className={`tile ${consentChoice === 'cloud' ? 'tone-primary active-choice' : 'tone-neutral'}`}
-            onClick={() => setConsentChoice('cloud')}
-            data-testid="rx-consent-cloud"
-          >
-            <Sparkles size={24} aria-hidden="true" />
-            <span className="tile-label">{t(lang, 'rxConsentCloud')}</span>
-          </button>
-        </div>
-        <p className="small warn-text" data-testid="rx-handwriting-warning">
-          <TriangleAlert size={15} aria-hidden="true" /> {t(lang, 'rxHandwritingWarn')}
-        </p>
-      </div>
+      <h2 className="screen-title">{t(lang, 'rxCaptureTitle')}</h2>
 
-      {consentChoice !== null && (
-        <div className="card" data-testid="rx-upload-controls">
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp,application/pdf"
-            className="sr-only"
-            onChange={(e) => onFilesPicked(e.target.files)}
-            data-testid="rx-file-input"
-          />
-          <div className="btn-row">
-            <button
-              type="button"
-              className="big-btn primary"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={busy}
-              data-testid="rx-upload-btn"
-            >
-              <Upload size={20} aria-hidden="true" />
-              <span>{files.length > 0 ? t(lang, 'rxAddPage') : t(lang, 'rxUploadBtn')}</span>
-            </button>
-            <button
-              type="button"
-              className="big-btn secondary"
-              onClick={() => (cameraOpen ? stopCamera() : void openCamera())}
-              disabled={busy}
-              data-testid="rx-camera-btn"
-            >
-              <Camera size={20} aria-hidden="true" />
-              <span>{cameraOpen ? t(lang, 'rxCloseCamera') : t(lang, 'rxCameraBtn')}</span>
-            </button>
-          </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={t(lang, 'rxUploadBtn')}
+        onChange={(e) => onFilesPicked(e.target.files)}
+        data-testid="rx-file-input"
+      />
 
-          {cameraOpen && (
-            <div className="camera-box">
-              <video ref={videoRef} autoPlay playsInline className="camera-video" />
-              <div className="btn-row">
-                <button type="button" className="big-btn primary" onClick={capturePhoto} data-testid="rx-capture-photo">
-                  <Camera size={20} aria-hidden="true" />
-                  <span>{t(lang, 'rxTakePhoto')}</span>
-                </button>
-                <button type="button" className="big-btn ghost" onClick={stopCamera}>
-                  <X size={20} aria-hidden="true" />
-                  <span>{t(lang, 'rxCloseCamera')}</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {previews.length > 0 && (
-            <div className="rx-previews" data-testid="rx-quality-list">
-              {previews.map((p) => (
-                <div key={p.page_index} className="rx-preview-card">
-                  {p.preview_data_url && <img src={p.preview_data_url} alt={`Page ${p.page_index + 1}`} className="rx-thumb" />}
-                  <div className="rx-preview-meta">
-                    <strong>
-                      Page {p.page_index + 1} · {t(lang, 'rxQualityScore')} {Math.round(p.quality_score * 100)}%
-                    </strong>
-                    {p.retake_reasons.length > 0 && (
-                      <ul className="retake-list" data-testid={`retake-reasons-${p.page_index}`}>
-                        {p.retake_reasons.map((r) => (
-                          <li key={r}>
-                            <TriangleAlert size={14} aria-hidden="true" /> {t(lang, RETAKE_TEXT[r])}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              ))}
-              <div className="btn-row">
-                <button type="button" className="big-btn ghost" onClick={onResetPages} disabled={busy}>
-                  <RotateCcw size={18} aria-hidden="true" />
-                  <span>{t(lang, 'rxRetake')}</span>
-                </button>
-                <button type="button" className="big-btn secondary" onClick={() => fileInputRef.current?.click()} disabled={busy}>
-                  <FilePlus2 size={18} aria-hidden="true" />
-                  <span>{t(lang, 'rxAddPage')}</span>
-                </button>
-                <button type="button" className="big-btn primary" onClick={() => void onExtract()} disabled={busy} data-testid="rx-extract-btn">
-                  <Sparkles size={18} aria-hidden="true" />
-                  <span>{busy ? '…' : t(lang, 'rxExtractBtn')}</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="notice notice-error" role="alert" data-testid="rx-error">
-              <TriangleAlert size={18} aria-hidden="true" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
+      {errorMsg && (
+        <div className="notice notice-error" role="alert" data-testid="rx-error">
+          <TriangleAlert size={20} aria-hidden="true" />
+          <span>{errorMsg}</span>
         </div>
       )}
 
-      <div className="card">
-        <button
-          type="button"
-          className="big-btn secondary"
-          onClick={() => onExtracted(createDemoExtraction(), [])}
-          data-testid="rx-load-demo"
-        >
-          <Clapperboard size={20} aria-hidden="true" />
-          <span>{t(lang, 'rxDemoSample')}</span>
-        </button>
-      </div>
+      {cameraOpen && (
+        <div className="camera-box">
+          <video ref={videoRef} autoPlay playsInline className="camera-video" />
+          <button type="button" className="big-btn primary" onClick={capturePhoto} data-testid="rx-capture-photo">
+            <Camera size={22} aria-hidden="true" />
+            <span>{t(lang, 'rxTakePhoto')}</span>
+          </button>
+          <button type="button" className="big-btn ghost" onClick={stopCamera}>
+            <X size={20} aria-hidden="true" />
+            <span>{t(lang, 'close')}</span>
+          </button>
+        </div>
+      )}
+
+      {!cameraOpen && files.length === 0 && (
+        <>
+          <button type="button" className="home-action home-action-primary" onClick={() => void openCamera()} data-testid="rx-camera-btn">
+            <Camera size={34} aria-hidden="true" />
+            <span>{t(lang, 'rxTakePhoto')}</span>
+          </button>
+          <button type="button" className="home-action" onClick={() => fileInputRef.current?.click()} data-testid="rx-upload-btn">
+            <Image size={34} aria-hidden="true" />
+            <span>{t(lang, 'rxUploadBtn')}</span>
+          </button>
+          {canReadAloud && (
+            <button
+              type="button"
+              className="big-btn ghost"
+              onClick={() => onReadAloud(t(lang, 'rxCaptureSpoken'))}
+              data-testid="rx-capture-read"
+            >
+              <Volume2 size={20} aria-hidden="true" />
+              <span>{t(lang, 'listenNow')}</span>
+            </button>
+          )}
+        </>
+      )}
+
+      {!cameraOpen && files.length > 0 && (
+        <>
+          <div className="rx-photos" data-testid="rx-quality-list">
+            {previews.map(
+              (p) =>
+                p.preview_data_url && (
+                  <img key={p.page_index} src={p.preview_data_url} alt={`${t(lang, 'rxPage')} ${p.page_index + 1}`} className="rx-photo" />
+                ),
+            )}
+          </div>
+          {retakeReasons.length > 0 && (
+            <div className="notice notice-error" role="status" data-testid="retake-reasons">
+              <TriangleAlert size={20} aria-hidden="true" />
+              <span>{retakeReasons.map((r) => t(lang, RETAKE_TEXT[r])).join(' ')}</span>
+            </div>
+          )}
+          <label className="check-row">
+            <input type="checkbox" checked={cloudAllowed} onChange={(e) => setCloudAllowed(e.target.checked)} data-testid="rx-consent-cloud" />
+            <span>{t(lang, 'rxConsentCloud')}</span>
+          </label>
+          <button type="button" className="big-btn primary" onClick={() => void onExtract()} disabled={busy} data-testid="rx-extract-btn">
+            <BookOpen size={22} aria-hidden="true" />
+            <span>{busy ? t(lang, 'aiThinking') : t(lang, 'rxExtractBtn')}</span>
+          </button>
+          <div className="btn-row">
+            <button type="button" className="big-btn ghost" onClick={onResetPages} disabled={busy}>
+              <RotateCcw size={18} aria-hidden="true" />
+              <span>{t(lang, 'rxRetake')}</span>
+            </button>
+            <button type="button" className="big-btn ghost" onClick={() => fileInputRef.current?.click()} disabled={busy}>
+              <FilePlus2 size={18} aria-hidden="true" />
+              <span>{t(lang, 'rxAddPage')}</span>
+            </button>
+          </div>
+        </>
+      )}
     </section>
   )
 }

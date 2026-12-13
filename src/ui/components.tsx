@@ -5,7 +5,6 @@ import {
   Bandage,
   BookOpen,
   Brain,
-  Check,
   CheckCircle2,
   ChevronDown,
   Clapperboard,
@@ -15,12 +14,10 @@ import {
   Info,
   Mic,
   PhoneCall,
-  PlayCircle,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
   Siren,
-  Sparkles,
   Square,
   Stethoscope,
   Thermometer,
@@ -30,12 +27,11 @@ import {
   Wind,
   X,
 } from 'lucide-react'
-import type { AiProvider, AiStatus } from '../ai/client'
 import { DEMO_SCENARIOS } from '../domain/demo'
 import type { NoticeId, Step } from '../domain/flow'
 import { GRID_SYMPTOMS, SYMPTOM_BY_ID } from '../domain/symptoms'
 import type { DemoId, Lang, SymptomId, Tier, TriageResult } from '../domain/types'
-import { DEMO_LABELS, NOTICES, STEP_LABELS, TIERS, reasonText, symptomLabel, t } from '../i18n/strings'
+import { DEMO_LABELS, NOTICES, TIERS, symptomLabel, t } from '../i18n/strings'
 import type { ToastMessage } from '../app/PrefsContext'
 
 // ---------------------------------------------------------------- brand & header
@@ -64,60 +60,36 @@ export function Call108({ lang, size = 'normal' }: { lang: Lang; size?: 'compact
 
 const STEP_INDEX: Record<Step, number> = { welcome: -1, who: 0, describe: 1, confirm: 2, clarify: 2, followup: 3, result: 4 }
 
+const LAST_STEP = STEP_INDEX.result
+
+/** Slim progress bar: how far along the check is, without any text to read. */
 export function Stepper({ step, lang }: { step: Step; lang: Lang }) {
   const current = STEP_INDEX[step]
   if (current < 0) return null
   return (
-    <section className="stepper-wrap" aria-label={t(lang, 'progressLabel')}>
-      <div className="stepper-head">
-        <span className="stepper-title">
-          {current + 1}. {STEP_LABELS[current]![lang]}
-        </span>
-        <span className="stepper-fraction font-mono">
-          {current + 1} / {STEP_LABELS.length}
-        </span>
-      </div>
-      <ol className="stepper">
-        {STEP_LABELS.map((label, i) => {
-          const done = i < current
-          const isCurrent = i === current
-          return (
-            <li
-              key={label.en}
-              className={done ? 'done' : isCurrent ? 'current' : ''}
-              aria-current={isCurrent ? 'step' : undefined}
-            >
-              <span className="step-dot">
-                {done ? <Check size={14} strokeWidth={2.5} aria-hidden="true" /> : i + 1}
-              </span>
-              <span className="step-label">{label[lang]}</span>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
+    <div
+      className="progress-track"
+      role="progressbar"
+      aria-label={t(lang, 'progressLabel')}
+      aria-valuemin={0}
+      aria-valuemax={LAST_STEP}
+      aria-valuenow={current}
+    >
+      <span style={{ width: `${((current + 1) / (LAST_STEP + 1)) * 100}%` }} />
+    </div>
   )
 }
 
 export function Header({
   lang,
-  step = 'welcome',
-  hideStepper = false,
   workspace = 'symptoms',
   onSelectWorkspace,
-  aiStatus = 'checking',
-  aiProvider = 'unknown',
   onToggleLang,
   onOpenDemo,
 }: {
   lang: Lang
-  step?: Step
-  hideStepper?: boolean
   workspace?: 'symptoms' | 'prescriptions'
   onSelectWorkspace?: (w: 'symptoms' | 'prescriptions') => void
-  /** Symptom AI server status (the prescription backend is separate). */
-  aiStatus?: AiStatus
-  aiProvider?: AiProvider
   onToggleLang: () => void
   onOpenDemo: () => void
 }) {
@@ -130,18 +102,10 @@ export function Header({
             <span>
               {t(lang, 'banner')} · {t(lang, 'simulated')}
             </span>
-            {aiStatus !== 'checking' && (
-              <span
-                className={`tag ${aiStatus === 'on' ? 'tag-ai' : 'tag-rules'}`}
-                title={t(lang, aiStatus === 'on' ? 'aiOnTitle' : 'aiOffTitle')}
-                data-testid="ai-status"
-                data-ai={aiStatus}
-              >
-                {aiStatus === 'on' && <Sparkles size={11} aria-hidden="true" />} {t(lang, aiStatus === 'on' ? `aiOn_${aiProvider}` : 'aiOff')}
-              </span>
-            )}
           </p>
-          <span className="banner-sub">{t(lang, 'safetySub')}</span>
+          <button type="button" className="demo-link" onClick={onOpenDemo} data-testid="demo-cta">
+            {t(lang, 'demo')}
+          </button>
         </div>
       </div>
       <div className="header-inner">
@@ -200,31 +164,10 @@ export function Header({
                 తె
               </button>
             </div>
-            <button type="button" className="demo-chip desktop-only-demo" onClick={onOpenDemo}>
-              <PlayCircle size={17} aria-hidden="true" /> {t(lang, 'demo')}
-            </button>
             <Call108 lang={lang} size="compact" />
           </div>
         </div>
-
-        <div className="header-workspace mobile-only-bar">
-          <span className="workspace-label">
-            {workspace === 'symptoms' ? (
-              <>
-                <Stethoscope size={16} aria-hidden="true" /> {t(lang, 'workspaceSymptoms')}
-              </>
-            ) : (
-              <>
-                <FileText size={16} aria-hidden="true" /> {t(lang, 'navPrescriptions')}
-              </>
-            )}
-          </span>
-          <button type="button" className="demo-chip" onClick={onOpenDemo}>
-            <PlayCircle size={16} aria-hidden="true" /> {t(lang, 'demo')}
-          </button>
-        </div>
       </div>
-      {!hideStepper && <Stepper step={step} lang={lang} />}
     </header>
   )
 }
@@ -292,8 +235,8 @@ export function VoiceDock({
           {listening ? <Square size={22} fill="currentColor" aria-hidden="true" /> : <Mic size={22} strokeWidth={2.2} aria-hidden="true" />}
         </button>
         <div className="voice-dock-text">
-          <p className="voice-dock-title">{t(lang, 'micDockTitle')}</p>
-          <p className="voice-dock-hint">{listening && interim ? `“${interim}”` : t(lang, 'micBarExample')}</p>
+          <p className="voice-dock-title">{listening ? t(lang, 'micListening') : t(lang, 'micDockTitle')}</p>
+          {listening && interim && <p className="voice-dock-hint">“{interim}”</p>}
         </div>
       </div>
     </div>
@@ -327,60 +270,6 @@ export function ToastBanner({ toast, onDismiss }: { toast: ToastMessage | null; 
         <button type="button" className="sv-toast-close" aria-label="Dismiss" onClick={onDismiss}>
           <X size={16} aria-hidden="true" />
         </button>
-      </div>
-    </div>
-  )
-}
-
-export function ConfirmDialog({
-  open,
-  title,
-  description,
-  cancelLabel,
-  confirmLabel,
-  danger = false,
-  onCancel,
-  onConfirm,
-}: {
-  open: boolean
-  title: string
-  description: string
-  cancelLabel: string
-  confirmLabel: string
-  danger?: boolean
-  onCancel: () => void
-  onConfirm: () => void
-}) {
-  if (!open) return null
-  return (
-    <div className="demo-backdrop" onClick={onCancel}>
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        className="sv-dialog"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.key === 'Escape' && onCancel()}
-      >
-        <div className="sv-dialog-head">
-          <div>
-            <h3 id="confirm-dialog-title" className="sv-dialog-title">
-              {title}
-            </h3>
-            <p className="sv-dialog-desc">{description}</p>
-          </div>
-          <button type="button" className="sv-icon-close" aria-label={cancelLabel} onClick={onCancel}>
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-        <div className="sv-dialog-actions">
-          <button type="button" className="big-btn secondary" onClick={onCancel}>
-            {cancelLabel}
-          </button>
-          <button type="button" className={`big-btn ${danger ? 'danger-solid' : 'primary'}`} onClick={onConfirm}>
-            {confirmLabel}
-          </button>
-        </div>
       </div>
     </div>
   )
@@ -552,8 +441,6 @@ export function MicButton({
         onClick={onClick}
         data-testid="mic"
       >
-        <span className="mic-pulse" aria-hidden="true" />
-        <span className="mic-pulse delay" aria-hidden="true" />
         {listening ? <Square size={giant ? 28 : 22} fill="currentColor" aria-hidden="true" /> : <Mic size={giant ? 34 : 24} strokeWidth={2.2} aria-hidden="true" />}
       </button>
       <span className="mic-caption">
@@ -571,33 +458,6 @@ export function MicButton({
   )
 }
 
-/** Mic + live "heard" text, shown on screens that accept spoken answers. */
-export function VoiceBar({
-  lang,
-  available,
-  listening,
-  interim,
-  onMic,
-}: {
-  lang: Lang
-  available: boolean
-  listening: boolean
-  interim: string
-  onMic: () => void
-}) {
-  if (!available) return null
-  return (
-    <div className="voice-bar">
-      <MicButton lang={lang} listening={listening} onClick={onMic} />
-      {listening && interim && (
-        <p className="heard" aria-live="polite">
-          {t(lang, 'heard')} <span lang={lang}>“{interim}”</span>
-        </p>
-      )}
-    </div>
-  )
-}
-
 // ---------------------------------------------------------------- feedback
 
 const ERROR_NOTICES: ReadonlySet<NoticeId> = new Set([
@@ -605,10 +465,8 @@ const ERROR_NOTICES: ReadonlySet<NoticeId> = new Set([
   'permissionDenied',
   'unsupported',
   'network',
-  'storageFailed',
   'notUnderstood',
   'recognitionError',
-  'deleteFailed',
 ])
 
 const RETRY_NOTICES: ReadonlySet<NoticeId> = new Set(['noise', 'network', 'recognitionError'])
@@ -672,7 +530,6 @@ export function IconGrid({ lang, onTap, forceOpen }: { lang: Lang; onTap: (s: Sy
                 </span>
                 <span className="grid-item-text">
                   <span className="grid-item-primary">{symptomLabel(id, lang)}</span>
-                  <span className="grid-item-secondary">{symptomLabel(id, lang === 'te' ? 'en' : 'te')}</span>
                 </span>
               </button>
             )
@@ -683,77 +540,32 @@ export function IconGrid({ lang, onTap, forceOpen }: { lang: Lang; onTap: (s: Sy
   )
 }
 
-export function SymptomChips({
-  lang,
-  symptoms,
-  aiSymptoms = [],
-  uncertainPain,
-  onRemove,
-}: {
-  lang: Lang
-  symptoms: readonly SymptomId[]
-  /** Symptoms only the AI understood: tagged so the user can check them. */
-  aiSymptoms?: readonly SymptomId[]
-  uncertainPain: boolean
-  onRemove: (s: SymptomId) => void
-}) {
-  return (
-    <ul className="chips" aria-label={t(lang, 'sumSymptoms')}>
-      {symptoms.map((id) => (
-        <li key={id} className={aiSymptoms.includes(id) ? 'chip chip-ai' : 'chip'}>
-          <span className="chip-emoji" aria-hidden="true">
-            {SYMPTOM_BY_ID[id].icon}
-          </span>
-          <span>{symptomLabel(id, lang)}</span>
-          {aiSymptoms.includes(id) && (
-            <span className="chip-ai-tag" title={t(lang, 'aiChipTitle')} data-testid={`ai-chip-${id}`}>
-              <Sparkles size={11} aria-hidden="true" /> {t(lang, 'aiChip')}
-              <span className="sr-only">: {t(lang, 'aiChipTitle')}</span>
-            </span>
-          )}
-          <button
-            type="button"
-            className="chip-remove"
-            onClick={() => onRemove(id)}
-            aria-label={`${t(lang, 'remove')}: ${symptomLabel(id, lang)}`}
-          >
-            <X size={14} aria-hidden="true" />
-          </button>
-        </li>
-      ))}
-      {uncertainPain && <li className="chip chip-uncertain">❔ {t(lang, 'painUnclear')}</li>}
-    </ul>
-  )
-}
-
 const TIER_ICONS: Record<Tier, typeof Siren> = { emergency: Siren, urgent: Stethoscope, nonurgent: ShieldCheck }
 
 /** Clean severity hero banner. Holds the screen heading so the result is announced once. */
 export function TierHero({
   result,
   lang,
+  message,
   onReadAloud,
   actions,
 }: {
   result: TriageResult
   lang: Lang
+  /** Guidance for this pathway (from the AI when it is up); defaults to the app's own text. */
+  message?: string | null
   onReadAloud?: () => void
   actions?: ReactNode
 }) {
   const tier = TIERS[result.tier]
   const Icon = TIER_ICONS[result.tier]
-  const badgeKey =
-    result.tier === 'emergency' ? 'badgeEmergency' : result.tier === 'urgent' ? 'badgeUrgent' : 'badgeNonUrgent'
   return (
     <section className={`tier tier-${result.tier}`} data-testid={`tier-${result.tier}`}>
       <div className="tier-main">
-        <div className="tier-badge">
-          <Icon size={16} strokeWidth={2.2} aria-hidden="true" />
-          <span>{t(lang, badgeKey)}</span>
-        </div>
+        <Icon className="tier-icon" size={44} strokeWidth={2} aria-hidden="true" />
         <div className="tier-text">
           <ScreenTitle>{tier.title[lang]}</ScreenTitle>
-          <p className="tier-message">{tier.message[lang]}</p>
+          <p className="tier-message">{message ?? tier.message[lang]}</p>
         </div>
       </div>
       {(actions || onReadAloud) && (
@@ -768,25 +580,6 @@ export function TierHero({
         </div>
       )}
     </section>
-  )
-}
-
-export function WhyPanel({ result, lang }: { result: TriageResult; lang: Lang }) {
-  return (
-    <details className="why" data-testid="why">
-      <summary>
-        <span className="why-head">
-          <Info size={18} aria-hidden="true" /> {t(lang, 'why')}
-        </span>
-        <ChevronDown className="why-chevron" size={18} aria-hidden="true" />
-      </summary>
-      <ul>
-        {result.reasons.map((r) => (
-          <li key={`${r.id}-${r.symptom ?? ''}`}>{reasonText(r, lang)}</li>
-        ))}
-      </ul>
-      <p className="small">{t(lang, 'simulatedRules')}</p>
-    </details>
   )
 }
 

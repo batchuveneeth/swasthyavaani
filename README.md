@@ -2,7 +2,7 @@
 
 **Telugu voice-first health guidance & prescription companion PWA.**
 
-> ⚠️ **Prototype – not medical advice.** Triage rules and sample PHCs are **SIMULATED** (`ఇది రోగ నిర్ధారణ కాదు`). The prescription helper only reads back, verifies, schedules, and answers grounded questions from your own document—it never diagnoses, changes doses, or recommends medicines.
+> ⚠️ **Prototype – not medical advice.** Triage rules are **SIMULATED** (`ఇది రోగ నిర్ధారణ కాదు`). The prescription helper only reads back, verifies and schedules medicines from your own document—it never diagnoses, changes doses, or recommends medicines.
 
 ## Run Everything (Docker Compose)
 
@@ -38,19 +38,21 @@ npm run dev                 # http://localhost:5173 (proxies /api -> localhost:8
 - **R3** `paddle` (PaddleOCR + deterministic 40+ rule parser)
 - **R4** `tesseract` (Tesseract OCR + rule parser fallback)
 
-## Optional Symptom AI (`ai-server/`)
-AI understands everyday Telugu phrasing; the fixed safety rules still decide the pathway (AI can only add symptoms, never lower urgency). Off by default; with no key the app uses its rules.
+## Symptom AI (inside the backend, `server/app/triage_ai/`)
+When the backend is running with a key, the AI understands everyday Telugu, decides the pathway and writes the guidance. The fixed rules are a floor it can never go below. If the AI or backend is unavailable, the rules answer on the same screens.
+
+Add `GEMINI_API_KEY` to `server/.env` (free: aistudio.google.com/apikey; never commit it) and restart the backend. Check with `curl localhost:8000/api/triage/status`.
 ```bash
-cp .env.example .env        # add GEMINI_API_KEY (free: aistudio.google.com/apikey) — never commit it
-npm run dev:server          # AI server on :8787 (Vite proxies /ai → it); Docker: the `ai` service
-npm run eval                # word-list vs AI+rules accuracy report → eval/results/latest.md
+npm run eval                # accuracy report against the running backend → eval/results/latest.md
 ```
-Free-tier Gemini inputs may be reviewed by Google: demo with test sentences only. Switch to Claude Haiku 5.5 with `ANTHROPIC_API_KEY` (or `AI_PROVIDER=claude`). See D-015–D-018 in `docs/DECISIONS.md`.
+- Free-tier Gemini inputs may be reviewed by Google: demo with test sentences only.
+- `TRIAGE_AI_PROVIDER=off` turns it off. `TRIAGE_AI_PROVIDER=claude` uses Claude Haiku 5.5 (needs `ANTHROPIC_API_KEY` and `pip install anthropic`).
+- It is independent of `LOCAL_ONLY`, which controls only the prescription readers. See D-015–D-019 in `docs/DECISIONS.md`.
 
 ## Verification Commands
 ```bash
-npm run check               # typecheck + lint + unit tests + Vite build + AI server build
-npm run test:e2e            # Playwright E2E suite (baseline + parity + W3-W6)
+npm run check               # typecheck + lint + unit tests + Vite build
+npm run test:e2e            # Playwright E2E suite (symptom flow, AI, prescription, reminders)
 cd server && pytest -v      # Backend unit, OpenCV, consensus, scheduler & security tests
 ```
 

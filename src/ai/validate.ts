@@ -1,6 +1,6 @@
 import { SYMPTOM_BY_ID } from '../domain/symptoms'
-import type { Duration, Lang, Patient, Reason, ReasonId, Severity, SymptomId, Tier } from '../domain/types'
-import { MAX_TRANSCRIPT_CHARS, type AiUnderstanding, type ExplainRequest, type UnderstandRequest } from './types'
+import type { Duration, Patient, Severity, SymptomId } from '../domain/types'
+import { MAX_TRANSCRIPT_CHARS, type AiUnderstanding, type UnderstandRequest } from './types'
 
 /*
  * Runtime validation for everything that crosses the network: the AI's output (untrusted model
@@ -11,33 +11,6 @@ export const SYMPTOM_IDS = Object.keys(SYMPTOM_BY_ID) as SymptomId[]
 export const DURATIONS: readonly Duration[] = ['today', 'days2to3', 'over3']
 export const SEVERITIES: readonly Severity[] = ['mild', 'moderate', 'severe']
 const PATIENTS: readonly Patient[] = ['self', 'child', 'elderly', 'pregnant']
-const TIERS: readonly Tier[] = ['emergency', 'urgent', 'nonurgent']
-const LANGS: readonly Lang[] = ['te', 'en']
-// A Record keyed by ReasonId: TypeScript fails the build if a new reason is added to types.ts but not here.
-const REASON_ID_SET: Record<ReasonId, true> = {
-  'emergency.symptom': true,
-  'emergency.breathing_yes': true,
-  'emergency.breathing_unknown': true,
-  'emergency.chest_yes': true,
-  'emergency.chest_unknown': true,
-  'emergency.fever_neck_stiffness': true,
-  'urgent.severity_severe': true,
-  'urgent.severity_unknown': true,
-  'urgent.duration_over3': true,
-  'urgent.duration_unknown': true,
-  'urgent.gi_weakness': true,
-  'urgent.fever_vulnerable': true,
-  'urgent.pregnancy_warning': true,
-  'urgent.child_dehydration': true,
-  'urgent.injury_warning': true,
-  'urgent.elderly_fever': true,
-  'urgent.bp_warning': true,
-  'urgent.fever_rash': true,
-  'urgent.dehydration_risk': true,
-  'urgent.elderly_injury': true,
-  'nonurgent.default': true,
-}
-const REASON_IDS = Object.keys(REASON_ID_SET) as ReasonId[]
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -71,20 +44,4 @@ export function parseUnderstandRequest(raw: unknown): UnderstandRequest | null {
   return { transcript, patient }
 }
 
-function parseReason(raw: unknown): Reason | null {
-  if (!isRecord(raw) || !oneOf(REASON_IDS, raw.id)) return null
-  if (raw.symptom === undefined) return { id: raw.id }
-  return isSymptom(raw.symptom) ? { id: raw.id, symptom: raw.symptom } : null
-}
 
-export function parseExplainRequest(raw: unknown): ExplainRequest | null {
-  if (!isRecord(raw) || !oneOf(TIERS, raw.tier) || !oneOf(LANGS, raw.lang)) return null
-  if (!Array.isArray(raw.reasons) || !Array.isArray(raw.symptoms)) return null
-  if (raw.reasons.length > 30 || raw.symptoms.length > SYMPTOM_IDS.length) return null
-  const reasons = raw.reasons.map(parseReason)
-  if (reasons.some((r) => r === null)) return null
-  if (!raw.symptoms.every(isSymptom)) return null
-  const patient = raw.patient ?? null
-  if (patient !== null && !oneOf(PATIENTS, patient)) return null
-  return { tier: raw.tier, reasons: reasons as Reason[], symptoms: raw.symptoms, patient, lang: raw.lang }
-}

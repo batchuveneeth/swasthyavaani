@@ -97,7 +97,7 @@ export function buildLocalReminderGroups(
     if (s.afternoon > 0) slots.push(addMinutesToHHMM(mealTimes.afternoon, offset))
     if (s.night > 0) slots.push(addMinutesToHHMM(mealTimes.night, offset))
     if (s.bedtime > 0) slots.push('22:00')
-    if (slots.length === 0) slots.push(addMinutesToHHMM(mealTimes.morning, offset))
+    // No readable time: no reminder, rather than a guessed one. The read-aloud says it could not be read.
 
     for (let day = 0; day < totalDays; day++) {
       if (s.alternate_days && day % 2 === 1) continue

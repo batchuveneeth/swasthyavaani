@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Sparkles, Volume2, VolumeX } from 'lucide-react'
-import { requestExplanation, requestUnderstanding } from '../../ai/client'
+import { HeartPulse, Volume2, VolumeX } from 'lucide-react'
+import { requestAssessment, requestUnderstanding } from '../../ai/client'
 import { MAX_TRANSCRIPT_CHARS, type AiUnderstanding } from '../../ai/types'
 import { useAi } from '../../app/AiContext'
-import { useDemo } from '../../app/DemoContext'
 import { useLang } from '../../app/LangContext'
 import {
   interpretDuration,
@@ -19,10 +18,9 @@ import { MAX_FAILURES_BEFORE_GRID, flowReducer, initialFlowState, type AnswerEve
 import { demoById } from '../../domain/demo'
 import { parseTranscript } from '../../domain/parser'
 import { isEmergencySymptom } from '../../domain/symptoms'
-import type { DemoId, Lang, SymptomId, TriageResult } from '../../domain/types'
+import type { DemoId, SymptomId } from '../../domain/types'
 import { AUDIO_BLOCKED, NOTICES, t } from '../../i18n/strings'
 import { VoiceController, createSpeechAdapter, type ListenOutcome, type SpeechLang } from '../../speech'
-import { createSessionRecord, deleteAllData, removeSession, saveConsent, saveSession, storedConsent } from '../../storage/history'
 import { Notice, Stepper, VoiceDock } from '../../ui/components'
 import { promptSentences } from '../../ui/prompts'
 import {
@@ -33,17 +31,15 @@ import {
   ResultScreen,
   WelcomeScreen,
   WhoScreen,
-  type ExplanationView,
   type VoiceProps,
 } from '../../ui/screens'
 
 /** Steps where listening restarts automatically after the prompt. The result screen listens only on a mic tap. */
-const VOICE_STEPS: ReadonlySet<Step> = new Set(['welcome', 'who', 'describe', 'confirm', 'clarify', 'followup'])
+const VOICE_STEPS: ReadonlySet<Step> = new Set(['who', 'describe', 'confirm', 'clarify', 'followup'])
 const LOW_CONFIDENCE = 0.6
 
 export function SymptomWorkspace() {
   const { lang } = useLang()
-  const { openDemo } = useDemo()
   const location = useLocation()
   const navigate = useNavigate()
   const [state, dispatch] = useReducer(flowReducer, initialFlowState)
@@ -57,17 +53,16 @@ export function SymptomWorkspace() {
   const [draft, setDraft] = useState('')
   const [micUnlocked, setMicUnlocked] = useState(false)
   const [micBlocked, setMicBlocked] = useState(false)
-  const [hasSavedData, setHasSavedData] = useState(() => storedConsent())
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const silenceCount = useRef(0)
   const listenSeq = useRef(0)
-  const savedResult = useRef<TriageResult | null>(null)
-  const savedRecordId = useRef<string | null>(null)
-  const { status: aiStatus, provider: aiProvider } = useAi()
+  const aiStatus = useAi()
   const [thinking, setThinking] = useState(false)
   const understandSeq = useRef(0)
   const understandAbort = useRef<AbortController | null>(null)
-  const [explanation, setExplanation] = useState<{ result: TriageResult; lang: Lang; text: string | null } | null>(null)
+
+  // With the AI up, the result waits for its answer (emergencies by the rules never wait).
+  const awaitingAi = aiStatus === 'on' && state.step === 'result' && !!state.result && state.result.tier !== 'emergency' && !state.aiDone
 
   const speechLang: SpeechLang = lang === 'te' ? 'te-IN' : 'en-IN'
   const recognitionSupported = controller.recognitionSupported
@@ -121,8 +116,6 @@ export function SymptomWorkspace() {
   useEffect(() => {
     const demoId = (location.state as { demoId?: DemoId } | null)?.demoId
     if (!demoId) return
-    savedResult.current = null
-    savedRecordId.current = null
     // Started as a callback (not in the effect body); a repeat run supersedes the earlier call.
     queueMicrotask(() => void submitTranscript(demoById(demoId).transcript, demoId))
     navigate(location.pathname, { replace: true, state: {} })
@@ -192,15 +185,6 @@ export function SymptomWorkspace() {
     void sayThenListen([NOTICES.reask[latest.current.lang]], true)
   }, [sayThenListen])
 
-  const giveConsent = useCallback((granted: boolean) => {
-    dispatch({ type: 'CONSENT', granted })
-    if (granted) {
-      const saved = saveConsent()
-      setHasSavedData(saved.ok)
-      if (!saved.ok) dispatch({ type: 'NOTICE', notice: 'storageFailed' })
-    }
-  }, [])
-
   const answerByVoice = useCallback(
     (question: QuestionId | null, text: string) => {
       let event: AnswerEvent | null = null
@@ -237,12 +221,6 @@ export function SymptomWorkspace() {
       }
       if (lowConfidence) return reask()
       switch (s.step) {
-        case 'welcome': {
-          const yn = interpretYesNo(text)
-          if (yn === 'yes' || yn === 'no') giveConsent(yn === 'yes')
-          else reask()
-          return
-        }
         case 'who': {
           const patient = interpretPatient(text)
           if (patient) dispatch({ type: 'PATIENT', patient })
@@ -270,7 +248,7 @@ export function SymptomWorkspace() {
           return
       }
     },
-    [answerByVoice, giveConsent, reask, sayThenListen, submitTranscript],
+    [answerByVoice, reask, sayThenListen, submitTranscript],
   )
 
   useEffect(() => {
@@ -310,47 +288,31 @@ export function SymptomWorkspace() {
   // Speak the prompt whenever the screen, question or language changes; then maybe listen.
   const confirmKey = state.step === 'confirm' ? state.symptoms.join(',') : ''
   useEffect(() => {
-    if (voiceAvailable === null) return
+    // The home screen waits for a tap: browsers block audio before one. It has its own Listen button.
+    if (voiceAvailable === null || awaitingAi || state.step === 'welcome') return
     void sayThenListen(promptSentences(latest.current.state, lang), true)
-  }, [state.step, state.question, confirmKey, lang, voiceAvailable, sayThenListen])
+  }, [state.step, state.question, confirmKey, lang, voiceAvailable, awaitingAi, sayThenListen])
 
   // Speak "not understood" (the screen does not change, so the prompt effect does not run).
   useEffect(() => {
     if (state.notice === 'notUnderstood') void sayThenListen([NOTICES.notUnderstood[latest.current.lang]], true)
   }, [state.notice, state.failures, sayThenListen])
 
-  // Save a completed session once, only with consent.
-  useEffect(() => {
-    if (state.step !== 'result' || !state.result || savedResult.current === state.result) return
-    savedResult.current = state.result
-    const record = createSessionRecord(state, lang)
-    if (!record) return
-    const res = saveSession(record, state.consent)
-    if (res.saved) savedRecordId.current = record.id
-    if (!res.ok) dispatch({ type: 'NOTICE', notice: 'storageFailed' })
-  }, [state, lang])
-
-  // AI explanation of the result (never blocks the result; the fixed "why" text is always shown too).
+  // With the AI up, it gives the final answer (the rules result is a floor it cannot go below).
+  // Emergencies by the rules are shown at once, never delayed by a network call.
   useEffect(() => {
     const result = state.result
-    if (state.step !== 'result' || !result || aiStatus !== 'on') return
+    if (!awaitingAi || !result) return
     const ctrl = new AbortController()
-    void requestExplanation({ tier: result.tier, reasons: result.reasons, symptoms: state.symptoms, patient: state.patient, lang }, ctrl.signal).then(
-      (text) => {
-        if (!ctrl.signal.aborted) setExplanation({ result, lang, text })
-      },
-    )
+    void requestAssessment(
+      { transcript: state.transcript, patient: state.patient, symptoms: state.symptoms, answers: state.answers, rules_tier: result.tier, lang },
+      ctrl.signal,
+    ).then((ai) => {
+      if (ctrl.signal.aborted) return
+      dispatch(ai ? { type: 'AI_ASSESSMENT', tier: ai.tier, message: ai.message } : { type: 'AI_UNAVAILABLE' })
+    })
     return () => ctrl.abort()
-  }, [state.step, state.result, state.symptoms, state.patient, lang, aiStatus])
-
-  let explanationView: ExplanationView = { kind: 'none' }
-  if (aiStatus === 'on' && state.result) {
-    if (explanation && explanation.result === state.result && explanation.lang === lang) {
-      explanationView = explanation.text ? { kind: 'ready', text: explanation.text } : { kind: 'unavailable' }
-    } else {
-      explanationView = { kind: 'loading' }
-    }
-  }
+  }, [awaitingAi, state.result, state.transcript, state.patient, state.symptoms, state.answers, lang])
 
   // ---- user actions ----
   const stopVoice = () => {
@@ -378,11 +340,6 @@ export function SymptomWorkspace() {
     void submitTranscript(draft.trim())
   }
 
-  const onKeyboard = () => {
-    stopVoice()
-    textareaRef.current?.focus()
-  }
-
   const onRetry = () => {
     setMicUnlocked(true)
     setMicBlocked(false)
@@ -403,28 +360,12 @@ export function SymptomWorkspace() {
     setDraft('')
     setInterim('')
     silenceCount.current = 0
-    savedResult.current = null
-    savedRecordId.current = null
     dispatch({ type: 'RESTART' })
   }
 
   const onMisheard = () => {
-    // The emergency came from misheard speech: don't keep it as a real session
-    if (savedRecordId.current) removeSession(savedRecordId.current)
-    savedRecordId.current = null
-    savedResult.current = null
     cancelUnderstanding()
     dispatch({ type: 'BACK_TO_DESCRIBE' })
-  }
-
-  const onDelete = () => {
-    const res = deleteAllData()
-    if (res.ok) {
-      setHasSavedData(false)
-      savedRecordId.current = null
-      dispatch({ type: 'REVOKE_CONSENT' })
-    }
-    dispatch({ type: 'NOTICE', notice: res.ok ? 'deleted' : 'deleteFailed' })
   }
 
   const onListenNow = () => {
@@ -436,15 +377,6 @@ export function SymptomWorkspace() {
     setAudioBlocked(false)
     void sayThenListen(promptSentences(state, lang), false)
   }, [lang, sayThenListen, state])
-
-  const onSubmitWhoText = useCallback(
-    (text: string) => {
-      const patient = interpretPatient(text)
-      if (patient) dispatch({ type: 'PATIENT', patient })
-      else reask()
-    },
-    [reask],
-  )
 
   const voice: VoiceProps = {
     available: recognitionSupported,
@@ -459,110 +391,71 @@ export function SymptomWorkspace() {
   const notice = state.notice ?? (!recognitionSupported && state.step === 'describe' ? 'unsupported' : null)
   const showVoiceDock = VOICE_STEPS.has(state.step) && state.step !== 'describe' && recognitionSupported
 
-  const onStartCheck = () => {
-    document.getElementById('privacy-consent')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   return (
     <>
       <Stepper step={state.step} lang={lang} />
-          {voiceAvailable === false && (
-            <div className="voice-note" role="status" data-testid="voice-missing">
-              <VolumeX size={18} aria-hidden="true" />
-              <div>
-                <p className="voice-note-title">{t(lang, 'voiceMissing')}</p>
-                <p className="voice-note-desc">{t(lang, 'voiceMissingDesc')}</p>
-              </div>
-            </div>
-          )}
-          {audioBlocked && voiceAvailable && (
-            <div className="notice notice-info audio-blocked" role="status" data-testid="audio-blocked">
-              <span>{AUDIO_BLOCKED[lang]}</span>
-              <button type="button" className="pill-btn pill-primary" onClick={onListenNow}>
-                <Volume2 size={18} aria-hidden="true" /> {t(lang, 'listenNow')}
-              </button>
-            </div>
-          )}
-          <Notice notice={notice} lang={lang} onRetry={recognitionSupported ? onRetry : undefined} />
-          {thinking && (
-            <p className="notice notice-info ai-thinking" role="status" data-testid="ai-thinking">
-              <Sparkles size={20} aria-hidden="true" /> <span>{t(lang, 'aiThinking')}</span>
-            </p>
-          )}
-          {state.step === 'welcome' && (
-            <WelcomeScreen
-              lang={lang}
-              voice={voice}
-              onConsent={giveConsent}
-              onOpenDemo={openDemo}
-              onStartCheck={onStartCheck}
-            />
-          )}
-          {state.step === 'who' && (
-            <WhoScreen
-              lang={lang}
-              voice={voice}
-              onPatient={(patient) => dispatch({ type: 'PATIENT', patient })}
-              onSubmitText={onSubmitWhoText}
-            />
-          )}
-          {state.step === 'describe' && (
-            <DescribeScreen
-              lang={lang}
-              voice={voice}
-              draft={draft}
-              showGrid={showGrid}
-              aiOn={aiStatus === 'on'}
-              aiProvider={aiProvider}
-              textareaRef={textareaRef}
-              onDraftChange={setDraft}
-              onSubmit={onSubmitDraft}
-              onKeyboard={onKeyboard}
-              onTypingStart={() => controller.stopListening()}
-              onTapSymptom={onTapSymptom}
-            />
-          )}
-          {state.step === 'confirm' && (
-            <ConfirmScreen
-              lang={lang}
-              voice={voice}
-              state={state}
-              onConfirm={(ok) => dispatch({ type: 'CONFIRM', ok })}
-              onRemove={(symptom) => dispatch({ type: 'REMOVE_SYMPTOM', symptom })}
-              onSayAgain={() => {
-                dispatch({ type: 'CONFIRM', ok: false })
-                setMicUnlocked(true)
-              }}
-              onEdit={() => dispatch({ type: 'CONFIRM', ok: false })}
-            />
-          )}
-          {state.step === 'clarify' && <ClarifyScreen lang={lang} voice={voice} onClarify={(symptom) => dispatch({ type: 'CLARIFY', symptom })} />}
-          {state.step === 'followup' && state.question && (
-            // key: remount per question so focus moves to the new question for screen readers
-            <FollowupScreen
-              key={state.question}
-              lang={lang}
-              voice={voice}
-              question={state.question}
-              answers={state.answers}
-              onAnswer={dispatch}
-              onPrev={() => dispatch({ type: 'PREV_QUESTION' })}
-            />
-          )}
-          {state.step === 'result' && (
-            <ResultScreen
-              lang={lang}
-              state={state}
-              canReplay={voiceAvailable === true}
-              canDelete={hasSavedData}
-              onReplay={() => void sayThenListen(promptSentences(state, lang), false)}
-              explanation={explanationView}
-              onHearExplanation={(text) => void sayThenListen([text], false)}
-              onRestart={onRestart}
-              onDelete={onDelete}
-              onMisheard={onMisheard}
-            />
-          )}
+      {voiceAvailable === false && state.step !== 'welcome' && (
+        <p className="voice-note" role="status" data-testid="voice-missing">
+          <VolumeX size={18} aria-hidden="true" /> {t(lang, 'voiceMissing')}
+        </p>
+      )}
+      {audioBlocked && voiceAvailable && (
+        <div className="notice notice-info audio-blocked" role="status" data-testid="audio-blocked">
+          <span>{AUDIO_BLOCKED[lang]}</span>
+          <button type="button" className="pill-btn pill-primary" onClick={onListenNow}>
+            <Volume2 size={18} aria-hidden="true" /> {t(lang, 'listenNow')}
+          </button>
+        </div>
+      )}
+      <Notice notice={notice} lang={lang} onRetry={recognitionSupported ? onRetry : undefined} />
+      {(thinking || awaitingAi) && (
+        <p className="notice notice-info ai-thinking" role="status" data-testid="ai-thinking">
+          <HeartPulse size={20} aria-hidden="true" /> <span>{t(lang, 'aiThinking')}</span>
+        </p>
+      )}
+      {state.step === 'welcome' && (
+        <WelcomeScreen
+          lang={lang}
+          voice={voice}
+          onStartCheck={() => {
+            stopVoice()
+            dispatch({ type: 'START' })
+          }}
+          onPrescription={() => navigate('/prescriptions')}
+        />
+      )}
+      {state.step === 'who' && <WhoScreen lang={lang} voice={voice} onPatient={(patient) => dispatch({ type: 'PATIENT', patient })} />}
+      {state.step === 'describe' && (
+        <DescribeScreen
+          lang={lang}
+          voice={voice}
+          draft={draft}
+          showGrid={showGrid}
+          textareaRef={textareaRef}
+          onDraftChange={setDraft}
+          onSubmit={onSubmitDraft}
+          onTypingStart={stopVoice}
+          onTapSymptom={onTapSymptom}
+        />
+      )}
+      {state.step === 'confirm' && (
+        <ConfirmScreen lang={lang} voice={voice} state={state} onConfirm={(ok) => dispatch({ type: 'CONFIRM', ok })} />
+      )}
+      {state.step === 'clarify' && <ClarifyScreen lang={lang} voice={voice} onClarify={(symptom) => dispatch({ type: 'CLARIFY', symptom })} />}
+      {state.step === 'followup' && state.question && (
+        // key: remount per question so focus moves to the new question for screen readers
+        <FollowupScreen
+          key={state.question}
+          lang={lang}
+          voice={voice}
+          question={state.question}
+          onAnswer={dispatch}
+          onPrev={() => dispatch({ type: 'PREV_QUESTION' })}
+        />
+      )}
+      {state.step === 'result' && !awaitingAi && (
+        <ResultScreen lang={lang} state={state} onReplay={voice.onReadAloud} onRestart={onRestart} onMisheard={onMisheard} />
+      )}
       {showVoiceDock && <VoiceDock lang={lang} available={recognitionSupported} listening={listening} interim={interim} onMic={onMic} />}
     </>
   )

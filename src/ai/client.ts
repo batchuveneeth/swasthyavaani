@@ -1,19 +1,20 @@
+import type { Answers, Lang, Patient, SymptomId, Tier } from '../domain/types'
 import { checkExplanation } from './guard'
-import type { AiUnderstanding, ExplainRequest, UnderstandRequest } from './types'
+import type { AiUnderstanding, UnderstandRequest } from './types'
 import { parseUnderstanding } from './validate'
 
 /*
- * Browser side of the AI layer. Every call resolves to a value or `null` (never throws), and the
- * caller falls back to the built-in rules on `null`. The API key lives only on the server.
+ * Browser side of the triage AI, which runs inside the backend (/api/triage/*). Every call resolves
+ * to a value or `null` (never throws); on `null` the app uses its built-in rules. No key in the browser.
  */
 
 export type AiStatus = 'checking' | 'on' | 'off'
-/** Which AI service the server uses; shown in the header and privacy note. */
-export type AiProvider = 'gemini' | 'claude' | 'unknown'
 
-export const HEALTH_TIMEOUT_MS = 3000
+export const STATUS_TIMEOUT_MS = 3000
 export const UNDERSTAND_TIMEOUT_MS = 9000
-export const EXPLAIN_TIMEOUT_MS = 15000
+export const ASSESS_TIMEOUT_MS = 10000
+
+const TIERS: readonly Tier[] = ['emergency', 'urgent', 'nonurgent']
 
 function withTimeout(ms: number, signal?: AbortSignal): AbortSignal {
   const timeout = AbortSignal.timeout(ms)
@@ -31,34 +32,50 @@ async function postJson(path: string, body: unknown, ms: number, signal?: AbortS
     if (!res.ok) return null
     return (await res.json()) as unknown
   } catch {
-    // Offline, timed out, aborted, or no AI server: the caller uses the built-in rules.
+    // Offline, timed out, aborted, or backend down: the caller uses the built-in rules.
     return null
   }
 }
 
-/** Is the AI server reachable and configured? Returns its provider, or null when AI is off. */
-export async function fetchAiStatus(signal?: AbortSignal): Promise<AiProvider | null> {
+/** Is the backend up with the triage AI configured? */
+export async function fetchAiStatus(signal?: AbortSignal): Promise<boolean> {
   try {
-    const res = await fetch('/ai/health', { signal: withTimeout(HEALTH_TIMEOUT_MS, signal) })
-    if (!res.ok) return null
+    const res = await fetch('/api/triage/status', { signal: withTimeout(STATUS_TIMEOUT_MS, signal) })
+    if (!res.ok) return false
     const body = (await res.json()) as unknown
-    if (typeof body !== 'object' || body === null || (body as { ai?: unknown }).ai !== true) return null
-    const provider = (body as { provider?: unknown }).provider
-    return provider === 'gemini' || provider === 'claude' ? provider : 'unknown'
+    return typeof body === 'object' && body !== null && (body as { enabled?: unknown }).enabled === true
   } catch {
-    return null
+    return false
   }
 }
 
 export async function requestUnderstanding(req: UnderstandRequest, signal?: AbortSignal): Promise<AiUnderstanding | null> {
-  return parseUnderstanding(await postJson('/ai/understand', req, UNDERSTAND_TIMEOUT_MS, signal))
+  return parseUnderstanding(await postJson('/api/triage/understand', req, UNDERSTAND_TIMEOUT_MS, signal))
 }
 
-/** The server already checks the text; it is checked again here before it is shown. */
-export async function requestExplanation(req: ExplainRequest, signal?: AbortSignal): Promise<string | null> {
-  const body = await postJson('/ai/explain', req, EXPLAIN_TIMEOUT_MS, signal)
-  const text = typeof body === 'object' && body !== null ? (body as { text?: unknown }).text : undefined
-  if (typeof text !== 'string') return null
-  const checked = checkExplanation(text)
-  return checked.ok ? checked.text : null
+export interface AssessRequest {
+  transcript: string
+  patient: Patient | null
+  symptoms: SymptomId[]
+  answers: Answers
+  rules_tier: Tier
+  lang: Lang
+}
+
+/** The AI's pathway and guidance. `message` null = show the app's own text for that pathway. */
+export interface AiAssessment {
+  tier: Tier
+  message: string | null
+}
+
+/** The backend applies the rules floor and checks the text; both are checked again here. */
+export async function requestAssessment(req: AssessRequest, signal?: AbortSignal): Promise<AiAssessment | null> {
+  const body = await postJson('/api/triage/assess', req, ASSESS_TIMEOUT_MS, signal)
+  if (typeof body !== 'object' || body === null) return null
+  const { tier, message } = body as { tier?: unknown; message?: unknown }
+  if (typeof tier !== 'string' || !(TIERS as readonly string[]).includes(tier)) return null
+  const checked = typeof message === 'string' ? checkExplanation(message) : null
+  let text = checked?.ok ? checked.text : null
+  if (tier === 'emergency' && text && !text.includes('108')) text = null // an emergency reply must say "call 108"
+  return { tier: tier as Tier, message: text }
 }

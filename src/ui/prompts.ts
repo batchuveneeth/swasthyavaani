@@ -15,7 +15,7 @@ export function promptSentences(state: FlowState, lang: Lang): string[] {
   const lines: string[] = []
   switch (state.step) {
     case 'welcome':
-      lines.push(t(lang, 'greeting'), t(lang, 'consent'))
+      lines.push(t(lang, 'greeting'), t(lang, 'homeSpoken'))
       break
     case 'who':
       lines.push(t(lang, 'whoQ'))
@@ -33,7 +33,7 @@ export function promptSentences(state: FlowState, lang: Lang): string[] {
       if (state.question) lines.push(QUESTIONS[state.question][lang])
       break
     case 'result':
-      if (state.result) lines.push(TIERS[state.result.tier].message[lang], t(lang, 'disclaimer'))
+      if (state.result) lines.push(state.aiMessage ?? TIERS[state.result.tier].message[lang], t(lang, 'disclaimer'))
       break
   }
   return lines.flatMap(splitSentences)

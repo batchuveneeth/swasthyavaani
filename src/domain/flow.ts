@@ -4,7 +4,7 @@ import { demoById } from './demo'
 import { parseTranscript } from './parser'
 import { isEmergencySymptom } from './symptoms'
 import { triage } from './triage'
-import type { Answers, DemoId, Duration, Patient, Severity, SymptomId, TriageResult, YesNo } from './types'
+import type { Answers, DemoId, Duration, Patient, Severity, SymptomId, Tier, TriageResult, YesNo } from './types'
 
 export type Step = 'welcome' | 'who' | 'describe' | 'confirm' | 'clarify' | 'followup' | 'result'
 
@@ -20,18 +20,12 @@ export type NoticeId =
   | 'network'
   | 'lowConfidence'
   | 'reask'
-  | 'storageFailed'
-  | 'deleted'
-  | 'deleteFailed'
   | 'tapOptions'
   | 'recognitionError'
   | 'replayHint'
-  | 'aiFallback'
 
 export interface FlowState {
   step: Step
-  /** null = not asked yet; false = declined (nothing is saved). */
-  consent: boolean | null
   patient: Patient | null
   transcript: string
   symptoms: SymptomId[]
@@ -43,6 +37,10 @@ export interface FlowState {
   answers: Answers
   question: QuestionId | null
   result: TriageResult | null
+  /** Guidance written by the AI for the final pathway (null: show the app's own text). */
+  aiMessage: string | null
+  /** The AI has answered (or failed) for the current result; with the AI on, the result waits for this. */
+  aiDone: boolean
   /** The emergency came from speech recognition, so offer "that's not what I said". */
   emergencyFromTranscript: boolean
   /** Consecutive recognition failures; 3 or more shows the icon grid. */
@@ -54,13 +52,11 @@ export interface FlowState {
 }
 
 export type FlowEvent =
-  | { type: 'CONSENT'; granted: boolean }
-  | { type: 'REVOKE_CONSENT' }
+  | { type: 'START' }
   | { type: 'PATIENT'; patient: Patient }
-  /** `ai`: undefined = AI not used; null = AI call failed (rules only, with a notice). */
+  /** `ai`: undefined = AI not used; null = AI call failed (rules only). */
   | { type: 'TRANSCRIPT'; text: string; ai?: AiUnderstanding | null }
   | { type: 'TAP_SYMPTOM'; symptom: SymptomId }
-  | { type: 'REMOVE_SYMPTOM'; symptom: SymptomId }
   | { type: 'CONFIRM'; ok: boolean }
   | { type: 'CLARIFY'; symptom: SymptomId | null }
   | { type: 'ANSWER'; question: 'breathing' | 'chestOrDizzy'; value: YesNo }
@@ -71,6 +67,10 @@ export type FlowEvent =
   | { type: 'SHOW_GRID' }
   | { type: 'LOAD_DEMO'; scenario: DemoId; ai?: AiUnderstanding | null }
   | { type: 'BACK_TO_DESCRIBE' }
+  /** The AI's pathway and guidance for the current result. The rules result is a floor: never lowered. */
+  | { type: 'AI_ASSESSMENT'; tier: Tier; message: string | null }
+  /** The AI call failed: show the rules result as it is. */
+  | { type: 'AI_UNAVAILABLE' }
   | { type: 'PREV_QUESTION' }
   | { type: 'RESTART' }
 
@@ -80,7 +80,6 @@ export const MAX_FAILURES_BEFORE_GRID = 3
 
 export const initialFlowState: FlowState = {
   step: 'welcome',
-  consent: null,
   patient: null,
   transcript: '',
   symptoms: [],
@@ -90,6 +89,8 @@ export const initialFlowState: FlowState = {
   answers: {},
   question: null,
   result: null,
+  aiMessage: null,
+  aiDone: false,
   emergencyFromTranscript: false,
   failures: 0,
   showGrid: false,
@@ -100,10 +101,10 @@ export const initialFlowState: FlowState = {
 /** Decide what comes next: emergency result immediately, the next unanswered question, or the final result. */
 function advance(state: FlowState): FlowState {
   const result = triage({ patient: state.patient, symptoms: state.symptoms, answers: state.answers })
-  if (result.tier === 'emergency') return { ...state, step: 'result', question: null, result }
+  if (result.tier === 'emergency') return { ...state, step: 'result', question: null, result, aiMessage: null, aiDone: false }
   const next = QUESTION_ORDER.find((q) => state.answers[q] === undefined)
   if (next) return { ...state, step: 'followup', question: next, result: null }
-  return { ...state, step: 'result', question: null, result }
+  return { ...state, step: 'result', question: null, result, aiMessage: null, aiDone: false }
 }
 
 function notUnderstood(state: FlowState): FlowState {
@@ -136,8 +137,10 @@ function applyTranscript(state: FlowState, text: string, ai: AiUnderstanding | n
     uncertainPain: parsed.uncertain.length > 0,
     answers,
     failures: 0,
-    notice: ai === null ? 'aiFallback' : null,
+    notice: null,
     result: null,
+    aiMessage: null,
+    aiDone: false,
     question: null,
   }
   if (parsed.symptoms.some(isEmergencySymptom)) {
@@ -148,11 +151,8 @@ function applyTranscript(state: FlowState, text: string, ai: AiUnderstanding | n
 
 export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
   switch (event.type) {
-    case 'CONSENT':
-      return { ...state, consent: event.granted, step: 'who', notice: null }
-
-    case 'REVOKE_CONSENT':
-      return { ...state, consent: false }
+    case 'START':
+      return { ...state, step: 'who', notice: null }
 
     case 'PATIENT':
       return { ...state, patient: event.patient, step: 'describe', notice: null }
@@ -175,13 +175,6 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       }
       return isEmergencySymptom(event.symptom) ? advance(next) : { ...next, step: 'confirm' }
     }
-
-    case 'REMOVE_SYMPTOM':
-      return {
-        ...state,
-        symptoms: state.symptoms.filter((s) => s !== event.symptom),
-        aiSymptoms: state.aiSymptoms.filter((s) => s !== event.symptom),
-      }
 
     case 'CONFIRM':
       if (!event.ok) return { ...state, step: 'describe', notice: null }
@@ -211,7 +204,7 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, showGrid: true }
 
     case 'LOAD_DEMO': {
-      const base: FlowState = { ...initialFlowState, consent: state.consent, patient: 'self', step: 'describe', demo: event.scenario }
+      const base: FlowState = { ...initialFlowState, patient: 'self', step: 'describe', demo: event.scenario }
       return applyTranscript(base, demoById(event.scenario).transcript, event.ai)
     }
 
@@ -220,6 +213,8 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         ...state,
         step: 'describe',
         result: null,
+        aiMessage: null,
+        aiDone: false,
         question: null,
         symptoms: [],
         aiSymptoms: [],
@@ -238,7 +233,20 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, question: prevQ, notice: null }
     }
 
+    case 'AI_ASSESSMENT': {
+      if (state.step !== 'result' || !state.result) return state
+      const rank: Record<Tier, number> = { nonurgent: 0, urgent: 1, emergency: 2 }
+      const raised = rank[event.tier] > rank[state.result.tier]
+      const tier = raised ? event.tier : state.result.tier
+      const result: TriageResult = raised ? { tier, reasons: [{ id: 'ai.raised' }, ...state.result.reasons] } : state.result
+      // Guidance written for a lower pathway than the floor is not shown.
+      return { ...state, result, aiMessage: event.tier === tier ? event.message : null, aiDone: true }
+    }
+
+    case 'AI_UNAVAILABLE':
+      return state.step === 'result' ? { ...state, aiDone: true } : state
+
     case 'RESTART':
-      return { ...initialFlowState, consent: state.consent }
+      return initialFlowState
   }
 }

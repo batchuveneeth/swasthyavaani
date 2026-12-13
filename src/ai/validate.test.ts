@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseExplainRequest, parseUnderstandRequest, parseUnderstanding } from './validate'
+import { parseUnderstandRequest, parseUnderstanding } from './validate'
 
 describe('parseUnderstanding (AI output → trusted shape)', () => {
   it('accepts known symptom IDs and buckets', () => {
@@ -43,24 +43,3 @@ describe('parseUnderstandRequest', () => {
   })
 })
 
-describe('parseExplainRequest', () => {
-  const valid = {
-    tier: 'urgent',
-    reasons: [{ id: 'urgent.duration_over3' }, { id: 'emergency.symptom', symptom: 'chest_pain' }],
-    symptoms: ['fever'],
-    patient: 'elderly',
-    lang: 'te',
-  }
-
-  it('accepts a structured result', () => {
-    expect(parseExplainRequest(valid)).toEqual(valid)
-  })
-
-  it('rejects unknown tiers, reasons, symptoms or languages', () => {
-    expect(parseExplainRequest({ ...valid, tier: 'mild' })).toBeNull()
-    expect(parseExplainRequest({ ...valid, reasons: [{ id: 'made.up' }] })).toBeNull()
-    expect(parseExplainRequest({ ...valid, symptoms: ['dengue'] })).toBeNull()
-    expect(parseExplainRequest({ ...valid, lang: 'hi' })).toBeNull()
-    expect(parseExplainRequest({ ...valid, reasons: 'x' })).toBeNull()
-  })
-})

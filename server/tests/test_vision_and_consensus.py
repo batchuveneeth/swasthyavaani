@@ -2,6 +2,9 @@ import io
 from pathlib import Path
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from app.db.models import ReaderMetric
 import numpy as np
 from PIL import Image
 import pytest
@@ -195,9 +198,9 @@ def test_extract_endpoint_fallback_encryption_and_metrics(tmp_path: Path) -> Non
         # Single reader marks fields as flagged/single_reader so nothing auto-confirms
         assert body["medicines"][0]["name"]["status"] == "flagged"
 
-        metrics = client.get("/api/admin/metrics")
-        assert metrics.status_code == 200
-        ids = {r["reader_id"] for r in metrics.json()["readers"]}
+        # Reader metrics are still recorded per call (the admin endpoint was removed with Settings)
+        with app.state.session_factory() as db:
+            ids = {m.reader_id for m in db.scalars(select(ReaderMetric)).all()}
         assert "gemini" in ids and "paddle" in ids
 
 

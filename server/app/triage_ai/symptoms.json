@@ -1,0 +1,215 @@
+{
+ "_comment": "Mirror of src/domain/symptoms.ts for the triage AI prompt. Kept in sync by src/ai/catalogue.test.ts.",
+ "symptoms": [
+  {
+   "id": "fever",
+   "emergency": false,
+   "te": "జ్వరం",
+   "en": "Fever",
+   "meaning": "fever, body feels hot, temperature"
+  },
+  {
+   "id": "headache",
+   "emergency": false,
+   "te": "తలనొప్పి",
+   "en": "Headache",
+   "meaning": "pain or pressure in the head"
+  },
+  {
+   "id": "cough",
+   "emergency": false,
+   "te": "దగ్గు",
+   "en": "Cough",
+   "meaning": "cough"
+  },
+  {
+   "id": "cold",
+   "emergency": false,
+   "te": "జలుబు",
+   "en": "Cold",
+   "meaning": "cold, runny or blocked nose, sneezing"
+  },
+  {
+   "id": "stomach_pain",
+   "emergency": false,
+   "te": "కడుపు నొప్పి",
+   "en": "Stomach pain",
+   "meaning": "pain, cramps or discomfort in the stomach / abdomen"
+  },
+  {
+   "id": "vomiting",
+   "emergency": false,
+   "te": "వాంతులు",
+   "en": "Vomiting",
+   "meaning": "vomiting or nausea with throwing up"
+  },
+  {
+   "id": "diarrhoea",
+   "emergency": false,
+   "te": "విరేచనాలు",
+   "en": "Diarrhoea",
+   "meaning": "loose or watery stools"
+  },
+  {
+   "id": "weakness",
+   "emergency": false,
+   "te": "నీరసం",
+   "en": "Weakness",
+   "meaning": "general weakness, tiredness, no energy (NOT sudden one-sided weakness; that is stroke)"
+  },
+  {
+   "id": "body_pain",
+   "emergency": false,
+   "te": "ఒళ్ళు నొప్పులు",
+   "en": "Body pain",
+   "meaning": "body aches, joint or muscle pain"
+  },
+  {
+   "id": "injury",
+   "emergency": false,
+   "te": "గాయం / దెబ్బ",
+   "en": "Injury",
+   "meaning": "a minor injury, cut, wound or fall without serious signs"
+  },
+  {
+   "id": "dizziness",
+   "emergency": true,
+   "te": "కళ్ళు తిరగడం",
+   "en": "Dizziness",
+   "meaning": "dizziness, giddiness, head spinning, feeling about to faint"
+  },
+  {
+   "id": "breathing",
+   "emergency": true,
+   "te": "ఊపిరి ఇబ్బంది",
+   "en": "Breathing difficulty",
+   "meaning": "difficulty breathing, breathlessness, gasping, cannot get enough air, wheezing badly"
+  },
+  {
+   "id": "chest_pain",
+   "emergency": true,
+   "te": "ఛాతీ నొప్పి / బరువు",
+   "en": "Chest pain / heaviness",
+   "meaning": "chest pain, pressure, heaviness, tightness or squeezing in the chest or heart area, including pain spreading to the left arm or jaw"
+  },
+  {
+   "id": "fainting",
+   "emergency": true,
+   "te": "స్పృహ తప్పడం",
+   "en": "Fainting / unconscious",
+   "meaning": "fainted, unconscious, not responding, collapsed"
+  },
+  {
+   "id": "seizure",
+   "emergency": true,
+   "te": "ఫిట్స్ / మూర్ఛ",
+   "en": "Seizure / fits",
+   "meaning": "fits, seizure, convulsions, body jerking uncontrollably"
+  },
+  {
+   "id": "bleeding",
+   "emergency": true,
+   "te": "ఎక్కువ రక్తస్రావం",
+   "en": "Heavy bleeding",
+   "meaning": "heavy bleeding or bleeding that will not stop, coughing blood"
+  },
+  {
+   "id": "face_droop",
+   "emergency": true,
+   "te": "ముఖం వంకర",
+   "en": "Face drooping",
+   "meaning": "face drooping or twisted to one side"
+  },
+  {
+   "id": "slurred_speech",
+   "emergency": true,
+   "te": "మాట ముద్దగా రావడం",
+   "en": "Slurred speech",
+   "meaning": "sudden slurred speech or unable to speak properly"
+  },
+  {
+   "id": "snake_bite",
+   "emergency": true,
+   "te": "పాము కాటు",
+   "en": "Snake bite",
+   "meaning": "snake bite"
+  },
+  {
+   "id": "poison",
+   "emergency": true,
+   "te": "విషం / పురుగుల మందు",
+   "en": "Poison / pesticide",
+   "meaning": "swallowed poison, pesticide, rat poison, chemicals, or an overdose"
+  },
+  {
+   "id": "severe_injury",
+   "emergency": true,
+   "te": "తీవ్రమైన గాయం / కాలిన గాయం",
+   "en": "Severe injury / burn",
+   "meaning": "serious injury, road accident, burns, deep wound, fall from height, head injury with vomiting or confusion"
+  },
+  {
+   "id": "stroke",
+   "emergency": true,
+   "te": "పక్షవాతం లక్షణాలు (ఒక వైపు బలహీనత)",
+   "en": "Stroke signs (one-sided weakness)",
+   "meaning": "sudden weakness or numbness of one side of the body, arm or leg, paralysis"
+  },
+  {
+   "id": "self_harm",
+   "emergency": true,
+   "te": "తనకు హాని చేసుకోవాలనే ఆలోచనలు",
+   "en": "Thoughts of self-harm",
+   "meaning": "thoughts of suicide, self-harm, wanting to die, or not wanting to live"
+  },
+  {
+   "id": "vomiting_blood",
+   "emergency": true,
+   "te": "వాంతుల్లో రక్తం",
+   "en": "Blood in vomit",
+   "meaning": "vomiting blood, blood in vomit, vomit that looks like coffee grounds"
+  },
+  {
+   "id": "allergic_swelling",
+   "emergency": true,
+   "te": "పెదవులు / గొంతు వాచడం",
+   "en": "Lip / throat swelling",
+   "meaning": "sudden swelling of the lips, tongue, face or throat, often after food, a sting or a medicine"
+  },
+  {
+   "id": "sudden_severe_headache",
+   "emergency": true,
+   "te": "అకస్మాత్తుగా తీవ్రమైన తలనొప్పి",
+   "en": "Sudden severe headache",
+   "meaning": "a sudden, very severe headache, the worst headache of their life, coming on within seconds or minutes"
+  },
+  {
+   "id": "neck_stiffness",
+   "emergency": false,
+   "te": "మెడ బిగుసుకుపోవడం",
+   "en": "Stiff neck",
+   "meaning": "stiff neck, cannot bend the neck forward, neck pain on moving it"
+  },
+  {
+   "id": "rash",
+   "emergency": false,
+   "te": "దద్దుర్లు",
+   "en": "Rash",
+   "meaning": "skin rash, red spots or patches on the skin"
+  },
+  {
+   "id": "high_bp",
+   "emergency": false,
+   "te": "బీపీ ఎక్కువ",
+   "en": "High BP",
+   "meaning": "high blood pressure, BP is high (as told by a reading or a doctor)"
+  },
+  {
+   "id": "dehydration",
+   "emergency": false,
+   "te": "నీరు తాగడం లేదు",
+   "en": "Dehydration",
+   "meaning": "not drinking water, very dry mouth, passing very little urine, signs of losing body water"
+  }
+ ]
+}

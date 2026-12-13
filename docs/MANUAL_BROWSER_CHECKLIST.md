@@ -11,9 +11,9 @@ Automated Playwright runs headless Chromium with mocked speech; verify the follo
    - Verify either a genuine `te-IN` voice speaks Telugu, OR the `voiceMissing` banner appears cleanly without an English voice reading Telugu text.
 3. **Live Microphone Permission & Voice Parity**
    - Grant microphone permission when prompted.
-   - Speak `"నాకు జ్వరంగా ఉంది"` in Triage, `"confirm"` in Review, `"Paracetamol ఎప్పుడు వేసుకోవాలి?"` in Q&A, and `"వేసుకున్నాను"` in Reminders.
+   - Speak `"నాకు జ్వరంగా ఉంది"` in Triage, `"confirm"` in Review, and `"వేసుకున్నాను"` in Reminders.
 4. **Live Camera Capture on Phone Browser**
-   - Open on phone Chrome over HTTPS (`localhost` or tunnel) → **Prescriptions** → **Open Camera** → photograph a printed prescription → verify quality score & side-by-side crop overlay.
+   - Open on phone Chrome over HTTPS (`localhost` or tunnel) → **Prescription** → **Take a photo** → photograph a printed prescription → verify the photo and the cropped line appear.
 5. **Web Push With Tab Closed, Minimized & After Server Restart**
    - In **Reminders**, tap **Enable reminders** and grant Chrome Notification permission.
    - Call `POST /api/push/test` (or wait for a scheduled dose), then **minimize or close the browser tab**.
