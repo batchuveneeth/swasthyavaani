@@ -20,6 +20,7 @@ from app.config import Settings, get_settings
 from app.consensus.engine import build_consensus
 from app.db.models import (
     Base,
+    ConsentRecord,
     Medicine,
     Prescription,
     PrescriptionPage,
@@ -32,10 +33,11 @@ from app.db.session import create_session_factory, db_session_dep
 from app.parser.rules import MedicineCatalog
 from app.readers.registry import build_readers, run_with_fallback
 from app.readers.schema import ExtractionResult, PageQuality, ReadersUsed
+from app.rx_ask import build_ask_router
 from app.scheduler.engine import build_reminders_for_prescription, evaluate_missed_and_course
 from app.scheduler.push_worker import send_web_push_payload, start_scheduler
 from app.security.crypto import EncryptedImageStore
-from app.triage_ai.router import build_triage_router
+from app.triage_ai.router import build_triage_router, service_from_settings
 from app.triage_ai.service import TriageAiService
 from app.vision.preprocessor import ProcessedPage, UploadValidationError, preprocess_page, validate_and_rasterize
 
@@ -130,6 +132,7 @@ def create_app(
     app.state.catalog = catalog
     app.state.reader_overrides = reader_overrides
     app.include_router(build_triage_router(cfg, triage_ai))
+    app.include_router(build_ask_router(cfg, triage_ai or service_from_settings(cfg)[0]))
 
     app.add_middleware(
         CORSMiddleware,
@@ -264,10 +267,20 @@ def create_app(
     @app.post("/api/prescriptions/extract", response_model=ExtractionResult)
     async def extract_prescription(
         files: list[UploadFile] = File(...),
+        consent_store: bool = Form(default=False),
         consent_cloud: bool = Form(default=False),
         reader_mode: str = Form(default="auto"),
         db: Session = Depends(get_db),
     ) -> ExtractionResult:
+        if not consent_store:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": "consent_required",
+                    "message_en": "Please agree to saving the prescription first.",
+                    "message_te": "ముందుగా చీటీని భద్రపరచడానికి ఒప్పుకోండి.",
+                },
+            )
         pages = await _collect_and_preprocess(files)
         processed_imgs = [p.processed_png for p in pages]
 
@@ -378,6 +391,14 @@ def create_app(
             consent_cloud=not effective_local_only,
         )
         db.add(rx_row)
+        db.add(
+            ConsentRecord(
+                id=f"cns_{uuid.uuid4().hex[:12]}",
+                prescription_id=rx_id,
+                store=True,
+                cloud=not effective_local_only,
+            )
+        )
         for p in pages:
             enc_img = image_store.encrypt_and_save(f"{rx_id}_p{p.page_index}", p.processed_png)
             enc_thumb = image_store.encrypt_and_save(f"{rx_id}_p{p.page_index}_thumb", p.thumb_png)
@@ -630,6 +651,21 @@ def create_app(
             ],
         }
 
+    @app.delete("/api/prescriptions/{rx_id}")
+    def delete_prescription(rx_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+        """Removes one prescription for good: photos, medicines, reminders and the consent record."""
+        if db.get(Prescription, rx_id) is None:
+            raise HTTPException(status_code=404, detail="Prescription not found.")
+        pages = db.scalars(select(PrescriptionPage).where(PrescriptionPage.prescription_id == rx_id)).all()
+        paths = [p for page in pages for p in (page.encrypted_image_path, page.encrypted_thumb_path) if p]
+        for model in (Reminder, Medicine, PrescriptionPage, ConsentRecord):
+            db.execute(delete(model).where(model.prescription_id == rx_id))
+        db.execute(delete(Prescription).where(Prescription.id == rx_id))
+        db.commit()
+        for path in paths:
+            Path(path).unlink(missing_ok=True)
+        return {"deleted": True}
+
     @app.get("/api/reminders")
     def get_reminders(db: Session = Depends(get_db)) -> dict[str, Any]:
         s_row = ensure_settings_row(db)
@@ -797,6 +833,7 @@ def create_app(
         db.execute(delete(Reminder))
         db.execute(delete(Medicine))
         db.execute(delete(PrescriptionPage))
+        db.execute(delete(ConsentRecord))
         db.execute(delete(Prescription))
         db.execute(delete(PushSubscription))
         db.execute(delete(ReaderMetric))

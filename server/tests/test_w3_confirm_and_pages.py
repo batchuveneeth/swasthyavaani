@@ -62,7 +62,7 @@ def test_confirm_prescription_and_decrypted_page_endpoint(tmp_path: Path) -> Non
         ext = client.post(
             "/api/prescriptions/extract",
             files={"files": ("rx.png", _sample_png(), "image/png")},
-            data={"consent_cloud": "false", "reader_mode": "local_only"},
+            data={"consent_store": "true", "consent_cloud": "false", "reader_mode": "local_only"},
         )
         assert ext.status_code == 200
         rx = ext.json()

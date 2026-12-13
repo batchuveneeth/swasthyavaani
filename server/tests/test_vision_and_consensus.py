@@ -188,7 +188,7 @@ def test_extract_endpoint_fallback_encryption_and_metrics(tmp_path: Path) -> Non
         ext = client.post(
             "/api/prescriptions/extract",
             files={"files": ("rx.png", png, "image/png")},
-            data={"consent_cloud": "true", "reader_mode": "auto"},
+            data={"consent_store": "true", "consent_cloud": "true", "reader_mode": "auto"},
         )
         assert ext.status_code == 200
         body = ext.json()
@@ -260,7 +260,7 @@ def test_local_only_paddle_rapidocr_extraction_and_timing(tmp_path: Path) -> Non
         ext = client.post(
             "/api/prescriptions/extract",
             files={"files": ("rx.png", enc.tobytes(), "image/png")},
-            data={"consent_cloud": "false", "reader_mode": "local_only"},
+            data={"consent_store": "true", "consent_cloud": "false", "reader_mode": "local_only"},
         )
         assert ext.status_code == 200
         body = ext.json()
@@ -296,7 +296,7 @@ def test_default_config_reader_order(tmp_path: Path, gemini: PrescriptionReader,
         body = client.post(
             "/api/prescriptions/extract",
             files={"files": ("rx.png", _png_bytes(), "image/png")},
-            data={"consent_cloud": consent, "reader_mode": "auto"},
+            data={"consent_store": "true", "consent_cloud": consent, "reader_mode": "auto"},
         ).json()
     assert (body["readers_used"]["primary"], body["readers_used"]["secondary"]) == expected
     assert body["medicines"][0]["name"]["status"] == "agreed"

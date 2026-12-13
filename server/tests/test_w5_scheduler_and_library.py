@@ -115,7 +115,7 @@ def test_grouped_reminders_restart_persistence_timeskip_and_library(tmp_path: Pa
         ext = client.post(
             "/api/prescriptions/extract",
             files={"files": ("rx.png", _sample_png(), "image/png")},
-            data={"consent_cloud": "false", "reader_mode": "local_only"},
+            data={"consent_store": "true", "consent_cloud": "false", "reader_mode": "local_only"},
         ).json()
         rx_id = ext["prescription_id"]
         meds = ext["medicines"]

@@ -72,6 +72,8 @@ export type FlowEvent =
   /** The AI call failed: show the rules result as it is. */
   | { type: 'AI_UNAVAILABLE' }
   | { type: 'PREV_QUESTION' }
+  /** One screen back, from anywhere. */
+  | { type: 'BACK' }
   | { type: 'RESTART' }
 
 export type AnswerEvent = Extract<FlowEvent, { type: 'ANSWER' }>
@@ -232,6 +234,22 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       const prevQ = QUESTION_ORDER[idx - 1]!
       return { ...state, question: prevQ, notice: null }
     }
+
+    case 'BACK':
+      switch (state.step) {
+        case 'welcome':
+          return state
+        case 'who':
+          return initialFlowState
+        case 'describe':
+          return { ...state, step: 'who', notice: null }
+        case 'clarify':
+          return { ...state, step: 'confirm', notice: null }
+        case 'followup':
+          return flowReducer(state, { type: 'PREV_QUESTION' })
+        default:
+          return flowReducer(state, { type: 'BACK_TO_DESCRIBE' })
+      }
 
     case 'AI_ASSESSMENT': {
       if (state.step !== 'result' || !state.result) return state

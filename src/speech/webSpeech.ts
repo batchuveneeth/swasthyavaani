@@ -44,6 +44,9 @@ function synth(): SpeechSynthesis | undefined {
 
 const VOICE_WAIT_MS = 1500
 const AUTOPLAY_START_MS = 650
+/** A sentence that has not started by now was dropped by the browser (common after audio devices change). */
+const START_MS = { local: 1500, remote: 4000 }
+const RETRY_PAUSE_MS = 200
 
 /** Real adapter over SpeechRecognition / webkitSpeechRecognition, speechSynthesis, and optional server TTS fallback. */
 export class WebSpeechAdapter implements SpeechAdapter {
@@ -54,6 +57,10 @@ export class WebSpeechAdapter implements SpeechAdapter {
   private ttsAbort: AbortController | null = null
   private currentAudio: HTMLAudioElement | null = null
   private finishAudio: ((res: SpeakResult) => void) | null = null
+  /** Kept here because Chrome forgets an utterance nobody holds on to, and then never reports its end. */
+  private utterance: SpeechSynthesisUtterance | null = null
+  private finishUtterance: ((res: SpeakResult) => void) | null = null
+  private speechGen = 0
 
   startRecognition(lang: SpeechLang, cb: RecognitionCallbacks): void {
     const Ctor = recognitionCtor()
@@ -121,7 +128,9 @@ export class WebSpeechAdapter implements SpeechAdapter {
     const prefix = wanted.slice(0, 2)
     const all = this.voices()
     const norm = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase()
-    return all.find((v) => norm(v) === wanted) ?? all.find((v) => norm(v).startsWith(prefix))
+    const exact = all.filter((v) => norm(v) === wanted)
+    // A voice on the device starts faster and needs no internet
+    return exact.find((v) => v.localService) ?? exact[0] ?? all.find((v) => norm(v).startsWith(prefix))
   }
 
   private async checkServerTts(): Promise<boolean> {
@@ -173,24 +182,49 @@ export class WebSpeechAdapter implements SpeechAdapter {
     return () => s.removeEventListener('voiceschanged', onChange)
   }
 
-  private speakViaBrowser(
+  /** Speaks; if the browser silently drops the sentence, resets it and tries once more, then reports 'blocked'. */
+  private async speakViaBrowser(
     s: SpeechSynthesis,
     voice: SpeechSynthesisVoice,
     sentence: string,
     lang: SpeechLang,
     options?: SpeakOptions,
   ): Promise<SpeakResult> {
-    return new Promise<SpeakResult>((resolve) => {
+    const gen = this.speechGen
+    const first = await this.utter(s, voice, sentence, lang, options)
+    if (first !== 'not-started') return first
+    if (gen !== this.speechGen) return 'skipped'
+    await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS))
+    if (gen !== this.speechGen) return 'skipped'
+    const second = await this.utter(s, voice, sentence, lang, options)
+    if (second !== 'not-started') return second
+    console.warn('[SwasthyaVaani] the browser did not start speaking after two tries')
+    return 'blocked'
+  }
+
+  private utter(
+    s: SpeechSynthesis,
+    voice: SpeechSynthesisVoice,
+    sentence: string,
+    lang: SpeechLang,
+    options?: SpeakOptions,
+  ): Promise<SpeakResult | 'not-started'> {
+    return new Promise((resolve) => {
       let settled = false
-      const done = (res: SpeakResult) => {
+      const u = new SpeechSynthesisUtterance(sentence)
+      const done = (res: SpeakResult | 'not-started') => {
         if (settled) return
         settled = true
         clearTimeout(safety)
         clearTimeout(startGuard)
+        if (this.utterance === u) {
+          this.utterance = null
+          this.finishUtterance = null
+        }
         resolve(res)
       }
-
-      const u = new SpeechSynthesisUtterance(sentence)
+      this.utterance = u
+      this.finishUtterance = done
       u.lang = lang
       u.voice = voice
       u.rate = options?.rate ?? 0.9
@@ -201,13 +235,14 @@ export class WebSpeechAdapter implements SpeechAdapter {
         navigator.userActivation !== undefined &&
         !navigator.userActivation.hasBeenActive
 
-      // Chrome may silently drop speechSynthesis before a first gesture without firing onerror.
-      const startGuard = setTimeout(() => {
-        if (unactivated && !s.speaking) {
+      // Chrome may silently drop speech, before the first tap or when its audio is stuck, without any error.
+      const startGuard = setTimeout(
+        () => {
+          done(unactivated ? 'blocked' : 'not-started')
           s.cancel()
-          done('blocked')
-        }
-      }, AUTOPLAY_START_MS)
+        },
+        unactivated ? AUTOPLAY_START_MS : voice.localService === false ? START_MS.remote : START_MS.local,
+      )
 
       // Safety net: some Chrome versions never fire 'end'. Cancel so it can't talk over the mic later.
       const safety = setTimeout(() => {
@@ -215,9 +250,7 @@ export class WebSpeechAdapter implements SpeechAdapter {
         done('skipped')
       }, 8000 + sentence.length * 120)
 
-      u.onstart = () => {
-        clearTimeout(startGuard)
-      }
+      u.onstart = () => clearTimeout(startGuard)
       u.onend = () => done('spoken')
       u.onerror = (e) => {
         if (e.error === 'not-allowed') {
@@ -229,6 +262,7 @@ export class WebSpeechAdapter implements SpeechAdapter {
         }
         done('skipped')
       }
+      if (s.paused) s.resume() // a paused queue stays silent for ever
       s.speak(u)
     })
   }
@@ -323,8 +357,10 @@ export class WebSpeechAdapter implements SpeechAdapter {
   }
 
   cancelSpeech(): void {
+    this.speechGen++
     this.stopServerAudio()
     synth()?.cancel()
+    this.finishUtterance?.('skipped')
   }
 
   pauseSpeech(): void {

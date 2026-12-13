@@ -1,6 +1,8 @@
-import { Bell, RotateCcw, Square, Volume2, VolumeX } from 'lucide-react'
+import { useState } from 'react'
+import { Bell, MessageCircleQuestion, RotateCcw, Square, Volume2, VolumeX } from 'lucide-react'
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
+import { decryptedPageUrl } from '../prescription/api'
 import { medicineReadAloudSentence, prescriptionReadAloudLines } from '../prescription/readAloud'
 import type { ConfirmedPrescription } from '../prescription/types'
 import { interpretReviewAnswer } from '../prescription/voiceCommands'
@@ -10,16 +12,19 @@ export function PrescriptionReadAloud({
   lang,
   rx,
   voice,
+  onAsk,
   onReminders,
   onNewScan,
 }: {
   lang: Lang
   rx: ConfirmedPrescription
   voice: RxVoice
+  onAsk: () => void
   onReminders: () => void
   onNewScan: () => void
 }) {
   const canReadAloud = voice.canSpeak
+  const [photoMissing, setPhotoMissing] = useState(false)
   useVoiceStep(voice, 'medicines', [...prescriptionReadAloudLines(rx, lang), t(lang, 'rxVAfterRead')], (text) => {
     if (/(రిమైండ|గుర్తు|remind)/i.test(text)) {
       onReminders()
@@ -27,6 +32,10 @@ export function PrescriptionReadAloud({
     }
     if (/(కొత్త|\bnew\b)/i.test(text)) {
       onNewScan()
+      return true
+    }
+    if (/(ప్రశ్న|అడగ|అడుగు|question|\bask\b)/i.test(text)) {
+      onAsk()
       return true
     }
     const answer = interpretReviewAnswer(text)?.kind
@@ -84,6 +93,10 @@ export function PrescriptionReadAloud({
         )
       })}
 
+      <button type="button" className="big-btn primary" onClick={onAsk} data-testid="rx-go-ask">
+        <MessageCircleQuestion size={22} aria-hidden="true" />
+        <span>{t(lang, 'rxAskTitle')}</span>
+      </button>
       <button type="button" className="big-btn secondary" onClick={onReminders} data-testid="rx-go-reminders">
         <Bell size={20} aria-hidden="true" />
         <span>{t(lang, 'remTitle')}</span>
@@ -92,6 +105,15 @@ export function PrescriptionReadAloud({
         <RotateCcw size={18} aria-hidden="true" />
         <span>{t(lang, 'rxNewScan')}</span>
       </button>
+      {!rx.is_demo && !photoMissing && (
+        <img
+          className="saved-photo"
+          src={decryptedPageUrl(rx.prescription_id, 0)}
+          alt={t(lang, 'rxPhoto')}
+          onError={() => setPhotoMissing(true)}
+          data-testid="rx-saved-photo"
+        />
+      )}
       <p className="disclaimer" data-testid="rx-confirmed-disclaimer">
         {t(lang, 'disclaimer')} {t(lang, 'rxNotMedical')}
       </p>

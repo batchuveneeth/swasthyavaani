@@ -1,7 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 import {
   Activity,
-  ArrowLeft,
   ArrowRight,
   Brain,
   CalendarDays,
@@ -16,7 +15,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react'
-import { QUESTION_ORDER, type AnswerEvent, type FlowState, type QuestionId } from '../domain/flow'
+import { type AnswerEvent, type FlowState, type QuestionId } from '../domain/flow'
 import { PAIN_LOCATIONS, SYMPTOM_BY_ID } from '../domain/symptoms'
 import type { Lang, Patient, SymptomId } from '../domain/types'
 import {
@@ -292,13 +291,11 @@ export function FollowupScreen({
   voice,
   question,
   onAnswer,
-  onPrev,
 }: {
   lang: Lang
   voice: VoiceProps
   question: QuestionId
   onAnswer: (e: AnswerEvent) => void
-  onPrev: () => void
 }) {
   return (
     <section className="screen">
@@ -308,11 +305,6 @@ export function FollowupScreen({
           <Tile key={o.key} icon={o.icon} tone={o.tone} label={o.label} onClick={() => onAnswer(o.event)} testId={`answer-${question}-${o.key}`} />
         ))}
       </div>
-      {QUESTION_ORDER.indexOf(question) > 0 && (
-        <button type="button" className="link-btn" onClick={onPrev}>
-          <ArrowLeft size={18} aria-hidden="true" /> {t(lang, 'prevQuestion')}
-        </button>
-      )}
     </section>
   )
 }

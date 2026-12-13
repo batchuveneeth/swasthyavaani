@@ -3852,3 +3852,163 @@ html[data-reduced-motion='true'] *::after {
 .screen-voice .reveal-btn {
   color: #f0a94b;
 }
+
+/* Back, library, questions, consent */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 0 0 8px;
+  padding: 0 18px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.consent-row {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-low);
+  font-size: 1rem;
+}
+
+.consent-needed {
+  outline: 2px solid var(--accent);
+}
+
+.consent-note {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.consent-card p {
+  margin: 0 0 12px;
+  font-size: 1.08rem;
+}
+
+.lib-card {
+  padding: 12px;
+}
+
+.lib-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lib-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lib-thumb {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 80px;
+  border-radius: 12px;
+  background: #fdeedd;
+  color: var(--primary);
+  object-fit: cover;
+}
+
+.lib-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.lib-text strong {
+  font-size: 1.1rem;
+}
+
+.lib-delete {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--emergency);
+  cursor: pointer;
+}
+
+.lib-confirm {
+  margin-top: 12px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chat,
+.chat-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bubble-app p {
+  margin: 0;
+}
+
+.ask-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ask-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.saved-photo {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.back-btn {
+  align-self: flex-start;
+}
+
+/* Keeps the consent box in view, above the mic bar */
+[data-testid='rx-capture-screen'] .home-action {
+  min-height: 96px;
+  padding-block: 12px;
+}

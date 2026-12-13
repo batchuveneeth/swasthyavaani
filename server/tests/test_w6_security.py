@@ -61,7 +61,7 @@ def test_hostile_image_upload_oversized_and_reader_outage_503(tmp_path: Path) ->
         outage = client.post(
             "/api/prescriptions/extract",
             files={"files": ("hostile.png", hostile_png, "image/png")},
-            data={"consent_cloud": "true", "reader_mode": "auto"},
+            data={"consent_store": "true", "consent_cloud": "true", "reader_mode": "auto"},
         )
         assert outage.status_code == 503
         assert outage.json()["detail"]["code"] == "all_readers_unavailable"
