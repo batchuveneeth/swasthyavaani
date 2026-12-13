@@ -1,5 +1,6 @@
 import type { Lang } from '../domain/types'
 import type { ConfirmedMedicine, ConfirmedPrescription } from './types'
+import { summarySentence, purposeSentence } from './uses'
 
 const UNREADABLE = 'UNREADABLE'
 
@@ -128,7 +129,9 @@ export function prescriptionReadAloudLines(rx: ConfirmedPrescription, lang: Lang
 
   for (const med of rx.medicines) {
     lines.push(medicineReadAloudSentence(med, lang))
+    if (med.name !== UNREADABLE) lines.push(purposeSentence(med.name, lang))
   }
+  lines.push(summarySentence(rx, lang))
 
   lines.push(
     lang === 'te'

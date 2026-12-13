@@ -5,6 +5,7 @@ import { t } from '../i18n/strings'
 import { decryptedPageUrl } from '../prescription/api'
 import { medicineReadAloudSentence, prescriptionReadAloudLines } from '../prescription/readAloud'
 import type { ConfirmedPrescription } from '../prescription/types'
+import { summarySentence, purposeSentence } from '../prescription/uses'
 import { interpretReviewAnswer } from '../prescription/voiceCommands'
 import { useVoiceStep, type RxVoice } from './useVoiceStep'
 
@@ -74,15 +75,23 @@ export function PrescriptionReadAloud({
 
       {rx.medicines.map((med, idx) => {
         const sentence = medicineReadAloudSentence(med, lang)
+        const use = med.name === 'UNREADABLE' ? null : purposeSentence(med.name, lang)
         return (
           <div key={med.id} className="card med-card" data-testid={`confirmed-med-${idx}`}>
-            <p className="lead" data-testid={`med-sentence-${idx}`}>
-              {sentence}
-            </p>
+            <div className="med-text">
+              <p className="lead" data-testid={`med-sentence-${idx}`}>
+                {sentence}
+              </p>
+              {use && (
+                <p className="med-use" data-testid={`med-use-${idx}`}>
+                  {use}
+                </p>
+              )}
+            </div>
             <button
               type="button"
               className="med-listen"
-              onClick={() => voice.convo?.say([sentence])}
+              onClick={() => voice.convo?.say(use ? [sentence, use] : [sentence])}
               disabled={!canReadAloud}
               aria-label={`${t(lang, 'listenNow')}: ${med.name}`}
               data-testid={`read-med-${idx}`}
@@ -92,6 +101,10 @@ export function PrescriptionReadAloud({
           </div>
         )
       })}
+
+      <div className="card bubble-app rx-summary" data-testid="rx-summary">
+        <p>{summarySentence(rx, lang)}</p>
+      </div>
 
       <button type="button" className="big-btn primary" onClick={onAsk} data-testid="rx-go-ask">
         <MessageCircleQuestion size={22} aria-hidden="true" />

@@ -42,6 +42,7 @@ export function PrescriptionRoute() {
   )
   // Leaving the page or changing language must silence the app and release the mic
   useEffect(() => () => convo?.stop(), [convo])
+  useEffect(() => () => controller.release(), [controller])
 
   const voice: RxVoice = { ...convoState, convo, canSpeak, micAvailable: controller.recognitionSupported }
 

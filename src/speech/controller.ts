@@ -1,4 +1,4 @@
-import type { RecognitionErrorKind, SpeakOptions, SpeechAdapter, SpeechLang } from './types'
+import type { RecognitionCallbacks, RecognitionErrorKind, SpeakOptions, SpeechAdapter, SpeechLang } from './types'
 
 export type ListenErrorNotice = 'noise' | 'permissionDenied' | 'network' | 'unsupported' | 'recognitionError'
 
@@ -18,6 +18,9 @@ export interface SayResult {
 export const DEFAULT_SILENCE_MS = 6000
 /** Time allowed for the mic to actually start (permission prompt) before reporting a mic problem. */
 export const DEFAULT_STARTUP_MS = 15000
+/** The speaker needs a moment after the mic closes (and the other way round), or words are clipped. */
+export const MIC_TO_SPEECH_MS = 350
+export const SPEECH_TO_MIC_MS = 250
 
 function mapError(kind: RecognitionErrorKind): ListenOutcome {
   switch (kind) {
@@ -50,14 +53,19 @@ interface PendingListen {
  * Turn-taking and failure handling on top of a SpeechAdapter.
  * Guarantees: recognition is stopped before any speech starts, speech is cancelled before
  * listening starts, and every listen resolves exactly once (final / silence / error / cancelled).
+ * The browser has one speaker and one mic, so only one controller is active at a time: when a screen
+ * starts to speak or listen, the previous screen's controller is silenced.
  */
 export class VoiceController {
+  private static active: VoiceController | null = null
+  private static micClosedAt = -Infinity
   speaking = false
   listening = false
   private speechToken = 0
   private listenSeq = 0
   private pending: PendingListen | null = null
   private timer: ReturnType<typeof setTimeout> | null = null
+  private spokenAt = -Infinity
 
   constructor(
     private readonly adapter: SpeechAdapter,
@@ -77,17 +85,33 @@ export class VoiceController {
     return this.adapter.subscribeVoices?.(onChange) ?? (() => {})
   }
 
+  /** Silences this controller: call when its screen goes away. */
+  release(): void {
+    this.stopListening()
+    this.cancelSpeech()
+    if (VoiceController.active === this) VoiceController.active = null
+  }
+
+  private takeOver(): void {
+    if (VoiceController.active !== this) VoiceController.active?.release()
+    VoiceController.active = this
+  }
+
   /** Speaks sentences in order. Stops early if interrupted or if the browser blocks speech. */
   async say(sentences: readonly string[], lang: SpeechLang, options?: SpeakOptions): Promise<SayResult> {
+    this.takeOver()
     this.stopListening()
     const token = ++this.speechToken
     this.adapter.cancelSpeech()
     this.speaking = true
     try {
+      const wait = VoiceController.micClosedAt + MIC_TO_SPEECH_MS - Date.now()
+      if (wait > 0 && sentences.length > 0) await new Promise((resolve) => setTimeout(resolve, wait))
       for (const sentence of sentences) {
         if (token !== this.speechToken) return { finished: false, blocked: false }
         const result = await this.adapter.speak(sentence, lang, options)
-        if (result === 'blocked') return { finished: false, blocked: true }
+        if (result === 'blocked') return { finished: false, blocked: token === this.speechToken }
+        if (result === 'spoken') this.spokenAt = Date.now()
       }
       return { finished: token === this.speechToken, blocked: false }
     } finally {
@@ -113,8 +137,10 @@ export class VoiceController {
     if (!this.adapter.recognitionSupported) {
       return Promise.resolve({ kind: 'error', notice: 'unsupported' })
     }
+    this.takeOver()
     this.cancelSpeech()
     this.stopListening()
+    const wait = this.spokenAt + SPEECH_TO_MIC_MS - Date.now()
 
     return new Promise<ListenOutcome>((resolve) => {
       const id = ++this.listenSeq
@@ -132,7 +158,7 @@ export class VoiceController {
       const armSilence = () => arm(this.silenceMs, { kind: 'silence' })
       // Until the mic really starts (permission prompt), wait longer; then count silence.
       arm(this.startupMs, { kind: 'error', notice: 'permissionDenied' })
-      this.adapter.startRecognition(lang, {
+      const callbacks: RecognitionCallbacks = {
         onStart: () => {
           if (this.pending?.id === id) armSilence()
         },
@@ -149,7 +175,12 @@ export class VoiceController {
         onError: (kind) => finish(mapError(kind)),
         // Ended without a final result: keep what was heard instead of calling it silence.
         onEnd: () => finish(lastInterim.trim() ? { kind: 'final', text: lastInterim.trim(), confidence: null } : { kind: 'silence' }),
-      })
+      }
+      const start = () => {
+        if (this.pending?.id === id) this.adapter.startRecognition(lang, callbacks)
+      }
+      if (wait > 0) setTimeout(start, wait)
+      else start()
     })
   }
 
@@ -166,6 +197,7 @@ export class VoiceController {
     const { resolve } = this.pending
     this.pending = null
     this.listening = false
+    VoiceController.micClosedAt = Date.now()
     this.clearTimer()
     resolve(outcome)
   }

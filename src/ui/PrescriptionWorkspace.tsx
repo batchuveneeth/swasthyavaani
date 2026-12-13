@@ -26,6 +26,7 @@ interface BackendPrescriptionList {
     id: string
     doctor: string
     clinic: string
+    diagnosis?: string | null
     date: string
     status: string
     medicines: Array<{
@@ -81,7 +82,7 @@ export function PrescriptionWorkspace({
             date: p.date,
             patient_name: null,
             patient_age: null,
-            diagnosis: null,
+            diagnosis: p.diagnosis ?? null,
             readers_used: { primary: 'sqlite', secondary: null, fallback_triggered: false },
             confirmed_at: p.date,
             medicines: p.medicines.map((m) => ({

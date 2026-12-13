@@ -56,7 +56,12 @@ describe('answerFromPrescription', () => {
     expect(ask(q)?.kind).toBe('emergency')
   })
 
-  it.each(['ఈ మందు దేనికి?', 'What is Paracetamol for?', 'ఎప్పుడు తగ్గుతుంది', 'hello'])('does not guess at "%s"', (q) => {
+  it('says what known medicines are usually for', () => {
+    expect(ask('ఈ మందులు దేనికి?')?.text).toContain('జ్వరం')
+    expect(ask('What is Cetirizine for?', 'en')?.text).toBe('Cetirizine: It is usually given for allergy, such as sneezing, runny nose or itching.')
+  })
+
+  it.each(['సైడ్ ఎఫెక్ట్స్ ఏమిటి', 'Why do I feel sleepy?', 'ఎప్పుడు తగ్గుతుంది', 'hello'])('does not guess at "%s"', (q) => {
     expect(ask(q)).toBeNull()
   })
 })

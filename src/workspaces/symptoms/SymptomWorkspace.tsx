@@ -83,6 +83,9 @@ export function SymptomWorkspace() {
   // Abort an in-flight AI call when leaving the workspace.
   useEffect(() => cancelUnderstanding, [cancelUnderstanding])
 
+  // Leaving the workspace must close the mic and silence the voice, or it talks over the next screen.
+  useEffect(() => () => controller.release(), [controller])
+
   /**
    * Rules first, AI second. An emergency the rules already recognise is dispatched at once (never
    * delayed by a network call); otherwise the AI may add what the word list missed. On AI failure
