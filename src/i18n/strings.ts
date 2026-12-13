@@ -312,8 +312,8 @@ export const NOTICES: Record<NoticeId, Dict> = {
 
 /** Shown (with a Listen button) when the browser blocked speech until the user taps. */
 export const AUDIO_BLOCKED: Dict = {
-  te: 'బ్రౌజర్ ఆడియోను ఆపింది – వినడానికి నొక్కండి.',
-  en: 'The browser blocked audio – tap to hear it.',
+  te: 'ధ్వని రాలేదు. వినడానికి 🔊 బటన్ నొక్కండి.',
+  en: 'The sound did not play. Tap the 🔊 button to hear it.',
 }
 
 export const DEMO_LABELS: Record<DemoId, Dict> = {

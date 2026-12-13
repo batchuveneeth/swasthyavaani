@@ -1,5 +1,5 @@
 import type { Lang } from '../domain/types'
-import { NOTICES } from '../i18n/strings'
+import { AUDIO_BLOCKED, NOTICES } from '../i18n/strings'
 import type { VoiceController } from './controller'
 
 export interface ConversationState {
@@ -80,6 +80,7 @@ export class Conversation {
     const res = await this.controller.say(sentences, this.lang === 'te' ? 'te-IN' : 'en-IN')
     if (seq !== this.seq) return
     this.set({ speaking: false })
+    if (res.blocked) return this.set({ message: AUDIO_BLOCKED[this.lang] })
     if (res.finished && listenAfter && !this.micBlocked && this.controller.recognitionSupported) await this.listen()
   }
 
