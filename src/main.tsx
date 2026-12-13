@@ -17,6 +17,9 @@ void registerServiceWorker()
 // A laptop (wide screen with a mouse) shows the app inside a phone; phones and tablets get the app itself.
 const onLaptop = window.self === window.top && window.matchMedia('(min-width: 700px) and (hover: hover)').matches
 
+// Inside the laptop phone, leave room for the drawn status bar.
+if (window.self !== window.top) document.documentElement.classList.add('in-phone')
+
 createRoot(root).render(
   <StrictMode>
     {onLaptop ? <Showcase /> : <App />}

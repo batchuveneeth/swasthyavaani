@@ -6,6 +6,7 @@ import {
   BookOpen,
   Brain,
   CheckCircle2,
+  ChevronRight,
   ChevronDown,
   Clapperboard,
   Droplets,
@@ -35,18 +36,6 @@ import { DEMO_LABELS, NOTICES, TIERS, symptomLabel, t } from '../i18n/strings'
 import type { ToastMessage } from '../app/PrefsContext'
 
 // ---------------------------------------------------------------- brand & header
-
-export function LogoMark() {
-  return (
-    <span className="logo" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M14 4V24M8 14H20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M5 10.5C3.7 12.6 3.7 15.4 5 17.5" stroke="#FFB68E" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M23 10.5C24.3 12.6 24.3 15.4 23 17.5" stroke="#FFB68E" strokeWidth="2.2" strokeLinecap="round" />
-      </svg>
-    </span>
-  )
-}
 
 export function Call108({ lang, size = 'normal' }: { lang: Lang; size?: 'compact' | 'normal' | 'big' }) {
   const label = size === 'compact' ? t(lang, 'call108Compact') : t(lang, 'call108')
@@ -111,7 +100,6 @@ export function Header({
       <div className="header-inner">
         <div className="header-row">
           <div className="brand">
-            <LogoMark />
             <div className="brand-text">
               <h1 className="brand-name">
                 <span lang="te">
@@ -403,7 +391,11 @@ export function Tile({
         <span className="tile-label">{label}</span>
         {sublabel && <span className="tile-sublabel">{sublabel}</span>}
       </span>
-      {selected && <CheckCircle2 size={20} className="tile-check" aria-hidden="true" />}
+      {selected ? (
+        <CheckCircle2 size={20} className="tile-check" aria-hidden="true" />
+      ) : (
+        <ChevronRight size={22} className="tile-go" aria-hidden="true" />
+      )}
     </button>
   )
 }
