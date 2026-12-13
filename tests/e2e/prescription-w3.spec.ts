@@ -31,13 +31,66 @@ test('review: a doubtful field can be corrected by typing', async ({ page }) => 
   await expect(page.getByTestId('rx-read-all')).toBeDisabled()
 })
 
-test('review: a doubtful field can be confirmed by voice', async ({ page }) => {
-  await boot(page, { supported: true, voice: true, results: [{ final: 'confirm' }] })
+test('voice: a wrong timing is corrected by speaking, read back, and only then accepted', async ({ page }) => {
+  await boot(page, { supported: true, voice: true, results: [{ final: 'కాదు' }, { final: 'రాత్రి' }] })
   await openSampleRx(page)
+  await expect(page.getByTestId('review-sentence-0')).toContainText('రాత్రి')
+  await expect(page.getByTestId('review-sentence-0')).not.toContainText('ఉదయం')
+  // Read back and waiting for a yes: the doubtful name is still open
   await expect(page.getByTestId('rx-confirm-all')).toBeDisabled()
-  await page.getByTestId('rx-review-voice-cmd').click()
-  await expect(page.getByTestId('rx-confirm-all')).toBeEnabled()
 })
+
+test('voice: "no" then "can\'t read" leaves the medicine out of the reminders', async ({ page }) => {
+  await boot(page, { supported: true, voice: true, results: [{ final: 'కాదు' }, { final: 'చదవలేను' }, { final: 'అవును' }, { final: 'అవును' }] })
+  await openSampleRx(page)
+  await expect(page.getByTestId('live-reminder-card')).toContainText('Pantoprazole')
+  await expect(page.getByTestId('reminders-screen')).not.toContainText('Paracetamol')
+  await expect(page.getByTestId('reminders-screen')).not.toContainText('UNREADABLE')
+})
+
+test('voice: silence is asked again, then the app points to the buttons', async ({ page }) => {
+  await boot(page, { supported: true, voice: true, results: [{ silence: true }, { final: 'xyz' }, { silence: true }] })
+  await openSampleRx(page)
+  await expect(page.getByTestId('rx-voice-message')).toContainText('తెరపై ఉన్న బటన్')
+})
+
+test('voice: a blocked microphone says so and the buttons still work', async ({ page }) => {
+  await boot(page, { supported: true, voice: true, results: [{ error: 'not-allowed' }] })
+  await openSampleRx(page)
+  await expect(page.getByTestId('rx-voice-message')).toContainText('మైక్రోఫోన్ అనుమతి లేదు')
+  await page.getByTestId('med-0-name-confirm').click()
+  await page.getByTestId('rx-confirm-all').click()
+  await expect(page.getByTestId('rx-confirmed-screen')).toBeVisible()
+})
+
+test('a medicine added by hand starts empty and cannot be saved without a name', async ({ page }) => {
+  await boot(page)
+  await openSampleRx(page)
+  await page.getByTestId('med-0-name-confirm').click()
+  await page.getByTestId('rx-add-med').click()
+  await expect(page.getByTestId('med-2-strength-input')).toHaveValue('')
+  await expect(page.getByTestId('rx-confirm-all')).toBeDisabled()
+})
+
+for (const [said, local] of [['కాదు', true], ['అవును', false]] as const) {
+  test(`voice: "${said}" decides whether the photo may go to Gemini`, async ({ page }) => {
+    let body = ''
+    await page.route('**/api/prescriptions/preprocess', (r) =>
+      r.fulfill({ json: { pages: [{ page_index: 0, quality_score: 0.9, retake_reasons: [], width: 8, height: 8, preview_data_url: '' }] } }),
+    )
+    await page.route('**/api/prescriptions/extract', (r) => {
+      body = r.request().postDataBuffer()?.toString('latin1') ?? ''
+      return r.fulfill({ status: 500, json: {} })
+    })
+    // The first listen (take a photo?) hears nothing useful and waits; the second is the Gemini question
+    await boot(page, { supported: true, voice: true, results: [{ final: 'కొంచెం ఆగు' }, { silence: true }, { silence: true }, { final: said }] })
+    await page.getByTestId('start-rx').click()
+    await expect(page.getByTestId('rx-voice-message')).toContainText('తెరపై ఉన్న బటన్')
+    await page.getByTestId('rx-file-input').setInputFiles({ name: 'rx.png', mimeType: 'image/png', buffer: Buffer.from('x') })
+    await expect.poll(() => body).toContain('consent_cloud')
+    expect(body.includes('local_only')).toBe(local)
+  })
+}
 
 test('capture: the photo is read locally unless the user ticks the Gemini box', async ({ page }) => {
   const bodies: string[] = []

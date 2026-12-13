@@ -5,7 +5,7 @@ import re
 from typing import TypeVar
 import uuid
 
-from app.parser.rules import MedicineCatalog, parse_duration, parse_food_timing, parse_frequency
+from app.parser.rules import MedicineCatalog, parse_duration, parse_frequency
 from app.readers.schema import (
     UNREADABLE,
     DuplicateNotice,
@@ -138,8 +138,20 @@ def build_consensus(
 
     active_lookup = [(rx_id, mname, _norm_str(mname)) for rx_id, mname in active_med_names]
 
+    # Exact names first, so one missed line does not shift every later medicine onto the wrong partner
+    pairs: list[tuple[RawMedicineOutput, RawMedicineOutput | None]] = []
+    partners: dict[int, RawMedicineOutput | None] = {}
     for idx, pmed in enumerate(primary.medicines):
-        smed = _match_secondary_medicine(pmed, sec_meds, used_sec, idx) if has_sec else None
+        same = next((i for i, c in enumerate(sec_meds) if i not in used_sec and _norm_str(c.name) == _norm_str(pmed.name) != UNREADABLE), None)
+        if same is not None:
+            used_sec.add(same)
+            partners[idx] = sec_meds[same]
+    for idx, pmed in enumerate(primary.medicines):
+        pairs.append((pmed, partners[idx] if idx in partners else _match_secondary_medicine(pmed, sec_meds, used_sec, idx)))
+    # A medicine only the second reader saw is kept (every field flagged), never silently dropped
+    pairs.extend((c, None) for i, c in enumerate(sec_meds) if i not in used_sec)
+
+    for pmed, smed in pairs:
 
         # Normalize frequency & food timing for fairer consensus across "BD" vs "1-0-1"
         p_freq_parsed = parse_frequency(pmed.frequency)
@@ -184,8 +196,8 @@ def build_consensus(
             freq_field.flag_reasons = []
 
         # Food timing normalized
-        p_food = parse_food_timing(pmed.food_timing) if pmed.food_timing != UNREADABLE else UNREADABLE
-        s_food = (parse_food_timing(smed.food_timing) if smed.food_timing != UNREADABLE else UNREADABLE) if smed else None
+        p_food = pmed.food_timing  # already one of the fixed values
+        s_food = smed.food_timing if smed else None
 
         # Duration normalized
         p_dur = pmed.duration_days

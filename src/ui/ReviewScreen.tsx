@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Ban, Check, FilePlus2, Mic, Pencil, RotateCcw, TriangleAlert, Volume2 } from 'lucide-react'
+import { Ban, Check, FilePlus2, Pencil, RotateCcw, TriangleAlert } from 'lucide-react'
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { ApiError, confirmPrescriptionRemote, decryptedPageUrl } from '../prescription/api'
 import { parseFrequency } from '../prescription/frequency'
 import { medicineReadAloudSentence } from '../prescription/readAloud'
+import { interpretReviewAnswer } from '../prescription/voiceCommands'
+import { ListenButton } from './components'
+import { useVoiceStep, type RxVoice } from './useVoiceStep'
 import type {
   ConfirmedMedicine,
   ConfirmedPrescription,
@@ -80,20 +83,14 @@ function CroppedLinePreview({ imageUrl, bbox }: { imageUrl: string; bbox: [numbe
 
 export function ReviewScreen({
   lang,
-  canReadAloud,
-  voiceAvailable,
-  onReadAloud,
-  onListenOnce,
+  voice,
   extraction,
   onRetake,
   onAddPage,
   onConfirmed,
 }: {
   lang: Lang
-  canReadAloud: boolean
-  voiceAvailable: boolean
-  onReadAloud: (text: string) => void
-  onListenOnce?: () => Promise<string | null>
+  voice: RxVoice
   extraction: ExtractionResult
   onRetake: () => void
   onAddPage: () => void
@@ -103,7 +100,12 @@ export function ReviewScreen({
   const [activeMedIdx, setActiveMedIdx] = useState(0)
   /** Medicines opened with the Edit button; otherwise only doubtful fields are shown. */
   const [editing, setEditing] = useState<ReadonlySet<string>>(new Set())
-  const [cmdFeedback, setCmdFeedback] = useState<string | null>(null)
+  /** While the user types, the app stays quiet. */
+  const [typing, setTyping] = useState(false)
+  /** The medicine the user said is wrong, or whose timing was just corrected by voice: it is asked about again. */
+  const [fixing, setFixing] = useState<string | null>(null)
+  const [recheck, setRecheck] = useState<string | null>(null)
+  const [saveDeclined, setSaveDeclined] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -114,13 +116,6 @@ export function ReviewScreen({
     draft.is_demo && draft.demo_page_urls?.[activePageIdx]
       ? draft.demo_page_urls[activePageIdx]!
       : draft.pages[activePageIdx]?.preview_data_url || decryptedPageUrl(draft.prescription_id, activePageIdx)
-
-  useEffect(() => {
-    if (!canReadAloud || flaggedRemaining === 0) return
-    const msg = `${t(lang, 'rxReviewTitle')}. ${t(lang, 'rxHandwritingWarn')}`
-    onReadAloud(msg)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const updateHeader = (key: EditableHeaderKey, value: string | null, status: 'confirmed' | 'marked_unreadable') => {
     setDraft((prev) => ({
@@ -194,24 +189,19 @@ export function ReviewScreen({
     }))
   }
 
-  const confirmEverythingFlagged = (markUnreadable = false) => {
-    confirmHeaderAll()
-    for (let i = 0; i < draft.medicines.length; i++) {
-      confirmMedAll(i, markUnreadable)
-    }
-  }
-
   const addManualMedicine = () => {
+    const blank = (value: string): FieldValue<string> => ({ value, primary_value: value, secondary_value: null, status: 'flagged', flag_reasons: ['single_reader'] })
     const newMed: ExtractedMedicine = {
       id: `med_manual_${Date.now().toString(36)}`,
       name: { value: '', primary_value: '', secondary_value: null, status: 'flagged', flag_reasons: ['single_reader'] },
-      strength: { value: '500mg', primary_value: '500mg', secondary_value: null, status: 'flagged', flag_reasons: ['single_reader'] },
-      form: { value: 'Tab', primary_value: 'Tab', secondary_value: null, status: 'confirmed', flag_reasons: [] },
-      dose: { value: '1 Tab', primary_value: '1 Tab', secondary_value: null, status: 'confirmed', flag_reasons: [] },
-      frequency: { value: '1-0-1', primary_value: '1-0-1', secondary_value: null, status: 'flagged', flag_reasons: ['single_reader'] },
-      parsed_schedule: { kind: 'fixed_slots', morning: 1, afternoon: 0, night: 1, bedtime: 0, times_per_day: 2, is_sos: false, alternate_days: false, weekly: false, interval_hours: null },
-      food_timing: { value: 'after_food', primary_value: 'after_food', secondary_value: null, status: 'confirmed', flag_reasons: [] },
-      duration_days: { value: 3, primary_value: 3, secondary_value: null, status: 'flagged', flag_reasons: ['single_reader'] },
+      // Nothing is pre-filled: the user enters what the prescription says, or marks it unreadable
+      strength: blank(UNREADABLE),
+      form: { ...blank(UNREADABLE), status: 'confirmed' },
+      dose: blank(UNREADABLE),
+      frequency: blank(UNREADABLE),
+      parsed_schedule: parseFrequency(UNREADABLE),
+      food_timing: { ...blank('any'), status: 'confirmed' },
+      duration_days: blank(UNREADABLE),
       instructions: { value: '', primary_value: '', secondary_value: null, status: 'confirmed', flag_reasons: [] },
       page_index: 0,
       source_line_index: draft.medicines.length,
@@ -227,54 +217,11 @@ export function ReviewScreen({
     setActiveMedIdx(draft.medicines.length)
   }
 
-  const applyVoiceCommand = (raw: string) => {
-    const trimmed = raw.trim()
-    if (!trimmed) return
-    setCmdFeedback(null)
-    const lower = trimmed.toLowerCase()
-    if (lower === 'confirm all' || trimmed === 'అన్నీ సరే') {
-      confirmEverythingFlagged(false)
-      return
-    }
-    if (lower === 'confirm' || lower === 'ok' || lower === 'yes' || trimmed === 'సరే' || trimmed === 'అవును') {
-      confirmHeaderAll()
-      confirmMedAll(activeMedIdx, false)
-      return
-    }
-    if (lower === 'unreadable' || trimmed.includes('చదవలేము')) {
-      confirmMedAll(activeMedIdx, true)
-      return
-    }
-    const match = /^(name|strength|form|dose|frequency|food|days|instructions)\s+(.+)$/i.exec(trimmed)
-    if (match && activeMed) {
-      const rawKey = match[1]!.toLowerCase()
-      const val = match[2]!.trim()
-      const keyMap: Record<string, EditableMedKey> = {
-        name: 'name',
-        strength: 'strength',
-        form: 'form',
-        dose: 'dose',
-        frequency: 'frequency',
-        food: 'food_timing',
-        days: 'duration_days',
-        instructions: 'instructions',
-      }
-      const fKey = keyMap[rawKey]!
-      const parsedVal = fKey === 'duration_days' && /^\d+$/.test(val) ? Number(val) : val
-      updateMedField(activeMedIdx, fKey, parsedVal, 'confirmed')
-      return
-    }
-    setCmdFeedback(t(lang, 'rxVoiceHint'))
-  }
-
-  const handleVoiceCommand = async () => {
-    if (!onListenOnce) return
-    const spoken = await onListenOnce()
-    if (spoken) applyVoiceCommand(spoken)
-  }
+  // A medicine without a name cannot be saved
+  const canSave = flaggedRemaining === 0 && draft.medicines.length > 0 && draft.medicines.every((m) => String(m.name.value).trim()) && !saving
 
   const submitConfirmAll = async () => {
-    if (flaggedRemaining > 0) return
+    if (!canSave) return
     setSaving(true)
     setSaveError(null)
     try {
@@ -321,7 +268,8 @@ export function ReviewScreen({
           <input
             id={`${testIdPrefix}-input`}
             type="text"
-            value={String(field.value ?? '')}
+            value={field.value === UNREADABLE ? '' : String(field.value ?? '')}
+            placeholder={field.value === UNREADABLE ? t(lang, 'rxVCannotRead') : undefined}
             onChange={(e) => onChange(e.target.value)}
             data-testid={`${testIdPrefix}-input`}
           />
@@ -351,22 +299,154 @@ export function ReviewScreen({
   // Only doubtful details are shown. Uses the original reading, so a row stays while it is being edited.
   const showHeader = Object.values(extraction.header).some((f) => f.status === 'flagged')
 
+  // ---- The spoken check: one doubtful medicine at a time, then save.
+  const medFields = (m: ExtractedMedicine) =>
+    [
+      [m.strength, 'rxFStrength'],
+      [m.dose, 'rxFDose'],
+      [m.form, 'rxFForm'],
+      [m.food_timing, 'rxFFood'],
+      [m.instructions, 'rxFInstr'],
+    ] as const
+  const spokenMedicine = (m: ExtractedMedicine): string[] => [
+    medicineReadAloudSentence(toConfirmed(m), lang),
+    // The sentence leaves these out, so a doubtful one is said on its own
+    ...medFields(m)
+      .filter(([f, label]) => f.status === 'flagged' && (f.value === UNREADABLE || label === 'rxFForm' || label === 'rxFInstr'))
+      .map(([f, label]) => `${t(lang, label)}: ${f.value === UNREADABLE ? t(lang, 'rxVCannotRead') : f.value}.`),
+  ]
+  const spokenHeader = (
+    [
+      ['doctor', 'rxFDoctor'],
+      ['clinic', 'rxFClinic'],
+      ['date', 'rxFDate'],
+      ['patient_name', 'rxFPatient'],
+      ['patient_age', 'rxFAge'],
+      ['diagnosis', 'rxFDiagnosis'],
+    ] as const
+  )
+    .filter(([k]) => draft.header[k].status === 'flagged')
+    .map(([k, label]) => {
+      const v = draft.header[k].value
+      return `${t(lang, label)}: ${!v || v === UNREADABLE ? t(lang, 'rxVCannotRead') : v}.`
+    })
+
+  const hasFlag = (m: ExtractedMedicine) => [m.name, m.frequency, m.duration_days, ...medFields(m).map(([f]) => f)].some((f) => f.status === 'flagged')
+  const askIdx = draft.medicines.findIndex((m) => m.id === fixing || m.id === recheck || hasFlag(m))
+  const askMed = askIdx >= 0 ? draft.medicines[askIdx] : undefined
+  const neverAsked = draft.medicines.filter((m) => {
+    const original = extraction.medicines.find((o) => o.id === m.id)
+    return original && !hasFlag(original)
+  })
+
+  let step: string | null
+  let say: string[]
+  if (typing || saving || draft.medicines.length === 0 || (askMed && !String(askMed.name.value).trim())) {
+    step = draft.medicines.length === 0 && !typing ? 'none' : null
+    say = [t(lang, 'rxNoMeds')]
+  } else if (headerHasFlagged) {
+    step = 'header'
+    say = [t(lang, 'rxReviewTitle'), ...spokenHeader, t(lang, 'rxVIsRight')]
+  } else if (askMed && askMed.id === fixing) {
+    step = `fix:${askMed.id}`
+    say = [t(lang, 'rxVFix')]
+  } else if (askMed) {
+    step = `ask:${askMed.id}:${askMed.frequency.value}`
+    say = [...spokenMedicine(askMed), t(lang, 'rxVIsRight')]
+  } else if (saveDeclined) {
+    step = 'declined'
+    say = [t(lang, 'rxVFix')]
+  } else {
+    step = `save:${saveError ?? ''}`
+    say = [...(saveError ? [saveError] : []), ...neverAsked.map((m) => medicineReadAloudSentence(toConfirmed(m), lang)), t(lang, 'rxVSave')]
+  }
+
+  const openForEdit = (ids: string[]) => setEditing((prev) => new Set([...prev, ...ids]))
+
+  useVoiceStep(
+    voice,
+    step,
+    say,
+    (text) => {
+      const answer = interpretReviewAnswer(text)
+      if (!answer) return false
+      if (answer.kind === 'replay') {
+        voice.convo?.replay()
+        return true
+      }
+      if (step === 'header') {
+        if (answer.kind === 'yes') confirmHeaderAll()
+        else if (answer.kind === 'no' || answer.kind === 'unreadable') {
+          // Names and dates do not affect how medicines are taken: mark them unreadable and go on
+          setDraft((prev) => {
+            const header = { ...prev.header }
+            for (const k of Object.keys(header) as EditableHeaderKey[])
+              if (header[k].status === 'flagged') header[k] = { ...header[k], value: UNREADABLE, status: 'marked_unreadable' }
+            return { ...prev, header }
+          })
+        } else return false
+        return true
+      }
+      if (askMed) {
+        if (answer.kind === 'timing') {
+          updateMedField(askIdx, 'frequency', answer.frequency, 'confirmed')
+          setFixing(null)
+          setRecheck(askMed.id) // read it back before accepting it
+        } else if (answer.kind === 'yes') {
+          if (fixing === askMed.id) return false // "yes" does not say what to change
+          confirmMedAll(askIdx)
+          setRecheck(null)
+        } else if (answer.kind === 'no') {
+          setActiveMedIdx(askIdx)
+          openForEdit([askMed.id])
+          setRecheck(null)
+          setFixing(askMed.id)
+        } else {
+          // Wrong, but the user cannot say how: the whole medicine is unreadable, so it gets no reminder
+          if (fixing === askMed.id) {
+            for (const key of ['name', 'strength', 'dose', 'frequency', 'duration_days'] as const) updateMedField(askIdx, key, UNREADABLE, 'marked_unreadable')
+          }
+          confirmMedAll(askIdx, true)
+          setFixing(null)
+          setRecheck(null)
+        }
+        return true
+      }
+      if (step?.startsWith('save') && answer.kind === 'yes') {
+        void submitConfirmAll()
+        return true
+      }
+      if (step?.startsWith('save') && answer.kind === 'no') {
+        openForEdit(draft.medicines.map((m) => m.id))
+        setSaveDeclined(true)
+        return true
+      }
+      return false
+    },
+    step !== 'none' && step !== 'declined',
+  )
+
   return (
-    <section className="screen" data-testid="rx-review-screen">
-      <h2 className="screen-title">{t(lang, 'rxReviewTitle')}</h2>
+    <section
+      className="screen"
+      data-testid="rx-review-screen"
+      onFocus={(e) => {
+        if (e.target instanceof HTMLInputElement) setTyping(true)
+      }}
+      onBlur={(e) => {
+        if (!(e.target instanceof HTMLInputElement) || e.relatedTarget instanceof HTMLInputElement) return
+        setTyping(false)
+        setFixing(null) // corrected by typing: carry on from here
+        setSaveDeclined(false)
+      }}
+    >
+      <div className="assistant">
+        {voice.canSpeak && <ListenButton label={t(lang, 'listenNow')} speaking={voice.speaking} onClick={() => voice.convo?.replay()} />}
+        <h2 className="screen-title">{t(lang, 'rxReviewTitle')}</h2>
+      </div>
       <p className="small" data-testid="rx-flagged-count" data-count={flaggedRemaining}>
         {t(lang, 'rxFlaggedPending')} <strong>{flaggedRemaining}</strong>
       </p>
-      {canReadAloud && (
-        <button
-          type="button"
-          className="big-btn ghost"
-          onClick={() => onReadAloud(`${t(lang, 'rxReviewTitle')}. ${t(lang, 'rxFlaggedPending')} ${flaggedRemaining}`)}
-        >
-          <Volume2 size={20} aria-hidden="true" /> {t(lang, 'listenNow')}
-        </button>
-      )}
-
       <div className="review-split">
         <div className="card review-image-pane">
           <div className="annotated-wrap">
@@ -478,7 +558,7 @@ export function ReviewScreen({
             return (
               <div
                 key={med.id}
-                className={`card med-review-card ${idx === activeMedIdx ? 'med-active' : ''}`}
+                className={`card med-review-card ${idx === (askIdx >= 0 ? askIdx : activeMedIdx) ? 'med-active' : ''}`}
                 onClick={() => setActiveMedIdx(idx)}
                 data-testid={`review-med-${idx}`}
               >
@@ -591,14 +671,6 @@ export function ReviewScreen({
             )
           })}
 
-          {voiceAvailable && onListenOnce && (
-            <button type="button" className="big-btn secondary" onClick={() => void handleVoiceCommand()} data-testid="rx-review-voice-cmd">
-              <Mic size={20} aria-hidden="true" />
-              <span>{t(lang, 'micSpeak')}</span>
-            </button>
-          )}
-          {cmdFeedback && <p className="small warn-text">{cmdFeedback}</p>}
-
           <button
             type="button"
             className="pill-btn"
@@ -617,7 +689,7 @@ export function ReviewScreen({
           <button
             type="button"
             className="big-btn primary"
-            disabled={flaggedRemaining > 0 || draft.medicines.length === 0 || saving}
+            disabled={!canSave}
             onClick={() => void submitConfirmAll()}
             data-testid="rx-confirm-all"
           >

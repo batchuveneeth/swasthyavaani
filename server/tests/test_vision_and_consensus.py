@@ -267,3 +267,56 @@ def test_local_only_paddle_rapidocr_extraction_and_timing(tmp_path: Path) -> Non
         assert body["readers_used"]["primary"] == "paddle"
         assert len(body["medicines"]) >= 1
         assert body["medicines"][0]["name"]["value"] == "Paracetamol"
+
+
+class _NamedReader(_StubLocalReader):
+    def __init__(self, reader_id: str) -> None:
+        self.reader_id = reader_id
+
+
+@pytest.mark.parametrize(
+    ("gemini", "consent", "expected"),
+    [
+        (_NamedReader("gemini"), "true", ("gemini", "paddle")),  # allowed: Gemini reads, the local reader cross-checks
+        (_NamedReader("gemini"), "false", ("paddle", "tesseract")),  # not allowed: the photo stays on the server
+        (_FailingCloudReader(), "true", ("paddle", "tesseract")),  # Gemini down: two local readers still cross-check
+    ],
+)
+def test_default_config_reader_order(tmp_path: Path, gemini: PrescriptionReader, consent: str, expected: tuple[str, str]) -> None:
+    settings = Settings(
+        database_url=f"sqlite:///{(tmp_path / 'rx.db').as_posix()}",
+        image_store_dir=str(tmp_path / "enc"),
+        image_encryption_key=Fernet.generate_key().decode("ascii"),
+        local_only=False,
+        primary_reader="paddle",
+        secondary_reader="tesseract",
+    )
+    readers = {"gemini": gemini, "paddle": _NamedReader("paddle"), "tesseract": _NamedReader("tesseract")}
+    with TestClient(create_app(settings, reader_overrides=readers)) as client:
+        body = client.post(
+            "/api/prescriptions/extract",
+            files={"files": ("rx.png", _png_bytes(), "image/png")},
+            data={"consent_cloud": consent, "reader_mode": "auto"},
+        ).json()
+    assert (body["readers_used"]["primary"], body["readers_used"]["secondary"]) == expected
+    assert body["medicines"][0]["name"]["status"] == "agreed"
+
+
+def _med(name: str, food: str = "after_food") -> RawMedicineOutput:
+    return RawMedicineOutput(name=name, strength="650mg", form="Tab", dose="1 Tab", frequency="BD", food_timing=food, duration_days=3)  # type: ignore[arg-type]
+
+
+def test_food_timing_survives_consensus() -> None:
+    for food in ("after_food", "before_food", "with_food", "any"):
+        rx = RawPrescriptionOutput(doctor="Dr. A", medicines=[_med("Paracetamol", food)])
+        _, meds = build_consensus(rx, rx, MedicineCatalog(), [])
+        assert (meds[0].food_timing.value, meds[0].food_timing.status) == (food, "agreed")
+
+
+def test_medicine_seen_only_by_second_reader_is_kept_for_checking() -> None:
+    prim = RawPrescriptionOutput(doctor="Dr. A", medicines=[_med("Cetirizine")])
+    sec = RawPrescriptionOutput(doctor="Dr. A", medicines=[_med("Paracetamol"), _med("Cetirizine")])
+    _, meds = build_consensus(prim, sec, MedicineCatalog(), [])
+    assert [m.name.value for m in meds] == ["Cetirizine", "Paracetamol"]
+    assert meds[0].name.status == "agreed"
+    assert meds[1].name.status == "flagged"
