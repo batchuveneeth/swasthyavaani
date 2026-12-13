@@ -1,63 +1,123 @@
 # స్వాస్థ్యవాణి · SwasthyaVaani
 
-**Telugu voice-first health guidance & prescription companion PWA.**
+**Speak in Telugu. Hear one clear next step.**
 
-> ⚠️ **Prototype – not medical advice.** Triage rules are **SIMULATED** (`ఇది రోగ నిర్ధారణ కాదు`). The prescription helper only reads back, verifies and schedules medicines from your own document—it never diagnoses, changes doses, or recommends medicines.
+A voice-first health guidance and prescription helper for elderly Telugu speakers who cannot type or read English. Built for the Scaler × Wispr Flow voice hackathon, *India Runs on Voice*.
 
-## Run Everything (Docker Compose)
+> ⚠️ **Prototype, not medical advice.** The triage rules are **simulated** and have not been reviewed by doctors. The app never diagnoses, never changes a dose and never recommends a medicine. In an emergency in India, call **108**.
 
-```bash
-cp server/.env.example server/.env   # optional: add GEMINI_API_KEY & VAPID keys
-docker compose up --build
+| Two choices | One next step | Check the reading | What each medicine is for | Ask questions |
+|---|---|---|---|---|
+| ![Home](docs/screenshots/1-home.png) | ![Emergency](docs/screenshots/2-next-step.png) | ![Review](docs/screenshots/3-check.png) | ![Medicines](docs/screenshots/4-medicines.png) | ![Questions](docs/screenshots/5-questions.png) |
+
+## What it does
+
+**1. "I feel unwell"**
+- The person describes the problem in Telugu, or Telugu mixed with English.
+- The app repeats what it heard, asks a few short questions, then gives one answer: **emergency, urgent or non-urgent**.
+- The 108 button is on every screen.
+
+**2. "Read my prescription"**
+- **Photo:** take one by saying "ఫోటో", or say "అప్‌లోడ్" to choose a saved one (this usually needs one touch).
+- **Check:** doubtful medicine names are flagged. Nothing is saved until the person confirms.
+- **Listen:** hear when to take each medicine and what it is usually given for.
+- **Ask:** ask questions by voice and hear the answer.
+- **Remember:** get medicine reminders, and keep or delete saved prescriptions.
+
+Every step also works by touch. On a laptop, the app appears in a phone-sized view.
+
+## How it works
+
+```text
+Health check:   voice → browser speech-to-text → our rules (safety floor) + Gemini → spoken answer
+Prescription:   photo → image clean-up → Gemini or on-server reader → person confirms → read aloud, questions, reminders
 ```
-Open **http://localhost:3000** (Frontend PWA + nginx `/api/` reverse proxy → FastAPI + SQLite + OpenCV + Tesseract).
 
-## Run Locally (Dev Mode)
+- **Rules set the safety floor.** Gemini understands everyday speech and can make a result more serious, but never less serious than the rules.
+- **Every cloud service has a fallback:**
 
-### 1. Backend (FastAPI + SQLite + OpenCV)
+| If this fails | The app uses |
+|---|---|
+| Gemini, for symptoms | Our fixed rules, on the same screens |
+| Gemini, for prescription photos | RapidOCR on our own server, or Tesseract where it is installed |
+| Sarvam AI voice | The device's own voice, if it has one for the language |
+
+**What we built ourselves:** the triage rules and Telugu-English symptom dictionary, medicine checks against a 448-name list, the usual-uses table, the voice turn-taking engine, and the consent and reminder flows.
+
+**Built with:** React 19, TypeScript and Vite · FastAPI, SQLite and OpenCV · Google Gemini · Sarvam AI · browser speech recognition.
+
+## Run it
+
+You need **Node.js**, **Python 3.12** and **Google Chrome**.
+
+**1. Backend**
 ```bash
 cd server
-python -m venv .venv
-.venv\Scripts\activate      # Windows (or source .venv/bin/activate on Linux/macOS)
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env               # then edit it, see "Keys" below
 alembic upgrade head
-python scripts/seed_demo.py # optional seed prescription
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 2. Frontend (React + Vite PWA)
+**2. App**, in a second terminal from the project folder
 ```bash
 npm ci
-npm run dev                 # http://localhost:5173 (proxies /api -> localhost:8000)
+npm run dev                        # open http://localhost:5173 in Chrome
 ```
 
-## Pluggable Prescription Readers (`server/.env`)
-- `LOCAL_ONLY=true` disables all cloud readers.
-- **R1** `gemini` (Gemini Vision free tier, `GEMINI_API_KEY` server-side only)
-- **R2** `ollama` (Local VLM via `OLLAMA_BASE_URL` & `OLLAMA_MODEL`)
-- **R3** `paddle` (PaddleOCR + deterministic 40+ rule parser)
-- **R4** `tesseract` (Tesseract OCR + rule parser fallback)
+**Or use Docker:** create `server/.env` as above, run `docker compose up --build`, and open http://localhost:3000.
 
-## Symptom AI (inside the backend, `server/app/triage_ai/`)
-When the backend is running with a key, the AI understands everyday Telugu, decides the pathway and writes the guidance. The fixed rules are a floor it can never go below. If the AI or backend is unavailable, the rules answer on the same screens.
+### Keys (all optional, in `server/.env`)
 
-Add `GEMINI_API_KEY` to `server/.env` (free: aistudio.google.com/apikey; never commit it) and restart the backend. Check with `curl localhost:8000/api/triage/status`.
+| Setting | What it does |
+|---|---|
+| `GEMINI_API_KEY` | Understands everyday speech, reads photos and answers questions. [Get a key](https://aistudio.google.com/apikey) |
+| `SARVAM_API_KEY` | Natural Telugu voice. [Sign up](https://indus.sarvam.ai) |
+| `LOCAL_ONLY` | Set to `false` to allow the Sarvam voice, and Gemini for prescription photos and questions. The default, `true`, turns these off. Health-check AI is separate: turn it off with `TRIAGE_AI_PROVIDER=off` |
+| `IMAGE_ENCRYPTION_KEY` | Encrypts saved photos. If empty, a key is created on the server for development. Set your own for real use |
+
+Restart the backend after changing `.env`. Keys stay on the server and never reach the browser. **Never commit `server/.env`.**
+
+**No keys or internet?** Tap **డెమో (Demo)** in the app for a sample prescription that works offline.
+
+## What we measured
+
+Run on 13 December 2026 with 56 typed test sentences that **we wrote ourselves**. This is not a clinical test.
+
+| | Rules only | AI + rules |
+|---|---|---|
+| Correct pathway | 46% (26/56) | **84%** (47/56) |
+| Emergencies caught | 31% (8/26) | **88%** (23/26) |
+
+**Three emergencies were still missed.** That is why review by doctors and a supervised pilot must come before real use. Six AI calls failed during the run and fell back to the rules. Run it yourself with `npm run eval` while the backend is running.
+
+## Privacy
+
+- The app asks before saving a prescription, and before sending a photo or question to Gemini.
+- Prescription text goes to Sarvam AI for reading aloud only after the person agrees.
+- Saved photos are encrypted, and a prescription can be deleted at any time.
+- **Health-check text goes to Gemini and Sarvam AI without a separate consent step yet.** Chrome may also send microphone audio to Google to recognise speech.
+- Free AI plans may use what is sent to them. **Use test data only, never real patient details.**
+
+## Known limits
+
+- The triage rules and the medicine-use table have not been checked by a doctor or pharmacist.
+- Not yet tested with elderly users, rural accents, background noise or real doctors' handwriting.
+- Works best in Chrome with internet. Telugu and English only.
+- Reminders depend on the phone and browser, and may not arrive on every device.
+
+## Tests
+
 ```bash
-npm run eval                # accuracy report against the running backend → eval/results/latest.md
-```
-- Free-tier Gemini inputs may be reviewed by Google: demo with test sentences only.
-- `TRIAGE_AI_PROVIDER=off` turns it off. `TRIAGE_AI_PROVIDER=claude` uses Claude Haiku 5.5 (needs `ANTHROPIC_API_KEY` and `pip install anthropic`).
-- It is independent of `LOCAL_ONLY`, which controls only the prescription readers. See D-015–D-019 in `docs/DECISIONS.md`.
-
-## Verification Commands
-```bash
-npm run check               # typecheck + lint + unit tests + Vite build
-npm run test:e2e            # Playwright E2E suite (symptom flow, AI, prescription, reminders)
-cd server && pytest -v      # Backend unit, OpenCV, consensus, scheduler & security tests
+npm run check                      # types, lint, unit tests and build
+npm run test:e2e                   # browser tests (first time: npx playwright install chromium)
+cd server && python -m pytest      # backend tests, with .venv active
 ```
 
-## Key Docs
-- [Architecture](docs/ARCHITECTURE.md) · [OpenAPI](docs/openapi.json) · [Decisions](docs/DECISIONS.md)
-- [Benchmark Report](docs/BENCHMARK_REPORT.md) · [Clinical Safety Checklist](docs/CLINICAL_SAFETY_CHECKLIST.md)
-- [Telugu Strings Review](docs/TELUGU_STRINGS.md) · [Medicine Review](docs/MEDICINE_REVIEW.md)
-- [Demo Script](docs/DEMO_SCRIPT.md) · [Manual Browser Checklist](docs/MANUAL_BROWSER_CHECKLIST.md)
+## More
+
+- [Final presentation](docs/hackathon/SwasthyaVaani-Final.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Design decisions](docs/DECISIONS.md) · [API](docs/openapi.json)
+- [Clinical safety checklist](docs/CLINICAL_SAFETY_CHECKLIST.md) · [Medicine list review](docs/MEDICINE_REVIEW.md) · [Prescription reader benchmark](docs/BENCHMARK_REPORT.md)
