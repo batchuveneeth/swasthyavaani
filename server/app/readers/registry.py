@@ -66,7 +66,7 @@ def run_with_fallback(
             ms = int((time.perf_counter() - t0) * 1000)
             tried_metrics.append({"reader_id": rid, "success": True, "latency_ms": ms, "error_code": None})
             return ReaderResponse(reader_id=rid, output=out, latency_ms=ms), tried_metrics, fallback_triggered
-        except (ReaderUnavailableError, ReaderMalformedError) as exc:
+        except (ReaderUnavailableError, ReaderMalformedError, ImportError, OSError) as exc:
             ms = int((time.perf_counter() - t0) * 1000)
             tried_metrics.append(
                 {"reader_id": rid, "success": False, "latency_ms": ms, "error_code": exc.__class__.__name__}

@@ -1,6 +1,5 @@
 import base64
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 import hashlib
@@ -11,7 +10,7 @@ import time
 from typing import Any
 import uuid
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -20,7 +19,6 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
-from app.consensus.engine import build_consensus
 from app.db.health import describe_database_problem, raise_open_file_limit
 from app.db.models import (
     Base,
@@ -32,11 +30,13 @@ from app.db.models import (
     ReaderMetric,
     Reminder,
     UserSettings,
+    VoiceWebhookEvent,
 )
 from app.db.session import create_session_factory, db_session_dep
 from app.parser.rules import MedicineCatalog
-from app.readers.registry import build_readers, run_with_fallback
-from app.readers.schema import ExtractionResult, PageQuality, ReadersUsed
+from app.prescription.extract_service import AllReadersUnavailableError, run_prescription_extraction
+from app.readers.registry import build_readers
+from app.readers.schema import ExtractionResult
 from app.rx_ask import build_ask_router
 from app.scheduler.engine import build_reminders_for_prescription, evaluate_missed_and_course
 from app.scheduler.push_worker import send_web_push_payload, start_scheduler
@@ -44,6 +44,24 @@ from app.security.crypto import EncryptedImageStore
 from app.triage_ai.router import build_triage_router, service_from_settings
 from app.triage_ai.service import TriageAiService
 from app.vision.preprocessor import ProcessedPage, UploadValidationError, preprocess_page, validate_and_rasterize
+from app.voice.edesy_webhook import (
+    WebhookSignatureError,
+    event_storage_id,
+    parse_edesy_webhook_event,
+    patient_from_event,
+    summarize_edesy_event,
+    verify_edesy_webhook_bearer,
+    verify_edesy_webhook_signature,
+)
+from app.voice.guidance import build_voice_guidance
+from app.whatsapp.cloud import (
+    WhatsAppWebhookError,
+    iter_inbound_messages,
+    verify_signature,
+    verify_subscription,
+    whatsapp_configured,
+)
+from app.whatsapp.inbound import handle_inbound_message
 
 
 log = logging.getLogger("swasthyavaani")
@@ -100,6 +118,12 @@ class PushSubscriptionPayload(BaseModel):
 class TtsSpeakPayload(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
     lang: str = Field(default="te", pattern="^(te|en)$")
+
+
+class VoiceTriagePayload(BaseModel):
+    lang: str = Field(default="te", pattern="^(te|en)$")
+    transcript: str = Field(min_length=1, max_length=2000)
+    patient: str = Field(default="self", pattern="^(self|child|elderly|pregnant)$")
 
 
 
@@ -270,6 +294,241 @@ def create_app(
             "vapid_public_key": cfg.vapid_public_key,
         }
 
+    def _persist_voice_webhook(db: Session, event: dict[str, Any], summary: dict[str, Any], raw: bytes) -> str:
+        row_id = event_storage_id(event, summary)
+        existing = db.get(VoiceWebhookEvent, row_id)
+        if existing is not None:
+            return row_id
+        agent_raw = summary.get("agent_id")
+        agent_id = int(agent_raw) if isinstance(agent_raw, int) else None
+        if agent_id is None and isinstance(agent_raw, str) and agent_raw.isdigit():
+            agent_id = int(agent_raw)
+        row = VoiceWebhookEvent(
+            id=row_id,
+            external_event_id=str(summary.get("event_id")) if summary.get("event_id") else None,
+            event_type=str(summary.get("type") or "unknown"),
+            agent_id=agent_id,
+            conversation_id=(
+                str(summary["conversation_id"]) if summary.get("conversation_id") is not None else None
+            ),
+            disposition=str(summary["disposition"]) if summary.get("disposition") else None,
+            duration_seconds=summary.get("call_duration")
+            if isinstance(summary.get("call_duration"), int)
+            else None,
+            transcript=summary.get("transcript") if isinstance(summary.get("transcript"), str) else None,
+            summary=summary.get("summary") if isinstance(summary.get("summary"), str) else None,
+            payload_json=raw.decode("utf-8", errors="replace"),
+        )
+        db.add(row)
+        db.commit()
+        return row_id
+
+    @app.post("/api/webhooks/edesy")
+    async def edesy_voice_webhook(
+        request: Request,
+        db: Session = Depends(get_db),
+        x_webhook_signature: str | None = Header(default=None, alias="X-Webhook-Signature"),
+        authorization: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        if not cfg.edesy_webhook_secret and not cfg.edesy_webhook_bearer and not cfg.edesy_webhook_allow_unsigned:
+            raise HTTPException(
+                status_code=503,
+                detail="Set EDESY_WEBHOOK_SECRET, EDESY_WEBHOOK_BEARER, or EDESY_WEBHOOK_ALLOW_UNSIGNED.",
+            )
+        raw = await request.body()
+        authenticated = False
+        try:
+            if cfg.edesy_webhook_bearer and authorization:
+                verify_edesy_webhook_bearer(authorization, cfg.edesy_webhook_bearer)
+                authenticated = True
+            elif cfg.edesy_webhook_secret and x_webhook_signature:
+                verify_edesy_webhook_signature(
+                    raw,
+                    x_webhook_signature,
+                    cfg.edesy_webhook_secret,
+                    tolerance_seconds=cfg.edesy_webhook_tolerance_seconds,
+                )
+                authenticated = True
+            elif cfg.edesy_webhook_allow_unsigned and not authorization and not x_webhook_signature:
+                authenticated = True
+            if not authenticated:
+                raise WebhookSignatureError("Missing Authorization or X-Webhook-Signature header")
+            event = parse_edesy_webhook_event(raw)
+        except WebhookSignatureError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+        summary = summarize_edesy_event(event)
+        stored_id = _persist_voice_webhook(db, event, summary, raw)
+        log.info(
+            "edesy webhook stored=%s type=%s agent=%s",
+            stored_id,
+            summary.get("type"),
+            summary.get("agent_id"),
+        )
+        return {"ok": True, "stored_id": stored_id, **summary}
+
+    @app.get("/api/voice/call-events")
+    def list_voice_call_events(
+        db: Session = Depends(get_db),
+        agent_id: int | None = Query(default=None),
+        limit: int = Query(default=20, ge=1, le=100),
+    ) -> dict[str, Any]:
+        q = select(VoiceWebhookEvent).order_by(VoiceWebhookEvent.created_at.desc()).limit(limit)
+        if agent_id is not None:
+            q = q.where(VoiceWebhookEvent.agent_id == agent_id)
+        rows = db.execute(q).scalars().all()
+        return {
+            "events": [
+                {
+                    "id": r.id,
+                    "event_type": r.event_type,
+                    "agent_id": r.agent_id,
+                    "conversation_id": r.conversation_id,
+                    "disposition": r.disposition,
+                    "duration_seconds": r.duration_seconds,
+                    "transcript": r.transcript,
+                    "summary": r.summary,
+                    "created_at": r.created_at.isoformat(),
+                }
+                for r in rows
+            ],
+            "count": len(rows),
+        }
+
+    @app.get("/api/voice/call-events/{event_id}")
+    def get_voice_call_event(event_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+        row = db.get(VoiceWebhookEvent, event_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail="Event not found")
+        return {
+            "id": row.id,
+            "event_type": row.event_type,
+            "agent_id": row.agent_id,
+            "conversation_id": row.conversation_id,
+            "disposition": row.disposition,
+            "duration_seconds": row.duration_seconds,
+            "transcript": row.transcript,
+            "summary": row.summary,
+            "created_at": row.created_at.isoformat(),
+            "payload": json.loads(row.payload_json),
+        }
+
+    @app.post("/api/voice/call-events/{event_id}/guidance")
+    def guidance_for_stored_call(event_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+        row = db.get(VoiceWebhookEvent, event_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail="Event not found")
+        if not row.transcript:
+            raise HTTPException(status_code=400, detail="No transcript on this event")
+        event = json.loads(row.payload_json)
+        return build_voice_guidance(
+            cfg,
+            transcript=row.transcript,
+            patient=patient_from_event(event if isinstance(event, dict) else {}),
+            lang="te",
+            triage_ai=triage_ai,
+        )
+
+    @app.post("/api/voice/triage")
+    def voice_triage(payload: VoiceTriagePayload) -> dict[str, Any]:
+        log.info(
+            "voice/triage tool hit patient=%s transcript_chars=%s",
+            payload.patient,
+            len(payload.transcript),
+        )
+        return build_voice_guidance(
+            cfg,
+            transcript=payload.transcript,
+            patient=payload.patient,
+            lang=payload.lang,
+            triage_ai=triage_ai,
+        )
+
+    @app.get("/api/voice/demo-status")
+    def voice_demo_status(db: Session = Depends(get_db)) -> dict[str, Any]:
+        ai, ai_reason = service_from_settings(cfg)
+        recent = (
+            db.execute(select(VoiceWebhookEvent).order_by(VoiceWebhookEvent.created_at.desc()).limit(3)).scalars().all()
+        )
+        return {
+            "ready": bool(cfg.edesy_webhook_bearer or cfg.edesy_webhook_secret or cfg.edesy_webhook_allow_unsigned),
+            "webhook_path": "/api/webhooks/edesy",
+            "triage_tool_path": "/api/voice/triage",
+            "auth": {
+                "bearer_configured": bool(cfg.edesy_webhook_bearer),
+                "hmac_configured": bool(cfg.edesy_webhook_secret),
+                "allow_unsigned_agent_webhook": cfg.edesy_webhook_allow_unsigned,
+            },
+            "triage_ai": {"enabled": ai is not None, "reason_if_off": ai_reason or None},
+            "recent_call_events": len(recent),
+        }
+
+    @app.get("/api/webhooks/whatsapp")
+    async def whatsapp_webhook_verify(
+        hub_mode: str | None = Query(default=None, alias="hub.mode"),
+        hub_verify_token: str | None = Query(default=None, alias="hub.verify_token"),
+        hub_challenge: str | None = Query(default=None, alias="hub.challenge"),
+    ) -> Response:
+        try:
+            challenge = verify_subscription(
+                mode=hub_mode,
+                token=hub_verify_token,
+                challenge=hub_challenge,
+                expected_verify_token=cfg.whatsapp_verify_token,
+            )
+        except WhatsAppWebhookError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        return Response(content=challenge, media_type="text/plain")
+
+    @app.post("/api/webhooks/whatsapp")
+    async def whatsapp_webhook_inbound(
+        request: Request,
+        db: Session = Depends(get_db),
+        x_hub_signature_256: str | None = Header(default=None, alias="X-Hub-Signature-256"),
+    ) -> dict[str, str]:
+        raw = await request.body()
+        try:
+            verify_signature(raw, x_hub_signature_256, cfg.whatsapp_app_secret)
+            payload = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=400, detail="Invalid JSON") from exc
+        except WhatsAppWebhookError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+        if not isinstance(payload, dict):
+            return {"status": "ignored"}
+
+        readers = app.state.reader_overrides or build_readers(cfg)
+        for msg in iter_inbound_messages(payload):
+            try:
+                await handle_inbound_message(
+                    cfg,
+                    db,
+                    image_store,
+                    catalog,
+                    readers,
+                    triage_ai,
+                    msg,
+                )
+            except WhatsAppWebhookError as exc:
+                log.warning("whatsapp inbound failed: %s", exc)
+
+        return {"status": "ok"}
+
+    @app.get("/api/whatsapp/status")
+    def whatsapp_status() -> dict[str, Any]:
+        return {
+            "webhook_path": "/api/webhooks/whatsapp",
+            "configured": whatsapp_configured(cfg),
+            "verify_token_set": bool(cfg.whatsapp_verify_token.strip()),
+            "app_secret_set": bool(cfg.whatsapp_app_secret.strip()),
+            "phone_number_id": cfg.whatsapp_phone_number_id or None,
+            "api_version": cfg.whatsapp_api_version,
+            "default_lang": cfg.whatsapp_default_lang,
+            "webhook_fields_required": ["messages"],
+            "capabilities": ["text_triage", "pdf_prescription", "image_prescription", "rx_followup_qa"],
+        }
+
     @app.post("/api/prescriptions/preprocess")
     async def preprocess_prescription(files: list[UploadFile] = File(...)) -> dict[str, Any]:
         pages = await _collect_and_preprocess(files)
@@ -307,75 +566,20 @@ def create_app(
                 },
             )
         pages = await _collect_and_preprocess(files)
-        processed_imgs = [p.processed_png for p in pages]
-
-        effective_local_only = cfg.local_only or (not consent_cloud) or (reader_mode == "local_only")
-        readers = app.state.reader_overrides or build_readers(
-            cfg, override_mode="local_only" if effective_local_only else reader_mode
-        )
-
-        preferred_primary = cfg.primary_reader if reader_mode in ("auto", "local_only") else reader_mode
-        preferred_secondary = cfg.secondary_reader
-        # The user allowed the cloud for this photo: Gemini reads it and the main local reader cross-checks.
-        gemini = readers.get("gemini")
-        if not effective_local_only and reader_mode == "auto" and gemini is not None and gemini.is_available():
-            if preferred_primary != "gemini":
-                preferred_secondary = preferred_primary
-            preferred_primary = "gemini"
-        if not effective_local_only and preferred_secondary != preferred_primary:
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                fut_p = pool.submit(
-                    run_with_fallback, readers, preferred_primary, processed_imgs, effective_local_only
-                )
-                fut_s = pool.submit(
-                    run_with_fallback,
-                    readers,
-                    preferred_secondary,
-                    processed_imgs,
-                    effective_local_only,
-                    {preferred_primary},
-                )
-                primary_res, prim_metrics, fb1 = fut_p.result()
-                secondary_res, sec_metrics, fb2 = fut_s.result()
-                if primary_res is not None and secondary_res is not None and secondary_res.reader_id == primary_res.reader_id:
-                    # The preferred reader failed and fell back to the cross-checker: find another one to compare with.
-                    secondary_res, more_metrics, _ = run_with_fallback(
-                        readers,
-                        cfg.secondary_reader,
-                        processed_imgs,
-                        effective_local_only,
-                        {preferred_primary, primary_res.reader_id},
-                    )
-                    sec_metrics = sec_metrics + more_metrics
-        else:
-            primary_res, prim_metrics, fb1 = run_with_fallback(
-                readers, preferred_primary, processed_imgs, local_only=effective_local_only
+        readers = app.state.reader_overrides or build_readers(cfg)
+        try:
+            return run_prescription_extraction(
+                cfg=cfg,
+                db=db,
+                image_store=image_store,
+                catalog=catalog,
+                reader_overrides=readers,
+                pages=pages,
+                consent_store=consent_store,
+                consent_cloud=consent_cloud,
+                reader_mode=reader_mode,
             )
-            sec_metrics = []
-            fb2 = False
-            secondary_res = None
-            if primary_res is not None:
-                secondary_res, sec_metrics, fb2 = run_with_fallback(
-                    readers,
-                    cfg.secondary_reader,
-                    processed_imgs,
-                    local_only=effective_local_only,
-                    exclude={primary_res.reader_id},
-                )
-
-        for m in prim_metrics + sec_metrics:
-            db.add(
-                ReaderMetric(
-                    id=f"met_{uuid.uuid4().hex[:12]}",
-                    reader_id=str(m["reader_id"]),
-                    success=bool(m["success"]),
-                    latency_ms=int(m["latency_ms"]),  # type: ignore[arg-type]
-                    error_code=str(m["error_code"]) if m["error_code"] else None,
-                )
-            )
-        db.commit()
-
-        if primary_res is None:
+        except AllReadersUnavailableError as exc:
             raise HTTPException(
                 status_code=503,
                 detail={
@@ -383,105 +587,7 @@ def create_app(
                     "message_en": "No prescription reader is currently available. Please check reader config or use Demo mode.",
                     "message_te": "ప్రస్తుతం ప్రిస్క్రిప్షన్ రీడర్ అందుబాటులో లేదు. దయచేసి సెట్టింగ్స్ లేదా డెమో మోడ్ చూడండి.",
                 },
-            )
-
-        # Active medicine names for duplicate awareness
-        active_rows = db.execute(
-            select(Medicine.prescription_id, Medicine.name)
-            .join(Prescription, Prescription.id == Medicine.prescription_id)
-            .where(Prescription.status == "active", Medicine.confirmed.is_(True))
-        ).all()
-        active_meds = [(str(r[0]), str(r[1])) for r in active_rows]
-
-        header, medicines = build_consensus(
-            primary_res.output,
-            secondary_res.output if secondary_res else None,
-            app.state.catalog,
-            active_meds,
-        )
-
-        rx_id = f"rx_{uuid.uuid4().hex[:12]}"
-        rx_row = Prescription(
-            id=rx_id,
-            title=str(header.doctor.value or "Prescription"),
-            doctor=str(header.doctor.value or "UNREADABLE"),
-            clinic=str(header.clinic.value or ""),
-            prescribed_date=str(header.date.value or ""),
-            patient_name=str(header.patient_name.value) if header.patient_name.value else None,
-            patient_age=str(header.patient_age.value) if header.patient_age.value else None,
-            diagnosis=str(header.diagnosis.value) if header.diagnosis.value else None,
-            status="draft_unconfirmed",
-            reader_primary=primary_res.reader_id,
-            reader_secondary=secondary_res.reader_id if secondary_res else None,
-            consent_cloud=not effective_local_only,
-        )
-        db.add(rx_row)
-        db.add(
-            ConsentRecord(
-                id=f"cns_{uuid.uuid4().hex[:12]}",
-                prescription_id=rx_id,
-                store=True,
-                cloud=not effective_local_only,
-            )
-        )
-        for p in pages:
-            enc_img = image_store.encrypt_and_save(f"{rx_id}_p{p.page_index}", p.processed_png)
-            enc_thumb = image_store.encrypt_and_save(f"{rx_id}_p{p.page_index}_thumb", p.thumb_png)
-            db.add(
-                PrescriptionPage(
-                    id=f"pg_{uuid.uuid4().hex[:12]}",
-                    prescription_id=rx_id,
-                    page_index=p.page_index,
-                    encrypted_image_path=str(enc_img),
-                    encrypted_thumb_path=str(enc_thumb),
-                    quality_score=p.quality_score,
-                    retake_reasons_json=json.dumps(p.retake_reasons),
-                    width=p.width,
-                    height=p.height,
-                )
-            )
-        for med in medicines:
-            db.add(
-                Medicine(
-                    id=med.id,
-                    prescription_id=rx_id,
-                    name=str(med.name.value),
-                    strength=str(med.strength.value),
-                    form=str(med.form.value),
-                    dose=str(med.dose.value),
-                    frequency_raw=str(med.frequency.value),
-                    parsed_schedule_json=json.dumps(med.parsed_schedule),
-                    food_timing=str(med.food_timing.value),
-                    duration_days=str(med.duration_days.value),
-                    instructions=str(med.instructions.value),
-                    page_index=med.page_index,
-                    source_line_index=med.source_line_index,
-                    bbox_json=json.dumps(med.bbox) if med.bbox else None,
-                    confirmed=False,
-                )
-            )
-        db.commit()
-
-        return ExtractionResult(
-            prescription_id=rx_id,
-            readers_used=ReadersUsed(
-                primary=primary_res.reader_id,
-                secondary=secondary_res.reader_id if secondary_res else None,
-                fallback_triggered=fb1 or fb2,
-            ),
-            pages=[
-                PageQuality(
-                    page_index=p.page_index,
-                    quality_score=p.quality_score,
-                    retake_reasons=list(p.retake_reasons),
-                    width=p.width,
-                    height=p.height,
-                )
-                for p in pages
-            ],
-            header=header,
-            medicines=medicines,
-        )
+            ) from exc
 
     @app.get("/api/prescriptions/{rx_id}/pages/{page_index}")
     def get_decrypted_page(rx_id: str, page_index: int, db: Session = Depends(get_db)) -> Response:

@@ -33,9 +33,9 @@ def _get_local_ocr_engine() -> tuple[str, object]:
             engine = RapidOCR()
             _CACHED_BACKEND = ("rapidocr", engine)
             return _CACHED_BACKEND
-        except ImportError as exc:
+        except (ImportError, OSError) as exc:
             raise ReaderUnavailableError(
-                "Neither paddleocr nor rapidocr is installed in this environment."
+                "Local OCR engine unavailable (install onnxruntime for RapidOCR or paddleocr)."
             ) from exc
 
 
