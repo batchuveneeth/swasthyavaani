@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
+import logging
 from pathlib import Path
 import time
 from typing import Any
@@ -12,12 +13,15 @@ import uuid
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.consensus.engine import build_consensus
+from app.db.health import describe_database_problem, raise_open_file_limit
 from app.db.models import (
     Base,
     ConsentRecord,
@@ -40,6 +44,9 @@ from app.security.crypto import EncryptedImageStore
 from app.triage_ai.router import build_triage_router, service_from_settings
 from app.triage_ai.service import TriageAiService
 from app.vision.preprocessor import ProcessedPage, UploadValidationError, preprocess_page, validate_and_rasterize
+
+
+log = logging.getLogger("swasthyavaani")
 
 
 class ConfirmFieldInput(BaseModel):
@@ -107,6 +114,7 @@ def create_app(
     triage_ai: TriageAiService | None = None,
 ) -> FastAPI:
     cfg = settings or get_settings()
+    raise_open_file_limit()
     engine, session_factory = create_session_factory(cfg.database_url)
     image_store = EncryptedImageStore(cfg.image_dir_path, cfg.image_encryption_key)
     catalog = MedicineCatalog()
@@ -164,6 +172,21 @@ def create_app(
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         return response
+
+    @app.exception_handler(OperationalError)
+    def database_problem(_request: Request, exc: OperationalError) -> JSONResponse:
+        # exc.orig only: the full error would print the prescription details into the log
+        log.error("Database problem: %s | %s", exc.orig, describe_database_problem(cfg.database_url))
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": {
+                    "code": "database_unavailable",
+                    "message_en": "Could not save on this device right now. Please try again.",
+                    "message_te": "ఇప్పుడు సేవ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
+                }
+            },
+        )
 
     def get_db() -> Any:
         yield from db_session_dep(app.state.session_factory)

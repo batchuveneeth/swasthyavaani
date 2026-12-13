@@ -97,3 +97,31 @@ def test_ask_needs_consent_and_respects_local_only(tmp_path: Path) -> None:
 def test_unsafe_answers_become_ask_your_doctor(tmp_path: Path, kind: str, answer: str, expected: str) -> None:
     with TestClient(_app(tmp_path, _Provider(kind, answer))) as client:
         assert _ask(client).json()["kind"] == expected
+
+
+def test_a_database_failure_is_explained_not_a_crash(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    import sqlite3
+
+    from sqlalchemy import event
+    from sqlalchemy.orm import Session
+
+    app = _app(tmp_path)
+    with TestClient(app) as client:
+        rx_id = _extract(client, "true").json()["prescription_id"]
+
+        def fail(*_args: object) -> None:
+            from sqlalchemy.exc import OperationalError
+
+            raise OperationalError("UPDATE", {"name": "PRIVATE"}, sqlite3.OperationalError("unable to open database file"))
+
+        event.listen(Session, "before_commit", fail)
+        try:
+            res = client.delete(f"/api/prescriptions/{rx_id}")
+        finally:
+            event.remove(Session, "before_commit", fail)
+        assert res.status_code == 503
+        assert res.json()["detail"]["code"] == "database_unavailable"
+        assert "unable to open database file" in caplog.text
+        assert "can_create_files=True" in caplog.text and "open_file_limit=" in caplog.text
+        assert "PRIVATE" not in caplog.text
+        assert client.delete(f"/api/prescriptions/{rx_id}").status_code == 200  # works again afterwards
