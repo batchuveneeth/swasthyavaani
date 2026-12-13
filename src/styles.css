@@ -636,47 +636,7 @@ svg {
   flex: 1 1 160px;
 }
 
-.listen-accent-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
 /* ------------------------------------------------------------ Welcome Screen */
-
-.vaani-portrait {
-  width: 156px;
-  height: 156px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  background: var(--surface-low);
-}
-
-.vaani-portrait.is-speaking {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-50);
-}
-
-.vaani-portrait.is-listening {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--nonurgent-50);
-}
-
-.vaani-portrait-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
 
 /* Interactive Live Voice Preview Card */
 
@@ -811,38 +771,6 @@ svg {
   gap: 12px;
 }
 
-.avatar {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-}
-
-.avatar-face {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #ffffff;
-}
-
-.avatar-ring {
-  position: absolute;
-  inset: -4px;
-  border-radius: 999px;
-  border: 2px solid transparent;
-}
-
-.avatar.is-speaking .avatar-ring {
-  border-color: var(--accent);
-}
-
-.avatar.is-listening .avatar-ring {
-  border-color: var(--emergency);
-}
-
 .bubble {
   flex: 1;
   padding: 16px;
@@ -854,18 +782,6 @@ svg {
 .prompt-content {
   flex: 1;
   padding: 2px 0;
-}
-
-.bubble-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.bubble-title-wrap {
-  flex: 1 1 240px;
 }
 
 .screen-title {
@@ -941,8 +857,8 @@ svg {
 .tile-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 60px;
+  height: 60px;
   border-radius: var(--radius);
   background: var(--tone-bg);
   color: var(--tone);
@@ -967,7 +883,9 @@ svg {
 }
 
 .tile-emoji {
-  font-size: 1.65rem;
+  display: block;
+  font-family: 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji', sans-serif;
+  font-size: 2.3rem;
   line-height: 1;
 }
 
@@ -2915,10 +2833,6 @@ svg {
   .sv-toast {
     bottom: 24px;
   }
-  .vaani-portrait {
-    width: 220px;
-    height: 220px;
-  }
   .benefits-list {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -3414,9 +3328,41 @@ html[data-reduced-motion='true'] *::after {
   text-align: center;
 }
 
-.home-art {
-  width: 132px;
-  margin: 0 auto;
+.listen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.listen-btn-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.listen-btn.is-speaking .listen-btn-icon {
+  outline: 4px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.home-picture {
+  flex-shrink: 0;
+  font-family: 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji', sans-serif;
+  font-size: 4.5rem;
+  line-height: 1;
 }
 
 .home-action {
@@ -3424,7 +3370,7 @@ html[data-reduced-motion='true'] *::after {
   align-items: center;
   gap: 18px;
   width: 100%;
-  min-height: 104px;
+  min-height: 148px;
   padding: 18px 22px;
   border: 2px solid var(--primary);
   border-radius: var(--radius-md);

@@ -302,46 +302,48 @@ export function SoundBars({ className = '' }: { className?: string }) {
   )
 }
 
-/** "Vaani", the assistant: clean editorial prompt header with animated avatar + read-aloud action. */
+/** Round speaker button: the same picture means "hear this" on every screen, for people who cannot read. */
+export function ListenButton({
+  label,
+  speaking,
+  onClick,
+  showLabel = false,
+}: {
+  label: string
+  speaking: boolean
+  onClick: () => void
+  showLabel?: boolean
+}) {
+  return (
+    <button type="button" className={`listen-btn ${speaking ? 'is-speaking' : ''}`} onClick={onClick} aria-label={label}>
+      <span className="listen-btn-icon" aria-hidden="true">
+        <Volume2 size={32} />
+      </span>
+      {showLabel && <span>{label}</span>}
+    </button>
+  )
+}
+
+/** The question on a screen, with its speaker button. */
 export function Assistant({
   title,
   speaking,
-  listening,
-  hero = false,
   onReadAloud,
   readAloudLabel,
   children,
 }: {
   title: ReactNode
   speaking: boolean
-  listening: boolean
-  hero?: boolean
   onReadAloud?: () => void
   readAloudLabel?: string
   children?: ReactNode
 }) {
   return (
-    <div className={`assistant ${hero ? 'assistant-hero' : ''}`}>
-      <div className={`avatar ${speaking ? 'is-speaking' : ''} ${listening ? 'is-listening' : ''}`} aria-hidden="true">
-        <span className="avatar-ring" />
-        <span className="avatar-face">
-          <HeartPulse size={hero ? 32 : 22} strokeWidth={2.2} />
-        </span>
-      </div>
+    <div className="assistant">
+      {onReadAloud && readAloudLabel && <ListenButton label={readAloudLabel} speaking={speaking} onClick={onReadAloud} />}
       <div className="prompt-content">
-        <div className="bubble-head">
-          <div className="bubble-title-wrap">
-            <ScreenTitle>{title}</ScreenTitle>
-            {children}
-          </div>
-          {onReadAloud && readAloudLabel && (
-            <button type="button" className="listen-accent-btn" onClick={onReadAloud}>
-              <Volume2 size={17} aria-hidden="true" />
-              <span>{readAloudLabel}</span>
-            </button>
-          )}
-        </div>
-        {speaking && <SoundBars className="bubble-bars" />}
+        <ScreenTitle>{title}</ScreenTitle>
+        {children}
       </div>
     </div>
   )
