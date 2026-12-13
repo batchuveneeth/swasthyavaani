@@ -39,6 +39,7 @@ def run_prescription_extraction(
         raise ValueError("consent_store_required")
 
     processed_imgs = [p.processed_png for p in pages]
+    raw_imgs = [p.raw_bytes for p in pages]
 
     effective_local_only = cfg.local_only or (not consent_cloud) or (reader_mode == "local_only")
     readers = reader_overrides or build_readers(
@@ -55,7 +56,8 @@ def run_prescription_extraction(
     if not effective_local_only and preferred_secondary != preferred_primary:
         with ThreadPoolExecutor(max_workers=2) as pool:
             fut_p = pool.submit(
-                run_with_fallback, readers, preferred_primary, processed_imgs, effective_local_only
+                run_with_fallback, readers, preferred_primary, processed_imgs, effective_local_only,
+                raw_pages_png=raw_imgs,
             )
             fut_s = pool.submit(
                 run_with_fallback,
@@ -64,6 +66,7 @@ def run_prescription_extraction(
                 processed_imgs,
                 effective_local_only,
                 {preferred_primary},
+                raw_pages_png=raw_imgs,
             )
             primary_res, prim_metrics, fb1 = fut_p.result()
             secondary_res, sec_metrics, fb2 = fut_s.result()
@@ -78,11 +81,13 @@ def run_prescription_extraction(
                     processed_imgs,
                     effective_local_only,
                     {preferred_primary, primary_res.reader_id},
+                    raw_pages_png=raw_imgs,
                 )
                 sec_metrics = sec_metrics + more_metrics
     else:
         primary_res, prim_metrics, fb1 = run_with_fallback(
-            readers, preferred_primary, processed_imgs, local_only=effective_local_only
+            readers, preferred_primary, processed_imgs, local_only=effective_local_only,
+            raw_pages_png=raw_imgs,
         )
         sec_metrics = []
         fb2 = False
@@ -94,6 +99,7 @@ def run_prescription_extraction(
                 processed_imgs,
                 local_only=effective_local_only,
                 exclude={primary_res.reader_id},
+                raw_pages_png=raw_imgs,
             )
 
     for m in prim_metrics + sec_metrics:

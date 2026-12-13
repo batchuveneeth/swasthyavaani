@@ -44,6 +44,7 @@ def run_with_fallback(
     pages_png: list[bytes],
     local_only: bool,
     exclude: set[str] | None = None,
+    raw_pages_png: list[bytes] | None = None,
 ) -> tuple[ReaderResponse | None, list[dict[str, object]], bool]:
     """Runs preferred reader and falls back automatically on outage/rate-limit/malformed output."""
     tried_metrics: list[dict[str, object]] = []
@@ -62,7 +63,10 @@ def run_with_fallback(
         try:
             if not reader.is_available():
                 raise ReaderUnavailableError(f"{rid} not available")
-            out = reader.read(pages_png)
+            # Vision models are better at reading the actual page than an image
+            # transformed for OCR. Local OCR engines still benefit from enhancement.
+            reader_pages = raw_pages_png if rid == "gemini" and raw_pages_png else pages_png
+            out = reader.read(reader_pages)
             ms = int((time.perf_counter() - t0) * 1000)
             tried_metrics.append({"reader_id": rid, "success": True, "latency_ms": ms, "error_code": None})
             return ReaderResponse(reader_id=rid, output=out, latency_ms=ms), tried_metrics, fallback_triggered
