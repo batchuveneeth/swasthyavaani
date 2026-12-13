@@ -58,6 +58,7 @@ describe('a sentence the browser drops', () => {
     use(s)
     const adapter = new WebSpeechAdapter()
     const result = adapter.speak('నమస్కారం', 'te-IN')
+    await vi.advanceTimersByTimeAsync(10) // the sentence has been handed to the browser
     adapter.cancelSpeech()
     await vi.advanceTimersByTimeAsync(5000)
     await expect(result).resolves.toBe('skipped')

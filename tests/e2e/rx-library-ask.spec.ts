@@ -145,7 +145,7 @@ test('questions: when Gemini is down the user is told to ask the doctor', async 
 })
 
 test('prescription: when sound is blocked the screen says so', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('swasthyavaani.rx_consent.v1', 'test'))
+  await page.addInitScript(() => localStorage.setItem('swasthyavaani.rx_consent.v2', 'test'))
   await page.addInitScript(() => {
     ;(window as Window & { __SV_FAKE_SPEECH__?: unknown }).__SV_FAKE_SPEECH__ = { supported: true, voice: true, blockSpeech: true }
   })

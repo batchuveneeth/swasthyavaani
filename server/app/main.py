@@ -263,7 +263,9 @@ def create_app(
                 "available": [rid for rid, r in readers.items() if r.is_available()],
             },
             "flags": {
-                "server_tts_enabled": cfg.server_tts_enabled,
+                "server_tts_enabled": cfg.server_tts_enabled or cfg.sarvam_active,
+                # True: use the server voice first, the device voice only as a fallback
+                "server_tts_preferred": cfg.sarvam_active,
             },
             "vapid_public_key": cfg.vapid_public_key,
         }
@@ -831,6 +833,18 @@ def create_app(
 
     @app.post("/api/tts/speak")
     def server_tts_speak(payload: TtsSpeakPayload) -> Response:
+        text = payload.text.strip()
+        if cfg.sarvam_active and text:
+            from app.tts.engine import TtsUnavailableError as VoiceError
+            from app.tts.sarvam import synthesize_sarvam
+
+            speaker = cfg.sarvam_speaker_te if payload.lang == "te" else cfg.sarvam_speaker_en
+            try:
+                audio = synthesize_sarvam(text, payload.lang, cfg.sarvam_api_key.strip(), speaker)
+                return Response(content=audio, media_type="audio/mpeg")
+            except VoiceError as exc:
+                if not cfg.server_tts_enabled:
+                    raise HTTPException(status_code=503, detail=str(exc)) from exc
         if not cfg.server_tts_enabled:
             raise HTTPException(
                 status_code=501,

@@ -6,7 +6,7 @@ export async function boot(page: Page, fake: { supported: boolean; voice: boolea
   await page.addInitScript((cfg) => {
     ;(window as Window & { __SV_FAKE_SPEECH__?: unknown }).__SV_FAKE_SPEECH__ = cfg
   }, fake)
-  if (consent) await page.addInitScript(() => localStorage.setItem('swasthyavaani.rx_consent.v1', 'test'))
+  if (consent) await page.addInitScript(() => localStorage.setItem('swasthyavaani.rx_consent.v2', 'test'))
   await page.goto('/')
 }
 

@@ -35,6 +35,8 @@ export interface SpeechAdapter {
   stopRecognition(): void
   /** Never rejects. */
   speak(sentence: string, lang: SpeechLang, options?: SpeakOptions): Promise<SpeakResult>
+  /** Fetches a sentence that will be spoken next, so there is no pause before it. */
+  prepare?(sentence: string, lang: SpeechLang): void
   cancelSpeech(): void
   pauseSpeech?(): void
   resumeSpeech?(): void

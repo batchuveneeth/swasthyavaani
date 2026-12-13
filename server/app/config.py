@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     ollama_model: str = ""
 
     server_tts_enabled: bool = False
+    # Sarvam AI voice: used for all speech when a key is set and LOCAL_ONLY is false.
+    sarvam_api_key: str = ""
+    sarvam_speaker_te: str = "kavitha_te_conversation"
+    sarvam_speaker_en: str = "simran_en_customer"
 
     vapid_public_key: str = ""
     vapid_private_key: str = ""
@@ -45,6 +49,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def sarvam_active(self) -> bool:
+        return bool(self.sarvam_api_key.strip()) and not self.local_only
 
     @property
     def image_dir_path(self) -> Path:

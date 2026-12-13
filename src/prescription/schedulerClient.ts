@@ -246,7 +246,7 @@ export function saveClientSettings(s: ClientSettings): void {
   }
 }
 
-const CONSENT_KEY = 'swasthyavaani.rx_consent.v1'
+const CONSENT_KEY = 'swasthyavaani.rx_consent.v2'
 
 /** The user agreed to keep prescription photos and medicine details in the app. */
 export function loadStoreConsent(): boolean {
