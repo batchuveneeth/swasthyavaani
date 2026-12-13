@@ -31,7 +31,7 @@
   justify-content: space-between;
   height: 34px;
   padding: 4px 24px 0;
-  /* dark on white screens, light on the dark voice screen */
+  /* stays readable on any screen colour */
   color: #d0d0d0;
   mix-blend-mode: difference;
   font-family: var(--font-label);

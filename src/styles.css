@@ -3760,46 +3760,7 @@ html[data-reduced-motion='true'] *::after {
   padding-bottom: 100px;
 }
 
-/* The "tell me" screen: dark and quiet, only the voice matters */
-.app:has(.screen-voice) {
-  --bg: #17100d;
-  --surface: #17100d;
-  --surface-low: #2a1f1a;
-  --surface-container: #33261f;
-  --ink: #ffffff;
-  --ink-soft: #e9dcd2;
-  --ink-muted: #cdbdb1;
-  --line: #4b3a30;
-  --line-strong: #a08c7d;
-  --primary-50: #33261f;
-  color: var(--ink);
-  background: radial-gradient(circle at 80% 30%, #4a2012 0%, transparent 45%), radial-gradient(circle at 15% 70%, #13333a 0%, transparent 45%), #17100d;
-}
-
-.app:has(.screen-voice) .brand-name {
-  color: #f0a94b;
-}
-
-.app:has(.screen-voice) .brand-name em {
-  color: #f0834f;
-}
-
-.app:has(.screen-voice) .demo-link,
-.app:has(.screen-voice) .banner svg {
-  color: #f0a94b;
-}
-
-.app:has(.screen-voice) .bottom-nav-item.active {
-  background: #3d2a1e;
-  color: #ffd9ae;
-}
-
-.screen-voice .screen-title {
-  font-size: 1.8rem;
-  line-height: 1.35;
-  color: #ffffff;
-}
-
+/* The "tell me" screen: same look as the others, with a larger voice wave */
 .screen-voice .wave {
   height: 64px;
   margin: 6px 0;
@@ -3807,24 +3768,6 @@ html[data-reduced-motion='true'] *::after {
 
 .screen-voice .wave i {
   max-width: 5px;
-  background: #ffffff;
-}
-
-.screen-voice .mic-caption {
-  color: #ffffff;
-}
-
-.screen-voice .transcript {
-  border: none;
-  border-left: 3px solid #f0a94b;
-  border-radius: 0;
-  background: transparent;
-  color: #ffffff;
-  font-size: 1.3rem;
-}
-
-.screen-voice .transcript::placeholder {
-  color: #cdbdb1;
 }
 
 .demo-note {
@@ -3847,10 +3790,6 @@ html[data-reduced-motion='true'] *::after {
 
 .mic-giant {
   box-shadow: 0 0 0 8px rgba(240, 169, 75, 0.35);
-}
-
-.screen-voice .reveal-btn {
-  color: #f0a94b;
 }
 
 /* Back, library, questions, consent */
