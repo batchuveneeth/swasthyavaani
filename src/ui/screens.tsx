@@ -3,23 +3,17 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
-  Baby,
   Brain,
   CalendarDays,
   Check,
   CircleHelp,
-  FileText,
-  HeartHandshake,
   HeartPulse,
   MapPin,
   MessageCircleHeart,
   PersonStanding,
   RotateCcw,
-  Stethoscope,
-  TriangleAlert,
   Undo2,
-  User,
-  Volume2,
+  X,
 } from 'lucide-react'
 import { QUESTION_ORDER, type AnswerEvent, type FlowState, type QuestionId } from '../domain/flow'
 import { PAIN_LOCATIONS, SYMPTOM_BY_ID } from '../domain/symptoms'
@@ -36,8 +30,7 @@ import {
   symptomLabel,
   t,
 } from '../i18n/strings'
-import { VaaniIllustration } from './Artwork'
-import { Assistant, BigButton, Call108, IconGrid, MicButton, ScreenTitle, TierHero, Tile, type Tone } from './components'
+import { Assistant, BigButton, Call108, IconGrid, ListenButton, MicButton, ScreenTitle, TierHero, Tile, type Tone } from './components'
 
 // The users are mostly elderly: each screen asks one thing, with large answers and no helper text.
 
@@ -58,7 +51,6 @@ function Prompt({ lang, voice, title }: { lang: Lang; voice: VoiceProps; title: 
     <Assistant
       title={title}
       speaking={voice.speaking}
-      listening={voice.listening}
       onReadAloud={voice.onReadAloud}
       readAloudLabel={t(lang, 'listenNow')}
     />
@@ -78,50 +70,39 @@ export function WelcomeScreen({
 }) {
   return (
     <section className="screen screen-home">
-      <div className="home-art">
-        <VaaniIllustration speaking={voice.speaking} listening={false} />
-      </div>
       <ScreenTitle>{t(lang, 'greeting')}</ScreenTitle>
+      {voice.onReadAloud && (
+        <ListenButton label={t(lang, 'listenNow')} speaking={voice.speaking} onClick={voice.onReadAloud} showLabel />
+      )}
       <button type="button" className="home-action home-action-primary" onClick={onStartCheck} data-testid="start-check">
-        <Stethoscope size={34} aria-hidden="true" />
+        <span className="home-picture" aria-hidden="true">🤒</span>
         <span>{t(lang, 'homeHelp')}</span>
       </button>
       <button type="button" className="home-action" onClick={onPrescription} data-testid="start-rx">
-        <FileText size={34} aria-hidden="true" />
+        <span className="home-picture" aria-hidden="true">💊</span>
         <span>{t(lang, 'homeRx')}</span>
       </button>
-      {voice.onReadAloud && (
-        <BigButton icon={<Volume2 size={20} />} label={t(lang, 'listenNow')} variant="ghost" onClick={voice.onReadAloud} />
-      )}
     </section>
   )
 }
 
-const PATIENT_ICONS: Record<Patient, typeof User> = {
-  self: User,
-  child: Baby,
-  elderly: HeartHandshake,
-  pregnant: HeartPulse,
-}
+const PATIENT_PICTURES: Record<Patient, string> = { self: '🙋', child: '👶', elderly: '👵', pregnant: '🤰' }
 
 export function WhoScreen({ lang, voice, onPatient }: { lang: Lang; voice: VoiceProps; onPatient: (p: Patient) => void }) {
   return (
     <section className="screen">
       <Prompt lang={lang} voice={voice} title={t(lang, 'whoQ')} />
       <div className="tile-grid">
-        {(Object.keys(PATIENT_LABELS) as Patient[]).map((p) => {
-          const IconComp = PATIENT_ICONS[p]
-          return (
-            <Tile
-              key={p}
-              icon={<IconComp size={28} />}
-              tone="primary"
-              label={PATIENT_LABELS[p][lang]}
-              onClick={() => onPatient(p)}
-              testId={`patient-${p}`}
-            />
-          )
-        })}
+        {(Object.keys(PATIENT_LABELS) as Patient[]).map((p) => (
+          <Tile
+            key={p}
+            icon={emoji(PATIENT_PICTURES[p])}
+            tone="primary"
+            label={PATIENT_LABELS[p][lang]}
+            onClick={() => onPatient(p)}
+            testId={`patient-${p}`}
+          />
+        ))}
       </div>
     </section>
   )
@@ -260,8 +241,8 @@ function answerOptions(question: QuestionId, lang: Lang): Option[] {
     case 'breathing':
     case 'chestOrDizzy':
       return [
-        { key: 'yes', icon: <TriangleAlert size={28} />, tone: 'danger', label: YESNO_LABELS.yes[lang], event: { type: 'ANSWER', question, value: 'yes' } },
-        { key: 'no', icon: <Check size={28} strokeWidth={2.5} />, tone: 'good', label: YESNO_LABELS.no[lang], event: { type: 'ANSWER', question, value: 'no' } },
+        { key: 'yes', icon: <Check size={34} strokeWidth={3} />, tone: 'good', label: YESNO_LABELS.yes[lang], event: { type: 'ANSWER', question, value: 'yes' } },
+        { key: 'no', icon: <X size={34} strokeWidth={3} />, tone: 'danger', label: YESNO_LABELS.no[lang], event: { type: 'ANSWER', question, value: 'no' } },
         { key: 'unknown', icon: <CircleHelp size={28} />, tone: 'neutral', label: YESNO_LABELS.unknown[lang], event: { type: 'ANSWER', question, value: 'unknown' } },
       ]
     case 'duration':
