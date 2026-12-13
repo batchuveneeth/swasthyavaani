@@ -21,14 +21,18 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
 
+    # Symptom-triage AI (/api/triage/*). Uses GEMINI_API_KEY by default; independent of LOCAL_ONLY,
+    # which only governs the prescription readers. "off" disables it; "claude" needs ANTHROPIC_API_KEY.
+    triage_ai_provider: str = ""
+    triage_ai_model: str = ""
+    anthropic_api_key: str = ""
+
     primary_reader: str = "paddle"
     secondary_reader: str = "tesseract"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = ""
 
     server_tts_enabled: bool = False
-    intent_llm_enabled: bool = False
-    rephrase_llm_enabled: bool = False
 
     vapid_public_key: str = ""
     vapid_private_key: str = ""

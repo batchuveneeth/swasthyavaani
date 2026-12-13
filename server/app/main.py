@@ -13,7 +13,7 @@ import uuid
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
@@ -35,6 +35,8 @@ from app.readers.schema import ExtractionResult, PageQuality, ReadersUsed
 from app.scheduler.engine import build_reminders_for_prescription, evaluate_missed_and_course
 from app.scheduler.push_worker import send_web_push_payload, start_scheduler
 from app.security.crypto import EncryptedImageStore
+from app.triage_ai.router import build_triage_router
+from app.triage_ai.service import TriageAiService
 from app.vision.preprocessor import ProcessedPage, UploadValidationError, preprocess_page, validate_and_rasterize
 
 
@@ -67,11 +69,6 @@ class ConfirmPrescriptionPayload(BaseModel):
     medicines: list[ConfirmMedicineInput] = Field(min_length=1)
 
 
-class UpdatePrescriptionPayload(BaseModel):
-    doctor: str | None = Field(default=None, max_length=200)
-    clinic: str | None = Field(default=None, max_length=200)
-    date: str | None = Field(default=None, max_length=64)
-    status: str | None = Field(default=None, pattern="^(active|archived)$")
 
 
 class ReminderRespondPayload(BaseModel):
@@ -96,33 +93,17 @@ class TtsSpeakPayload(BaseModel):
     lang: str = Field(default="te", pattern="^(te|en)$")
 
 
-class QaClassifyPayload(BaseModel):
-    question: str = Field(min_length=1, max_length=500)
 
 
-class MealTimesPayload(BaseModel):
-    morning: str = "08:00"
-    afternoon: str = "13:00"
-    night: str = "20:00"
-    before_offset_min: int = Field(default=-30, ge=-120, le=0)
-    after_offset_min: int = Field(default=30, ge=0, le=120)
 
 
-class SettingsPayload(BaseModel):
-    lang: str = Field(default="te", pattern="^(te|en)$")
-    voice_speed: float = Field(default=0.9, ge=0.5, le=1.6)
-    text_size: str = Field(default="normal", pattern="^(normal|large|xlarge)$")
-    high_contrast: bool = False
-    reduced_motion: bool = False
-    meal_times: MealTimesPayload = Field(default_factory=MealTimesPayload)
-    reader_mode: str = Field(default="auto", pattern="^(auto|local_only|gemini|ollama|paddle|tesseract)$")
-    cloud_consent: bool = False
-    missed_window_minutes: int = Field(default=120, ge=15, le=480)
-    refill_lead_days: int = Field(default=3, ge=1, le=14)
-    demo_clock_offset_hours: int = Field(default=0, ge=0, le=720)
 
 
-def create_app(settings: Settings | None = None, reader_overrides: dict[str, Any] | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    reader_overrides: dict[str, Any] | None = None,
+    triage_ai: TriageAiService | None = None,
+) -> FastAPI:
     cfg = settings or get_settings()
     engine, session_factory = create_session_factory(cfg.database_url)
     image_store = EncryptedImageStore(cfg.image_dir_path, cfg.image_encryption_key)
@@ -148,6 +129,7 @@ def create_app(settings: Settings | None = None, reader_overrides: dict[str, Any
     app.state.image_store = image_store
     app.state.catalog = catalog
     app.state.reader_overrides = reader_overrides
+    app.include_router(build_triage_router(cfg, triage_ai))
 
     app.add_middleware(
         CORSMiddleware,
@@ -256,8 +238,6 @@ def create_app(settings: Settings | None = None, reader_overrides: dict[str, Any
             },
             "flags": {
                 "server_tts_enabled": cfg.server_tts_enabled,
-                "intent_llm_enabled": cfg.intent_llm_enabled,
-                "rephrase_llm_enabled": cfg.rephrase_llm_enabled,
             },
             "vapid_public_key": cfg.vapid_public_key,
         }
@@ -591,7 +571,9 @@ def create_app(settings: Settings | None = None, reader_overrides: dict[str, Any
                             "name": m.name,
                             "strength": m.strength,
                             "form": m.form,
+                            "dose": m.dose,
                             "frequency": m.frequency_raw,
+                            "parsed_schedule": json.loads(m.parsed_schedule_json or "{}"),
                             "food_timing": m.food_timing,
                             "duration_days": m.duration_days,
                             "confirmed": m.confirmed,
@@ -632,42 +614,6 @@ def create_app(settings: Settings | None = None, reader_overrides: dict[str, Any
                 for m in meds
             ],
         }
-
-    @app.patch("/api/prescriptions/{rx_id}")
-    def update_prescription(
-        rx_id: str,
-        payload: UpdatePrescriptionPayload,
-        db: Session = Depends(get_db),
-    ) -> dict[str, Any]:
-        rx_row = db.get(Prescription, rx_id)
-        if rx_row is None:
-            raise HTTPException(status_code=404, detail="Prescription not found.")
-        if payload.doctor is not None:
-            rx_row.doctor = payload.doctor
-            rx_row.title = payload.doctor
-        if payload.clinic is not None:
-            rx_row.clinic = payload.clinic
-        if payload.date is not None:
-            rx_row.prescribed_date = payload.date
-        if payload.status is not None:
-            rx_row.status = payload.status
-        db.commit()
-        return {"id": rx_row.id, "status": rx_row.status, "doctor": rx_row.doctor}
-
-    @app.delete("/api/prescriptions/{rx_id}")
-    def delete_prescription(rx_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
-        rx_row = db.get(Prescription, rx_id)
-        if rx_row is None:
-            raise HTTPException(status_code=404, detail="Prescription not found.")
-        pages = db.scalars(select(PrescriptionPage).where(PrescriptionPage.prescription_id == rx_id)).all()
-        for p in pages:
-            for path_str in (p.encrypted_image_path, p.encrypted_thumb_path):
-                if path_str:
-                    Path(path_str).unlink(missing_ok=True)
-        db.execute(delete(Reminder).where(Reminder.prescription_id == rx_id))
-        db.delete(rx_row)
-        db.commit()
-        return {"deleted": True, "id": rx_id}
 
     @app.get("/api/reminders")
     def get_reminders(db: Session = Depends(get_db)) -> dict[str, Any]:
@@ -830,117 +776,6 @@ def create_app(settings: Settings | None = None, reader_overrides: dict[str, Any
         except TtsUnavailableError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         return Response(content=audio_bytes, media_type=media_type)
-
-    @app.post("/api/qa/classify-intent")
-    def qa_classify_intent(payload: QaClassifyPayload) -> dict[str, str]:
-        if not cfg.intent_llm_enabled or cfg.local_only:
-            raise HTTPException(
-                status_code=501,
-                detail="Optional LLM intent classifier is disabled; deterministic rule/dialect detection is active.",
-            )
-        # Restricted strictly to the QaIntent enum; never generates answer text
-        _ = payload
-        raise HTTPException(status_code=503, detail="Intent classifier runtime not configured.")
-
-    @app.get("/api/admin/metrics")
-    def admin_metrics(db: Session = Depends(get_db)) -> dict[str, Any]:
-        rows = db.execute(
-            select(
-                ReaderMetric.reader_id,
-                func.count(ReaderMetric.id),
-                func.avg(ReaderMetric.latency_ms),
-                func.sum(ReaderMetric.success.cast(func.count().type)),
-            ).group_by(ReaderMetric.reader_id)
-        ).all()
-        summary = []
-        for reader_id, total, avg_ms, ok_count in rows:
-            tot = int(total or 0)
-            okc = int(ok_count or 0)
-            summary.append(
-                {
-                    "reader_id": reader_id,
-                    "calls": tot,
-                    "success_count": okc,
-                    "failure_count": max(0, tot - okc),
-                    "avg_latency_ms": round(float(avg_ms or 0.0), 1),
-                }
-            )
-        return {"readers": summary}
-
-    @app.get("/api/settings", response_model=SettingsPayload)
-    def get_user_settings(db: Session = Depends(get_db)) -> SettingsPayload:
-        row = ensure_settings_row(db)
-        meal_times = MealTimesPayload.model_validate(json.loads(row.meal_times_json))
-        return SettingsPayload(
-            lang=row.lang,
-            voice_speed=row.voice_speed,
-            text_size=row.text_size,
-            high_contrast=row.high_contrast,
-            reduced_motion=row.reduced_motion,
-            meal_times=meal_times,
-            reader_mode=row.reader_mode,
-            cloud_consent=row.cloud_consent,
-            missed_window_minutes=row.missed_window_minutes,
-            refill_lead_days=row.refill_lead_days,
-            demo_clock_offset_hours=row.demo_clock_offset_hours,
-        )
-
-    @app.put("/api/settings", response_model=SettingsPayload)
-    def put_user_settings(payload: SettingsPayload, db: Session = Depends(get_db)) -> SettingsPayload:
-        row = ensure_settings_row(db)
-        row.lang = payload.lang
-        row.voice_speed = payload.voice_speed
-        row.text_size = payload.text_size
-        row.high_contrast = payload.high_contrast
-        row.reduced_motion = payload.reduced_motion
-        row.meal_times_json = payload.meal_times.model_dump_json()
-        row.reader_mode = payload.reader_mode
-        row.cloud_consent = payload.cloud_consent if not cfg.local_only else False
-        row.missed_window_minutes = payload.missed_window_minutes
-        row.refill_lead_days = payload.refill_lead_days
-        row.demo_clock_offset_hours = payload.demo_clock_offset_hours
-        db.commit()
-        return get_user_settings(db)
-
-    @app.get("/api/privacy/export")
-    def export_privacy_data(db: Session = Depends(get_db)) -> dict[str, Any]:
-        prescriptions = db.scalars(select(Prescription)).all()
-        medicines = db.scalars(select(Medicine)).all()
-        reminders = db.scalars(select(Reminder)).all()
-        return {
-            "prescriptions": [
-                {
-                    "id": p.id,
-                    "title": p.title,
-                    "doctor": p.doctor,
-                    "clinic": p.clinic,
-                    "prescribed_date": p.prescribed_date,
-                    "status": p.status,
-                }
-                for p in prescriptions
-            ],
-            "medicines": [
-                {
-                    "id": m.id,
-                    "prescription_id": m.prescription_id,
-                    "name": m.name,
-                    "strength": m.strength,
-                    "form": m.form,
-                    "frequency_raw": m.frequency_raw,
-                    "confirmed": m.confirmed,
-                }
-                for m in medicines
-            ],
-            "reminders": [
-                {
-                    "id": r.id,
-                    "medicine_id": r.medicine_id,
-                    "local_time_hhmm": r.local_time_hhmm,
-                    "status": r.status,
-                }
-                for r in reminders
-            ],
-        }
 
     @app.delete("/api/privacy/all")
     def delete_all_privacy_data(db: Session = Depends(get_db)) -> dict[str, Any]:

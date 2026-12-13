@@ -9,13 +9,13 @@
 |  Output Parity (Large readable text + "Read aloud" button on all cards)    |
 |                                                                            |
 |  +----------------------------------+   +--------------------------------+ |
-|  | Module A: Triage (Deterministic) |   | Module B: Prescription & Care  | |
+|  | Module A: Triage (AI + rules)    |   | Module B: Prescription & Care  | |
 |  | - src/domain/ (pure rules)       |   | - Capture (Camera + Multi-PDF) | |
-|  | - Zero LLM, never names meds     |   | - Side-by-Side Crop Review     | |
+|  | - AI via /api/triage, guarded    |   | - Side-by-Side Crop Review     | |
 |  | - "ఇది రోగ నిర్ధారణ కాదు"       |   | - Reviewed Telugu Read-Aloud   | |
-|  | - SIMULATED rules & PHCs         |   | - Grounded Q&A + Refusals      | |
+|  | - SIMULATED rules (floor)        |   | - Read aloud in Telugu         | |
 |  +----------------------------------+   | - Meal-time Schedule & Push    | |
-|                                         | - Library, Export, Full Wipe   | |
+|                                         | - Reminders                    | |
 |                                         +---------------+----------------+ |
 +---------------------------------------------------------|------------------+
                                                           | Same-origin /api/*

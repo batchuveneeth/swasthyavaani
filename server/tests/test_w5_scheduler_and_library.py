@@ -185,11 +185,7 @@ def test_grouped_reminders_restart_persistence_timeskip_and_library(tmp_path: Pa
         assert skip.json()["course_complete"] is True
         assert len(skip.json()["refill_prompts"]) >= 1
 
-        # Archive & Delete
-        arch = client2.patch(f"/api/prescriptions/{rx_id}", json={"status": "archived"})
-        assert arch.status_code == 200
-        assert arch.json()["status"] == "archived"
-
-        deleted = client2.delete(f"/api/prescriptions/{rx_id}")
-        assert deleted.status_code == 200
-        assert client2.get("/api/prescriptions").json()["prescriptions"] == []
+        # The confirmed prescription is listed (used to restore reminders after a reload)
+        assert [p["id"] for p in client2.get("/api/prescriptions").json()["prescriptions"]] == [rx_id]
+        saved = client2.get("/api/prescriptions").json()["prescriptions"][0]["medicines"][0]
+        assert saved["dose"] and "kind" in saved["parsed_schedule"]

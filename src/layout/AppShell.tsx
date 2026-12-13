@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { DemoId } from '../domain/types'
 import { AiProviderContext, useAiStatusCheck } from '../app/AiContext'
-import { DemoProvider } from '../app/DemoContext'
 import { useLang } from '../app/LangContext'
 import { usePrefs } from '../app/PrefsContext'
 import { BottomNav, DemoPanel, Header, ToastBanner } from '../ui/components'
@@ -35,21 +34,15 @@ export function AppShell() {
       <div className="app-body" inert={demoOpen}>
         <Header
           lang={lang}
-          step="welcome"
-          hideStepper
           workspace={workspace}
           onSelectWorkspace={onWorkspace}
-          aiStatus={workspace === 'symptoms' ? ai.status : 'checking'}
-          aiProvider={ai.provider}
           onToggleLang={toggleLang}
           onOpenDemo={() => setDemoOpen(true)}
         />
         <main className={`main ${workspace === 'symptoms' ? 'main-symptoms' : 'main-rx'}`}>
-          <DemoProvider openDemo={() => setDemoOpen(true)}>
-            <AiProviderContext value={ai}>
-              <Outlet />
-            </AiProviderContext>
-          </DemoProvider>
+          <AiProviderContext value={ai}>
+            <Outlet />
+          </AiProviderContext>
         </main>
       </div>
       <ToastBanner toast={toast} onDismiss={dismissToast} />

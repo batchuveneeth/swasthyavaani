@@ -1,22 +1,50 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { serviceFromEnv } from '../ai-server/config'
 import { mergeUnderstanding } from '../src/ai/merge'
 import type { AiUnderstanding } from '../src/ai/types'
+import { parseUnderstanding } from '../src/ai/validate'
 import { parseTranscript } from '../src/domain/parser'
 import { CASES } from '../src/eval/cases'
 import { formatReport, scoreCase, summarise, type CaseScore } from '../src/eval/score'
 
 /*
  * Understanding eval: rules alone vs AI + rules, on the synthetic Telugu test set.
- *   npm run eval            (AI runs when ANTHROPIC_API_KEY is set, or SWASTHYA_AI=on after `ant auth login`)
+ *   npm run eval   (start the backend first; the AI part runs when its triage AI is on)
+ *   EVAL_API=http://host:8000 npm run eval   to use another backend
  * Writes eval/results/latest.md and a dated JSON file. Each AI run makes one model call per sentence.
  * Run from the project root (npm scripts do).
  */
 
 const outDir = join(process.cwd(), 'eval', 'results')
-// Low concurrency: the Gemini free tier has tight per-minute limits.
-const CONCURRENCY = 2
+const API = process.env.EVAL_API ?? 'http://127.0.0.1:8000'
+// One request at a time, paced under the backend's 30/min limit and the Gemini free-tier limits.
+const CONCURRENCY = 1
+const PACE_MS = 2500
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+async function aiStatus(): Promise<{ on: boolean; model: string | null; reason: string }> {
+  try {
+    const res = await fetch(`${API}/api/triage/status`)
+    const body = (await res.json()) as { enabled?: boolean; provider?: string; model?: string }
+    return body.enabled ? { on: true, model: `${body.provider}/${body.model}`, reason: '' } : { on: false, model: null, reason: 'triage AI is off in the backend' }
+  } catch {
+    return { on: false, model: null, reason: `backend not reachable at ${API}` }
+  }
+}
+
+async function understand(transcript: string, patient: string | null): Promise<AiUnderstanding | null> {
+  try {
+    const res = await fetch(`${API}/api/triage/understand`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript, patient }),
+    })
+    return res.ok ? parseUnderstanding(await res.json()) : null
+  } catch {
+    return null
+  }
+}
 
 async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length)
@@ -32,20 +60,21 @@ async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T) 
 }
 
 async function main(): Promise<void> {
-  const { service, reason } = serviceFromEnv(process.env)
-  const model = service ? `${service.provider}/${service.model}` : null
+  const status = await aiStatus()
+  const service = status.on
+  const { model, reason } = status
   console.log(service ? `Running ${CASES.length} sentences: rules only, then AI + rules (${model})…` : `AI off (${reason}): running rules only on ${CASES.length} sentences.`)
 
   let aiFailures = 0
   const aiResults: (AiUnderstanding | null)[] = service
     ? await mapLimit(CASES, CONCURRENCY, async (c) => {
-        const res = await service.understand({ transcript: c.text, patient: c.patient })
-        if (!res.ok) {
+        const res = await understand(c.text, c.patient)
+        await sleep(PACE_MS)
+        if (!res) {
           aiFailures += 1
-          console.warn(`  ${c.id}: AI failed (${res.error}); scored with rules only`)
-          return null
+          console.warn(`  ${c.id}: AI failed; scored with rules only`)
         }
-        return res.value
+        return res
       })
     : CASES.map(() => null)
 

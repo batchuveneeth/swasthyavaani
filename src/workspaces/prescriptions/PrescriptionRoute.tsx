@@ -1,23 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLang } from '../../app/LangContext'
-import { usePrefs } from '../../app/PrefsContext'
-import {
-  loadClientSettings,
-  type ClientSettings,
-} from '../../prescription/schedulerClient'
+import { loadClientSettings } from '../../prescription/schedulerClient'
 import { PrescriptionWorkspace } from '../../ui/PrescriptionWorkspace'
 import { VoiceController, createSpeechAdapter, type SpeechLang } from '../../speech'
 import type { SpeakOptions } from '../../speech/types'
-import { pullSettingsFromBackend, pushSettingsToBackend } from './settingsSync'
 
 export function PrescriptionRoute() {
-  const { lang, toggleLang } = useLang()
-  const { setTextSize, setHighContrast, setReducedMotion } = usePrefs()
+  const { lang } = useLang()
   const location = useLocation()
   const initialDemo = Boolean((location.state as { loadSample?: boolean } | null)?.loadSample)
 
-  const [settings, setSettings] = useState<ClientSettings>(() => loadClientSettings())
+  // Meal times and voice speed: the built-in defaults (the Settings screen was removed).
+  const [settings] = useState(() => loadClientSettings())
   const [controller] = useState(() => new VoiceController(createSpeechAdapter()))
   const [voiceAvailable, setVoiceAvailable] = useState<boolean | null>(null)
   const [speaking, setSpeaking] = useState(false)
@@ -25,20 +20,6 @@ export function PrescriptionRoute() {
   const listenSeq = useRef(0)
 
   const speechLang: SpeechLang = lang === 'te' ? 'te-IN' : 'en-IN'
-
-  useEffect(() => {
-    let alive = true
-    void pullSettingsFromBackend().then((remote) => {
-      if (!alive || !remote) return
-      setSettings(remote)
-      setTextSize(remote.text_size === 'normal' ? 'standard' : remote.text_size)
-      setHighContrast(remote.high_contrast)
-      setReducedMotion(remote.reduced_motion)
-    })
-    return () => {
-      alive = false
-    }
-  }, [setTextSize, setHighContrast, setReducedMotion])
 
   useEffect(() => {
     let alive = true
@@ -69,15 +50,11 @@ export function PrescriptionRoute() {
     [controller, speechLang, voiceAvailable],
   )
 
-  const onPause = useCallback(() => {
+  const onStop = useCallback(() => {
     speakSeq.current++
     controller.cancelSpeech()
     setSpeaking(false)
   }, [controller])
-
-  const onResume = useCallback(() => {
-    // Resume is handled by re-invoking read-aloud from child components.
-  }, [])
 
   const onListenOnce = useCallback(async (): Promise<string | null> => {
     if (!controller.recognitionSupported) return null
@@ -88,37 +65,20 @@ export function PrescriptionRoute() {
     return null
   }, [controller, speechLang])
 
-  const onUpdateSettings = useCallback(
-    (next: ClientSettings) => {
-      setSettings(next)
-      setTextSize(next.text_size === 'normal' ? 'standard' : next.text_size)
-      setHighContrast(next.high_contrast)
-      setReducedMotion(next.reduced_motion)
-      void pushSettingsToBackend(next, lang)
-    },
-    [lang, setTextSize, setHighContrast, setReducedMotion],
-  )
-
-  const onDeleteEverything = useCallback(() => {
-    void fetch('/api/privacy/all', { method: 'DELETE' }).catch(() => undefined)
-  }, [])
-
   const canReadAloud = voiceAvailable === true
 
   return (
     <PrescriptionWorkspace
+      // Starting the sample from the Demo panel while already on this page begins a fresh run
+      key={initialDemo ? location.key : 'live'}
       lang={lang}
       settings={settings}
       initialDemo={initialDemo}
-      onUpdateSettings={onUpdateSettings}
-      onToggleLang={toggleLang}
-      onDeleteEverything={onDeleteEverything}
       canReadAloud={canReadAloud}
       voiceAvailable={voiceAvailable === true}
       speaking={speaking}
       onSpeakSentences={onSpeakSentences}
-      onPause={onPause}
-      onResume={onResume}
+      onStop={onStop}
       onListenOnce={onListenOnce}
     />
   )

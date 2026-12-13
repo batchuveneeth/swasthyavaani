@@ -6,6 +6,106 @@
     "version": "0.2.0"
   },
   "paths": {
+    "/api/triage/status": {
+      "get": {
+        "summary": "Status",
+        "operationId": "status_api_triage_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Status Api Triage Status Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/triage/understand": {
+      "post": {
+        "summary": "Understand",
+        "operationId": "understand_api_triage_understand_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnderstandIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Understand Api Triage Understand Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/triage/assess": {
+      "post": {
+        "summary": "Assess",
+        "operationId": "assess_api_triage_assess_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Assess Api Triage Assess Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "Health",
@@ -294,94 +394,6 @@
             }
           }
         }
-      },
-      "patch": {
-        "summary": "Update Prescription",
-        "operationId": "update_prescription_api_prescriptions__rx_id__patch",
-        "parameters": [
-          {
-            "name": "rx_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Rx Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePrescriptionPayload"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Update Prescription Api Prescriptions  Rx Id  Patch"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete Prescription",
-        "operationId": "delete_prescription_api_prescriptions__rx_id__delete",
-        "parameters": [
-          {
-            "name": "rx_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Rx Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Delete Prescription Api Prescriptions  Rx Id  Delete"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/api/reminders": {
@@ -630,142 +642,6 @@
         }
       }
     },
-    "/api/qa/classify-intent": {
-      "post": {
-        "summary": "Qa Classify Intent",
-        "operationId": "qa_classify_intent_api_qa_classify_intent_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QaClassifyPayload"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Qa Classify Intent Api Qa Classify Intent Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/metrics": {
-      "get": {
-        "summary": "Admin Metrics",
-        "operationId": "admin_metrics_api_admin_metrics_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Admin Metrics Api Admin Metrics Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/settings": {
-      "get": {
-        "summary": "Get User Settings",
-        "operationId": "get_user_settings_api_settings_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SettingsPayload"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "summary": "Put User Settings",
-        "operationId": "put_user_settings_api_settings_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SettingsPayload"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SettingsPayload"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/privacy/export": {
-      "get": {
-        "summary": "Export Privacy Data",
-        "operationId": "export_privacy_data_api_privacy_export_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Export Privacy Data Api Privacy Export Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/privacy/all": {
       "delete": {
         "summary": "Delete All Privacy Data",
@@ -789,6 +665,139 @@
   },
   "components": {
     "schemas": {
+      "Answers": {
+        "properties": {
+          "breathing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breathing"
+          },
+          "chestOrDizzy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chestordizzy"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "today",
+                  "days2to3",
+                  "over3",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "mild",
+                  "moderate",
+                  "severe",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          }
+        },
+        "type": "object",
+        "title": "Answers"
+      },
+      "AssessIn": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Transcript",
+            "default": ""
+          },
+          "patient": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "self",
+                  "child",
+                  "elderly",
+                  "pregnant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient"
+          },
+          "symptoms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Symptoms"
+          },
+          "answers": {
+            "$ref": "#/components/schemas/Answers"
+          },
+          "rules_tier": {
+            "type": "string",
+            "enum": [
+              "emergency",
+              "urgent",
+              "nonurgent"
+            ],
+            "title": "Rules Tier"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "te",
+              "en"
+            ],
+            "title": "Lang",
+            "default": "te"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules_tier"
+        ],
+        "title": "AssessIn"
+      },
       "Body_extract_prescription_api_prescriptions_extract_post": {
         "properties": {
           "files": {
@@ -1373,41 +1382,6 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "MealTimesPayload": {
-        "properties": {
-          "morning": {
-            "type": "string",
-            "title": "Morning",
-            "default": "08:00"
-          },
-          "afternoon": {
-            "type": "string",
-            "title": "Afternoon",
-            "default": "13:00"
-          },
-          "night": {
-            "type": "string",
-            "title": "Night",
-            "default": "20:00"
-          },
-          "before_offset_min": {
-            "type": "integer",
-            "maximum": 0.0,
-            "minimum": -120.0,
-            "title": "Before Offset Min",
-            "default": -30
-          },
-          "after_offset_min": {
-            "type": "integer",
-            "maximum": 120.0,
-            "minimum": 0.0,
-            "title": "After Offset Min",
-            "default": 30
-          }
-        },
-        "type": "object",
-        "title": "MealTimesPayload"
-      },
       "PageQuality": {
         "properties": {
           "page_index": {
@@ -1471,21 +1445,6 @@
           "keys"
         ],
         "title": "PushSubscriptionPayload"
-      },
-      "QaClassifyPayload": {
-        "properties": {
-          "question": {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Question"
-          }
-        },
-        "type": "object",
-        "required": [
-          "question"
-        ],
-        "title": "QaClassifyPayload"
       },
       "ReadersUsed": {
         "properties": {
@@ -1554,76 +1513,6 @@
         ],
         "title": "ReminderRespondPayload"
       },
-      "SettingsPayload": {
-        "properties": {
-          "lang": {
-            "type": "string",
-            "pattern": "^(te|en)$",
-            "title": "Lang",
-            "default": "te"
-          },
-          "voice_speed": {
-            "type": "number",
-            "maximum": 1.6,
-            "minimum": 0.5,
-            "title": "Voice Speed",
-            "default": 0.9
-          },
-          "text_size": {
-            "type": "string",
-            "pattern": "^(normal|large|xlarge)$",
-            "title": "Text Size",
-            "default": "normal"
-          },
-          "high_contrast": {
-            "type": "boolean",
-            "title": "High Contrast",
-            "default": false
-          },
-          "reduced_motion": {
-            "type": "boolean",
-            "title": "Reduced Motion",
-            "default": false
-          },
-          "meal_times": {
-            "$ref": "#/components/schemas/MealTimesPayload"
-          },
-          "reader_mode": {
-            "type": "string",
-            "pattern": "^(auto|local_only|gemini|ollama|paddle|tesseract)$",
-            "title": "Reader Mode",
-            "default": "auto"
-          },
-          "cloud_consent": {
-            "type": "boolean",
-            "title": "Cloud Consent",
-            "default": false
-          },
-          "missed_window_minutes": {
-            "type": "integer",
-            "maximum": 480.0,
-            "minimum": 15.0,
-            "title": "Missed Window Minutes",
-            "default": 120
-          },
-          "refill_lead_days": {
-            "type": "integer",
-            "maximum": 14.0,
-            "minimum": 1.0,
-            "title": "Refill Lead Days",
-            "default": 3
-          },
-          "demo_clock_offset_hours": {
-            "type": "integer",
-            "maximum": 720.0,
-            "minimum": 0.0,
-            "title": "Demo Clock Offset Hours",
-            "default": 0
-          }
-        },
-        "type": "object",
-        "title": "SettingsPayload"
-      },
       "TimeSkipPayload": {
         "properties": {
           "hours": {
@@ -1660,59 +1549,37 @@
         ],
         "title": "TtsSpeakPayload"
       },
-      "UpdatePrescriptionPayload": {
+      "UnderstandIn": {
         "properties": {
-          "doctor": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Doctor"
+          "transcript": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Transcript"
           },
-          "clinic": {
+          "patient": {
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 200
+                "enum": [
+                  "self",
+                  "child",
+                  "elderly",
+                  "pregnant"
+                ]
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Clinic"
-          },
-          "date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Date"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^(active|archived)$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
+            "title": "Patient"
           }
         },
         "type": "object",
-        "title": "UpdatePrescriptionPayload"
+        "required": [
+          "transcript"
+        ],
+        "title": "UnderstandIn"
       },
       "ValidationError": {
         "properties": {

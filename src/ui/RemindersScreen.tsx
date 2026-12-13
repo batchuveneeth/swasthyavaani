@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Bell, BellOff, Check, Clock, FastForward, Mic, Send, SkipForward, TriangleAlert, Volume2 } from 'lucide-react'
+import { Bell, BellOff, Check, Clock, FastForward, Mic, SkipForward, TriangleAlert, Volume2 } from 'lucide-react'
 import type { Lang } from '../domain/types'
-import { t } from '../i18n/strings'
+import { NOTICES, t } from '../i18n/strings'
 import {
   applyDemoTimeSkip,
   buildLocalReminderGroups,
@@ -22,7 +22,7 @@ export function RemindersScreen({
   onListenOnce,
 }: {
   lang: Lang
-  rx: ConfirmedPrescription | null
+  rx: ConfirmedPrescription
   settings: ClientSettings
   canReadAloud: boolean
   voiceAvailable: boolean
@@ -30,19 +30,16 @@ export function RemindersScreen({
   onListenOnce?: () => Promise<string | null>
 }) {
   const initial = useMemo(() => {
-    if (!rx) return { groups: [] as LocalReminderGroup[], sos: [] }
     return buildLocalReminderGroups(rx, settings.meal_times)
   }, [rx, settings.meal_times])
 
   const [groups, setGroups] = useState<LocalReminderGroup[]>(initial.groups)
   const [skipHours, setSkipHours] = useState(0)
   const [pushState, setPushState] = useState<'idle' | 'enabled' | 'fallback'>('idle')
-  const [liveActive, setLiveActive] = useState(false)
-  const [cmdText, setCmdText] = useState('')
+  const [voiceMissed, setVoiceMissed] = useState(false)
   const [sosLoggedCount, setSosLoggedCount] = useState(0)
 
   const summary = useMemo(() => {
-    if (!rx) return null
     return computeLocalSummary(groups, rx, skipHours, settings.refill_lead_days)
   }, [groups, rx, skipHours, settings.refill_lead_days])
 
@@ -89,7 +86,8 @@ export function RemindersScreen({
     }
   }
 
-  const respondGroup = async (groupKey: string, action: 'taken' | 'snooze' | 'skip', source: 'voice' | 'text' | 'tap') => {
+  const respondGroup = async (groupKey: string, action: 'taken' | 'snooze' | 'skip', source: 'voice' | 'tap') => {
+    setVoiceMissed(false)
     setGroups((prev) =>
       prev.map((g) =>
         g.group_key === groupKey
@@ -97,9 +95,7 @@ export function RemindersScreen({
           : g,
       ),
     )
-    setLiveActive(false)
-    setCmdText('')
-    if (rx && !rx.is_demo) {
+    if (!rx.is_demo) {
       await fetch(`/api/reminders/${encodeURIComponent(groupKey)}/respond`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -110,7 +106,6 @@ export function RemindersScreen({
 
   const triggerLiveReminder = () => {
     if (!activeGroup) return
-    setLiveActive(true)
     const names = activeGroup.medicines.map((m) => m.name).join(', ')
     const spoken =
       lang === 'te'
@@ -126,23 +121,19 @@ export function RemindersScreen({
     if (canReadAloud) onReadAloud(spoken)
   }
 
-  const handleReminderCommand = (raw: string, source: 'voice' | 'text') => {
-    if (!activeGroup) return
-    const action = interpretReminderAnswer(raw)
-    if (action) void respondGroup(activeGroup.group_key, action, source)
-  }
-
   const handleVoiceReminder = async () => {
-    if (!onListenOnce) return
+    if (!onListenOnce || !activeGroup) return
     const spoken = await onListenOnce()
-    if (spoken) handleReminderCommand(spoken, 'voice')
+    const action = spoken ? interpretReminderAnswer(spoken) : null
+    if (action) void respondGroup(activeGroup.group_key, action, 'voice')
+    else setVoiceMissed(true)
   }
 
   const doTimeSkip = async (hours: number) => {
     const nextHours = skipHours + hours
     setSkipHours(nextHours)
     setGroups((prev) => applyDemoTimeSkip(prev, nextHours))
-    if (rx && !rx.is_demo) {
+    if (!rx.is_demo) {
       await fetch('/api/demo/time-skip', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -154,94 +145,39 @@ export function RemindersScreen({
     }
   }
 
-  if (!rx) {
-    return (
-      <section className="card" data-testid="reminders-empty">
-        <p>{t(lang, 'remNeedConfirm')}</p>
-      </section>
-    )
-  }
-
-  const activeNames = activeGroup ? activeGroup.medicines.map((m) => m.name).join(', ') : ''
+  const statusLabel = (g: LocalReminderGroup) =>
+    t(lang, ({ pending: 'remPending', snoozed: 'remLater', taken: 'remTaken', skipped: 'remSkipped', missed: 'remMissed' } as const)[g.status])
+  const dayLabel = (g: LocalReminderGroup) => `${t(lang, 'remDay')} ${g.day_index + 1} · ${g.local_time_hhmm}`
+  const names = (g: LocalReminderGroup) => g.medicines.map((m) => m.name).join(', ')
+  // Start the list at the next dose, so an old schedule never hides what is due.
+  const from = activeGroup ? groups.indexOf(activeGroup) : Math.max(0, groups.length - 4)
 
   return (
     <section className="screen" data-testid="reminders-screen">
-      <div className="card">
-        <div className="rx-card-head">
-          <h2 className="screen-title">{t(lang, 'remTitle')}</h2>
+      <h2 className="screen-title">{t(lang, 'remTitle')}</h2>
+
+      {activeGroup && (
+        <div className="card live-reminder-card" data-testid="live-reminder-card">
+          <p className="small">{dayLabel(activeGroup)}</p>
+          <h3 className="card-title">
+            {names(activeGroup)} — {t(lang, 'remAsk')}
+          </h3>
           <button
             type="button"
-            className="pill-btn"
-            onClick={() => onReadAloud(`${t(lang, 'remTitle')}. ${t(lang, 'remPushExplain')}`)}
-            disabled={!canReadAloud}
+            className="big-btn primary"
+            onClick={() => void respondGroup(activeGroup.group_key, 'taken', 'tap')}
+            data-testid="rem-taken-btn"
           >
-            <Volume2 size={15} aria-hidden="true" /> {t(lang, 'readAloud')}
+            <Check size={22} aria-hidden="true" /> {t(lang, 'remTaken')}
           </button>
-        </div>
-        <p className="small">{t(lang, 'remPushExplain')}</p>
-        <p className="small">{t(lang, 'remPushHonesty')}</p>
-        <div className="btn-row">
-          <button type="button" className="big-btn primary" onClick={() => void enablePush()} data-testid="enable-reminders-btn">
-            <Bell size={18} aria-hidden="true" />
-            <span>{t(lang, 'remEnableBtn')}</span>
-          </button>
-          {activeGroup && (
-            <button type="button" className="big-btn secondary" onClick={triggerLiveReminder} data-testid="trigger-live-reminder">
-              <Clock size={18} aria-hidden="true" />
-              <span>{t(lang, 'remFireDemo')}</span>
-            </button>
-          )}
-        </div>
-        {pushState === 'enabled' && (
-          <p className="small" data-testid="push-enabled-badge">
-            <Bell size={14} aria-hidden="true" /> {t(lang, 'remPushEnabled')}
-          </p>
-        )}
-        {pushState === 'fallback' && (
-          <div className="notice notice-info" data-testid="push-fallback-banner">
-            <BellOff size={16} aria-hidden="true" />
-            <span>{t(lang, 'remInTabFallback')}</span>
-          </div>
-        )}
-      </div>
-
-      {liveActive && activeGroup && (
-        <div className="card live-reminder-card" data-testid="live-reminder-card">
-          <div className="rx-card-head">
-            <h3 className="card-title">
-              {lang === 'te' ? `ఇప్పుడు ${activeNames} వేసుకునే సమయం. వేసుకున్నారా?` : `Time for ${activeNames}. Did you take it?`}
-            </h3>
-            <button
-              type="button"
-              className="pill-btn"
-              onClick={() =>
-                onReadAloud(
-                  lang === 'te'
-                    ? `ఇప్పుడు ${activeNames} వేసుకునే సమయం. వేసుకున్నారా?`
-                    : `Time for ${activeNames}. Did you take it?`,
-                )
-              }
-              disabled={!canReadAloud}
-            >
-              <Volume2 size={15} aria-hidden="true" /> {t(lang, 'readAloud')}
-            </button>
-          </div>
           <div className="btn-row">
-            <button
-              type="button"
-              className="big-btn primary"
-              onClick={() => void respondGroup(activeGroup.group_key, 'taken', 'tap')}
-              data-testid="rem-taken-btn"
-            >
-              <Check size={18} aria-hidden="true" /> {t(lang, 'remTaken')}
-            </button>
             <button
               type="button"
               className="big-btn secondary"
               onClick={() => void respondGroup(activeGroup.group_key, 'snooze', 'tap')}
               data-testid="rem-snooze-btn"
             >
-              <Clock size={18} aria-hidden="true" /> {t(lang, 'remSnooze')}
+              <Clock size={18} aria-hidden="true" /> {t(lang, 'remLater')}
             </button>
             <button
               type="button"
@@ -252,73 +188,55 @@ export function RemindersScreen({
               <SkipForward size={18} aria-hidden="true" /> {t(lang, 'remSkip')}
             </button>
           </div>
-          <form
-            className="step-text-bar"
-            onSubmit={(e) => {
-              e.preventDefault()
-              handleReminderCommand(cmdText, 'text')
-            }}
-          >
-            <input
-              type="text"
-              className="step-text-input"
-              value={cmdText}
-              onChange={(e) => setCmdText(e.target.value)}
-              placeholder={t(lang, 'remAnswerPlaceholder')}
-              data-testid="rem-text-input"
-            />
-            <button type="submit" className="pill-btn pill-primary" data-testid="rem-text-submit">
-              <Send size={14} aria-hidden="true" />
+          {voiceAvailable && onListenOnce && (
+            <button type="button" className="big-btn ghost" onClick={() => void handleVoiceReminder()} data-testid="rem-voice-btn">
+              <Mic size={20} aria-hidden="true" /> {t(lang, 'micSpeak')}
             </button>
-            {voiceAvailable && onListenOnce && (
-              <button type="button" className="pill-btn" onClick={() => void handleVoiceReminder()} data-testid="rem-voice-btn">
-                <Mic size={15} aria-hidden="true" />
-              </button>
-            )}
-          </form>
+          )}
+          {voiceMissed && (
+            <p className="small warn-text" role="status">
+              {NOTICES.reask[lang]}
+            </p>
+          )}
         </div>
       )}
 
-      {summary && (
-        <div className="card" data-testid="adherence-card">
-          <h3 className="card-title">{t(lang, 'remAdherenceTitle')}</h3>
-          <p data-testid="adherence-stats">
-            {t(lang, 'remTaken')}: <strong>{summary.taken}</strong> · {t(lang, 'remMissed')}:{' '}
-            <strong>{summary.missed}</strong> · {t(lang, 'remPending')}: <strong>{summary.pending}</strong> ·{' '}
-            <strong>{summary.adherence_pct}%</strong>
-          </p>
-          {summary.missed > 0 && (
-            <p className="small warn-text" data-testid="missed-no-double-warn">
-              <TriangleAlert size={14} aria-hidden="true" /> {t(lang, 'remNoDoubleUp')}
-            </p>
-          )}
-          {summary.refill_prompts.map((rp) => (
-            <div key={rp.medicine_id} className="notice notice-info" data-testid="refill-prompt">
-              {rp.medicine_name}: {t(lang, 'remRefillSoon')} ({rp.days_remaining}d)
-            </div>
-          ))}
-          {summary.course_complete && (
-            <div className="notice notice-info course-complete-banner" role="status" data-testid="course-complete-banner">
-              <strong>{t(lang, 'remCourseComplete')}</strong>
-              <button
-                type="button"
-                className="pill-btn"
-                onClick={() => onReadAloud(t(lang, 'remCourseComplete'))}
-                disabled={!canReadAloud}
-              >
-                <Volume2 size={14} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-          <div className="btn-row">
-            <button type="button" className="pill-btn" onClick={() => void doTimeSkip(24)} data-testid="time-skip-24h">
-              <FastForward size={14} aria-hidden="true" /> +24h
-            </button>
-            <button type="button" className="pill-btn pill-primary" onClick={() => void doTimeSkip(240)} data-testid="time-skip-complete">
-              <FastForward size={14} aria-hidden="true" /> {t(lang, 'remTimeSkipEnd')}
-            </button>
-          </div>
+      {summary.missed > 0 && (
+        <p className="notice notice-error" data-testid="missed-no-double-warn">
+          <TriangleAlert size={20} aria-hidden="true" /> <span>{t(lang, 'remNoDoubleUp')}</span>
+        </p>
+      )}
+      {summary.refill_prompts.map((rp) => (
+        <div key={rp.medicine_id} className="notice notice-info" data-testid="refill-prompt">
+          {rp.medicine_name}: {t(lang, 'remRefillSoon')}
         </div>
+      ))}
+      {summary.course_complete && (
+        <div className="notice notice-info course-complete-banner" role="status" data-testid="course-complete-banner">
+          <strong>{t(lang, 'remCourseComplete')}</strong>
+          {canReadAloud && (
+            <button type="button" className="pill-btn" onClick={() => onReadAloud(t(lang, 'remCourseComplete'))} aria-label={t(lang, 'listenNow')}>
+              <Volume2 size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {pushState === 'idle' && (
+        <button type="button" className="big-btn secondary" onClick={() => void enablePush()} data-testid="enable-reminders-btn">
+          <Bell size={20} aria-hidden="true" />
+          <span>{t(lang, 'remEnableBtn')}</span>
+        </button>
+      )}
+      {pushState === 'enabled' && (
+        <p className="notice notice-info" role="status" data-testid="push-enabled-badge">
+          <Bell size={20} aria-hidden="true" /> <span>{t(lang, 'remPushEnabled')}</span>
+        </p>
+      )}
+      {pushState === 'fallback' && (
+        <p className="notice notice-error" role="status" data-testid="push-fallback-banner">
+          <BellOff size={20} aria-hidden="true" /> <span>{t(lang, 'remInTabFallback')}</span>
+        </p>
       )}
 
       {initial.sos.length > 0 && (
@@ -329,13 +247,8 @@ export function RemindersScreen({
               <span>
                 {m.name} {m.strength}
               </span>
-              <button
-                type="button"
-                className="pill-btn"
-                onClick={() => setSosLoggedCount((c) => c + 1)}
-                data-testid={`sos-log-${m.id}`}
-              >
-                {t(lang, 'remSosLog')} ({sosLoggedCount})
+              <button type="button" className="pill-btn" onClick={() => setSosLoggedCount((c) => c + 1)} data-testid={`sos-log-${m.id}`}>
+                {t(lang, 'remTaken')} ({sosLoggedCount})
               </button>
             </div>
           ))}
@@ -343,20 +256,37 @@ export function RemindersScreen({
       )}
 
       <div className="card">
-        <h3 className="card-title">{t(lang, 'remScheduleList')}</h3>
-        <ul className="place-list">
-          {groups.slice(0, 8).map((g) => (
-            <li key={g.group_key} className="rx-card-head" data-testid={`rem-group-${g.group_key}`}>
+        <p data-testid="adherence-stats">
+          {t(lang, 'remTaken')}: <strong>{summary.taken}</strong> · {t(lang, 'remMissed')}: <strong>{summary.missed}</strong>
+        </p>
+        <ul className="dose-list">
+          {groups.slice(from, from + 4).map((g) => (
+            <li key={g.group_key} data-testid={`rem-group-${g.group_key}`}>
               <span>
-                Day {g.day_index + 1} · {g.local_time_hhmm} — {g.medicines.map((m) => m.name).join(' + ')}
+                {dayLabel(g)}
+                <br />
+                <strong>{names(g)}</strong>
               </span>
               <span className={`rx-badge status-${g.status === 'taken' ? 'agreed' : g.status === 'missed' ? 'flagged' : 'marked_unreadable'}`}>
-                {g.status}
+                {statusLabel(g)}
               </span>
             </li>
           ))}
         </ul>
       </div>
+
+      {rx.is_demo && (
+        <div className="btn-row demo-controls">
+          {activeGroup && (
+            <button type="button" className="pill-btn" onClick={triggerLiveReminder} data-testid="trigger-live-reminder">
+              <Clock size={14} aria-hidden="true" /> {t(lang, 'remFireDemo')}
+            </button>
+          )}
+          <button type="button" className="pill-btn" onClick={() => void doTimeSkip(240)} data-testid="time-skip-complete">
+            <FastForward size={14} aria-hidden="true" /> {t(lang, 'remTimeSkipEnd')}
+          </button>
+        </div>
+      )}
     </section>
   )
 }

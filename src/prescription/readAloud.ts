@@ -81,8 +81,8 @@ export function medicineReadAloudSentence(med: ConfirmedMedicine, lang: Lang): s
 
   const strengthPart = med.strength !== UNREADABLE ? ` ${med.strength}` : ''
   const formWord = formLabel(med.form, lang)
-  const doseText =
-    med.dose !== UNREADABLE ? med.dose : formWord ? (lang === 'te' ? `1 ${formWord}` : `1 ${formWord}`) : ''
+  // An unreadable dose is left out, never guessed.
+  const doseText = med.dose !== UNREADABLE ? med.dose : formWord
   const freqText = frequencyPhrase(med, lang)
   const foodText = foodLabel(med.food_timing, lang)
   const durText = durationPhrase(med.duration_days, lang)
