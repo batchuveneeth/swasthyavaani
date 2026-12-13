@@ -4012,3 +4012,23 @@ html[data-reduced-motion='true'] *::after {
   min-height: 96px;
   padding-block: 12px;
 }
+
+.med-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.med-text p {
+  margin: 0;
+}
+
+.med-text .med-use {
+  margin-top: 8px;
+  color: var(--primary-dark);
+  font-size: 1.05rem;
+}
+
+.rx-summary {
+  background: var(--primary-50);
+  font-size: 1.1rem;
+}

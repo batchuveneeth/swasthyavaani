@@ -103,7 +103,7 @@ test('questions: timing is answered offline; others go to Gemini only after a ye
   const sent: string[] = []
   await page.route('**/api/prescriptions/ask', (r) => {
     sent.push(r.request().postData() ?? '')
-    return r.fulfill({ json: { kind: 'answer', answer: 'ఇది సాధారణంగా జ్వరానికి వాడతారు.' } })
+    return r.fulfill({ json: { kind: 'answer', answer: 'కొందరికి కడుపులో ఇబ్బంది రావచ్చు.' } })
   })
   await boot(page)
   await saveSample(page)
@@ -112,12 +112,12 @@ test('questions: timing is answered offline; others go to Gemini only after a ye
   await expect(page.getByTestId('rx-answer-0')).toContainText('Paracetamol')
   expect(sent).toHaveLength(0)
 
-  await page.getByTestId('rx-ask-input').fill('ఈ మందు దేనికి?')
+  await page.getByTestId('rx-ask-input').fill('సైడ్ ఎఫెక్ట్స్ ఏమిటి?')
   await page.getByTestId('rx-ask-send').click()
   await expect(page.getByTestId('rx-ask-consent')).toBeVisible()
   expect(sent).toHaveLength(0)
   await page.getByTestId('rx-ask-allow').click()
-  await expect(page.getByTestId('rx-answer-1')).toContainText('జ్వరానికి')
+  await expect(page.getByTestId('rx-answer-1')).toContainText('కడుపులో ఇబ్బంది')
   expect(sent).toHaveLength(1)
   expect(sent[0]).not.toMatch(/Ramesh|Sita|doctor|patient/)
 
@@ -138,7 +138,8 @@ test('questions: when Gemini is down the user is told to ask the doctor', async 
   await boot(page)
   await saveSample(page)
   await page.getByTestId('rx-go-ask').click()
-  await page.getByTestId('rxAskFor').click()
+  await page.getByTestId('rx-ask-input').fill('సైడ్ ఎఫెక్ట్స్ ఏమిటి?')
+  await page.getByTestId('rx-ask-send').click()
   await page.getByTestId('rx-ask-allow').click()
   await expect(page.getByTestId('rx-answer-0')).toContainText('డాక్టర్')
 })
@@ -150,4 +151,12 @@ test('prescription: when sound is blocked the screen says so', async ({ page }) 
   })
   await page.goto('/prescriptions')
   await expect(page.getByTestId('rx-voice-message')).toContainText('ధ్వని రాలేదు')
+})
+
+test('saved prescription: says what each medicine is for and reads the written problem, never guesses one', async ({ page }) => {
+  await boot(page)
+  await saveSample(page)
+  await expect(page.getByTestId('med-use-0')).toContainText('జ్వరం')
+  await expect(page.getByTestId('med-use-1')).toContainText('ఎసిడిటీ')
+  await expect(page.getByTestId('rx-summary')).toContainText(/డాక్టర్/)
 })

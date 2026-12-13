@@ -68,7 +68,8 @@ describe('prescription readAloud templates', () => {
       confirmed_at: '2026-12-10T10:00:00.000Z',
     }
     const teLines = prescriptionReadAloudLines(rx, 'te')
-    expect(teLines).toHaveLength(3)
-    expect(teLines[2]).toContain('ఇది రోగ నిర్ధారణ కాదు')
+    expect(teLines).toHaveLength(5) // doctor, medicine, what it is for, summary, disclaimer
+    expect(teLines[2]).toContain('జ్వరం')
+    expect(teLines[4]).toContain('ఇది రోగ నిర్ధారణ కాదు')
   })
 })

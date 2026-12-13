@@ -621,6 +621,7 @@ def create_app(
                     "title": rx_row.title,
                     "doctor": rx_row.doctor,
                     "clinic": rx_row.clinic,
+                    "diagnosis": rx_row.diagnosis,
                     "date": rx_row.prescribed_date,
                     "status": rx_row.status,
                     "page_count": len(pages),
