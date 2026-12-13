@@ -6,6 +6,7 @@ import '@fontsource/noto-sans-telugu/600.css'
 import '@fontsource/noto-sans-telugu/700.css'
 import './styles.css'
 import App from './App'
+import { Showcase } from './showcase/Showcase'
 import { registerServiceWorker } from './pwa/registerSw'
 
 const root = document.getElementById('root')
@@ -13,8 +14,11 @@ if (!root) throw new Error('Root element #root not found')
 
 void registerServiceWorker()
 
+// A laptop (wide screen with a mouse) shows the app inside a phone; phones and tablets get the app itself.
+const onLaptop = window.self === window.top && window.matchMedia('(min-width: 700px) and (hover: hover)').matches
+
 createRoot(root).render(
   <StrictMode>
-    <App />
+    {onLaptop ? <Showcase /> : <App />}
   </StrictMode>,
 )

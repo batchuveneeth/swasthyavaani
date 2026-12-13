@@ -145,7 +145,7 @@ export function PrescriptionWorkspace({
       )}
 
       {scriptedDemoActive && (
-        <p className="small with-icon" data-testid="scripted-demo-banner">
+        <p className="small with-icon demo-note" data-testid="scripted-demo-banner">
           <Clapperboard size={14} aria-hidden="true" /> <strong>{t(lang, 'demoGuideTitle')}</strong>
         </p>
       )}
@@ -207,7 +207,7 @@ export function PrescriptionWorkspace({
           {voice.message}
         </p>
       )}
-      <VoiceDock lang={lang} available={voice.micAvailable} listening={voice.listening} interim={voice.interim} onMic={() => voice.convo?.tapMic()} />
+      <VoiceDock lang={lang} available={voice.micAvailable} listening={voice.listening} speaking={voice.speaking} interim={voice.interim} onMic={() => voice.convo?.tapMic()} />
     </div>
   )
 }

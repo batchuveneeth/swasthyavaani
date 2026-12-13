@@ -3576,3 +3576,72 @@ html[data-reduced-motion='true'] *::after {
   color: #ffffff;
   opacity: 0.6;
 }
+
+/* ------------------------------------------------------------ Phone look: two-tone name, soft cards, voice wave, pill menu */
+.brand-name em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.voice-dock-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.wave i {
+  flex: 1;
+  max-width: 5px;
+  max-height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.wave-speaking i,
+.wave-listening i {
+  max-height: none;
+  background: var(--accent);
+  animation: bar 0.9s ease-in-out infinite;
+}
+
+.wave-listening i {
+  background: var(--emergency);
+}
+
+.voice-dock {
+  border-radius: 24px 24px 0 0;
+}
+
+.card,
+.tile,
+.home-action {
+  border-radius: 22px;
+  box-shadow: 0 4px 14px rgba(0, 67, 64, 0.08);
+}
+
+.bottom-nav {
+  padding-top: 8px;
+}
+
+.bottom-nav-item {
+  border-radius: 999px;
+}
+
+.bottom-nav-item.active {
+  background: var(--accent-50);
+  color: var(--on-accent-50);
+}
+
+.bottom-nav-item.active svg {
+  color: var(--accent);
+}
+
+.demo-note {
+  margin: 0 0 14px;
+}

@@ -114,7 +114,9 @@ export function Header({
             <LogoMark />
             <div className="brand-text">
               <h1 className="brand-name">
-                <span lang="te">స్వాస్థ్యవాణి</span>
+                <span lang="te">
+                  స్వాస్థ్య<em>వాణి</em>
+                </span>
               </h1>
               <span className="brand-sub">{t(lang, 'brandSub')}</span>
             </div>
@@ -207,16 +209,29 @@ export function BottomNav({
   )
 }
 
+/** Moves while the app talks or listens, so people who cannot read can see whose turn it is. */
+export function Waveform({ active }: { active: 'speaking' | 'listening' | null }) {
+  return (
+    <span className={`wave ${active ? `wave-${active}` : ''}`} aria-hidden="true">
+      {Array.from({ length: 28 }, (_, i) => (
+        <i key={i} style={{ animationDelay: `${(i * 137) % 900}ms`, height: `${30 + ((i * 53) % 70)}%` }} />
+      ))}
+    </span>
+  )
+}
+
 export function VoiceDock({
   lang,
   available,
   listening,
+  speaking,
   interim,
   onMic,
 }: {
   lang: Lang
   available: boolean
   listening: boolean
+  speaking: boolean
   interim: string
   onMic: () => void
 }) {
@@ -236,7 +251,7 @@ export function VoiceDock({
         </button>
         <div className="voice-dock-text">
           <p className="voice-dock-title">{listening ? t(lang, 'micListening') : t(lang, 'micDockTitle')}</p>
-          {listening && interim && <p className="voice-dock-hint">“{interim}”</p>}
+          {listening && interim ? <p className="voice-dock-hint">“{interim}”</p> : <Waveform active={listening ? 'listening' : speaking ? 'speaking' : null} />}
         </div>
       </div>
     </div>

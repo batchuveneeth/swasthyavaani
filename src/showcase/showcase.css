@@ -1,0 +1,126 @@
+.show {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: radial-gradient(circle at 50% 60%, #12383a 0%, #0c1b22 55%, #08131a 100%);
+  color: #ffffff;
+}
+
+.show-head {
+  flex-shrink: 0;
+  padding: 16px 16px 10px;
+  text-align: center;
+}
+
+.show-head h1 {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 2.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #f0a94b;
+}
+
+.show-head h1 span {
+  color: #e2703a;
+}
+
+.show-head p {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  color: #cfe0de;
+}
+
+.show-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding-bottom: 16px;
+}
+
+.show-slot {
+  flex-shrink: 0;
+}
+
+.show-phone {
+  display: flex;
+  flex-direction: column;
+  transform-origin: top left;
+  border: 9px solid #05090b;
+  border-radius: 46px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px #3b4a50, 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+.show-phone iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}
+
+.show-status {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 24px;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.show-notch {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 92px;
+  height: 20px;
+  border-radius: 999px;
+  background: #05090b;
+  transform: translateX(-50%);
+}
+
+.show-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.show-still {
+  display: none;
+  flex-shrink: 0;
+  border: 5px solid #05090b;
+  border-radius: 26px;
+  opacity: 0.82;
+}
+
+.show-near {
+  height: min(62vh, 560px);
+}
+
+.show-far {
+  height: min(52vh, 470px);
+  margin-top: 8vh;
+}
+
+@media (min-width: 960px) {
+  .show-near {
+    display: block;
+  }
+}
+
+@media (min-width: 1320px) {
+  .show-far {
+    display: block;
+  }
+}
