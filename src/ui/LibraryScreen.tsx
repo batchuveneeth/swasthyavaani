@@ -3,6 +3,7 @@ import { ChevronRight, FileText, Lock, Trash2, TriangleAlert } from 'lucide-reac
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { ApiError, decryptedPageUrl } from '../prescription/api'
+import { isPrescriptionQuestion } from '../prescription/questions'
 import type { ConfirmedPrescription } from '../prescription/types'
 import { interpretReviewAnswer } from '../prescription/voiceCommands'
 import { ListenButton } from './components'
@@ -28,6 +29,7 @@ export function LibraryScreen({
   items,
   voice,
   onOpen,
+  onAsk,
   onDelete,
   onNewScan,
 }: {
@@ -35,6 +37,7 @@ export function LibraryScreen({
   items: ConfirmedPrescription[]
   voice: RxVoice
   onOpen: (rx: ConfirmedPrescription) => void
+  onAsk: (rx: ConfirmedPrescription, question: string) => void
   onDelete: (rx: ConfirmedPrescription) => Promise<void>
   onNewScan: () => void
 }) {
@@ -63,6 +66,11 @@ export function LibraryScreen({
       if (a === 'yes') void remove(target)
       else if (a === 'no') setAsking(null)
       else return false
+      return true
+    }
+    // The answer names the medicines, so it is clear which prescription it is about: the newest
+    if (items[0] && isPrescriptionQuestion(text, items[0], lang)) {
+      onAsk(items[0], text)
       return true
     }
     if (a === 'yes') {

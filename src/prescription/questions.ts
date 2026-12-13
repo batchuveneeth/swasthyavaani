@@ -6,6 +6,17 @@ import { medicineReadAloudSentence } from './readAloud'
 import type { ConfirmedMedicine, ConfirmedPrescription } from './types'
 import { purposeSentence, usualUse } from './uses'
 
+/** A long answer in short pieces, so the voice starts sooner. */
+export function spokenPieces(text: string): string[] {
+  const pieces: string[] = []
+  for (const part of text.split(/(?<=[.?!])\s+/)) {
+    const last = pieces.at(-1)
+    if (last !== undefined && last.length < 25) pieces[pieces.length - 1] = `${last} ${part}`
+    else pieces.push(part)
+  }
+  return pieces
+}
+
 export type RxAnswer = { kind: 'answer' | 'ask_doctor' | 'emergency'; text: string }
 
 const OVERDOSE = /(ఎక్కువ (మాత్రలు |మందులు |మందు )?(వేసు|మింగ)|చాలా (మాత్రలు|మందులు) (వేసు|మింగ)|overdose|too many|too much)/
@@ -50,4 +61,9 @@ export function answerFromPrescription(raw: string, rx: ConfirmedPrescription, l
     return food && !foodWritten ? `${line} ${t(lang, 'rxAskNoFood')}` : line
   })
   return { kind: 'answer', text: lines.join(' ') }
+}
+
+/** Something to answer, rather than a one-word reply to what the app just asked. */
+export function isPrescriptionQuestion(text: string, rx: ConfirmedPrescription, lang: Lang): boolean {
+  return text.trim().split(/\s+/).length > 1 && answerFromPrescription(text, rx, lang) !== null
 }

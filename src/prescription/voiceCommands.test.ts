@@ -18,6 +18,9 @@ describe('spoken prescription answers', () => {
   it('camera commands', () => {
     expect(interpretCaptureCommand('ఫోటో తీయండి')).toBe('photo')
     expect(interpretCaptureCommand('మళ్లీ తీయండి')).toBe('again')
+    for (const said of ['అప్‌లోడ్', 'అప్లోడ్ చేయండి', 'ఫోటో అప్‌లోడ్', 'ఫోన్‌లోని ఫోటో ఎంచుకోండి', 'గ్యాలరీ', 'upload photo', 'choose a photo']) {
+      expect(interpretCaptureCommand(said)).toBe('upload')
+    }
     expect(interpretCaptureCommand('xyz')).toBeNull()
   })
 

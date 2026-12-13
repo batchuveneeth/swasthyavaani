@@ -4,6 +4,7 @@ import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { decryptedPageUrl } from '../prescription/api'
 import { medicineReadAloudSentence, prescriptionReadAloudLines } from '../prescription/readAloud'
+import { isPrescriptionQuestion } from '../prescription/questions'
 import type { ConfirmedPrescription } from '../prescription/types'
 import { summarySentence, purposeSentence } from '../prescription/uses'
 import { interpretReviewAnswer } from '../prescription/voiceCommands'
@@ -20,7 +21,8 @@ export function PrescriptionReadAloud({
   lang: Lang
   rx: ConfirmedPrescription
   voice: RxVoice
-  onAsk: () => void
+  /** With the question, when the person has already asked it. */
+  onAsk: (question?: string) => void
   onReminders: () => void
   onNewScan: () => void
 }) {
@@ -29,6 +31,10 @@ export function PrescriptionReadAloud({
   useVoiceStep(voice, 'medicines', [...prescriptionReadAloudLines(rx, lang), t(lang, 'rxVAfterRead')], (text) => {
     if (/(రిమైండ|గుర్తు|remind)/i.test(text)) {
       onReminders()
+      return true
+    }
+    if (isPrescriptionQuestion(text, rx, lang)) {
+      onAsk(text)
       return true
     }
     if (/(కొత్త|\bnew\b)/i.test(text)) {
@@ -42,7 +48,9 @@ export function PrescriptionReadAloud({
     const answer = interpretReviewAnswer(text)?.kind
     if (answer === 'yes') onReminders()
     else if (answer === 'replay') voice.convo?.replay()
-    else if (answer !== 'no') return false
+    else if (answer === 'no') return true
+    else if (text.trim().split(/\s+/).length > 1) onAsk(text)
+    else return false
     return true
   })
 
@@ -106,7 +114,7 @@ export function PrescriptionReadAloud({
         <p>{summarySentence(rx, lang)}</p>
       </div>
 
-      <button type="button" className="big-btn primary" onClick={onAsk} data-testid="rx-go-ask">
+      <button type="button" className="big-btn primary" onClick={() => onAsk()} data-testid="rx-go-ask">
         <MessageCircleQuestion size={22} aria-hidden="true" />
         <span>{t(lang, 'rxAskTitle')}</span>
       </button>

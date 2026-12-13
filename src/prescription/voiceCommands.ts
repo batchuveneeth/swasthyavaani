@@ -18,12 +18,14 @@ export function interpretReviewAnswer(raw: string): ReviewAnswer | null {
   return null
 }
 
-export type CaptureCommand = 'photo' | 'again' | 'close'
+export type CaptureCommand = 'photo' | 'upload' | 'again' | 'close'
 
 export function interpretCaptureCommand(raw: string): CaptureCommand | null {
-  const s = raw.trim().toLowerCase()
+  const s = raw.trim().toLowerCase().replace(/\u200c/g, '')
   if (/(ఆపు|ఆపండి|వద్దు|మూసి|close|stop|cancel)/.test(s)) return 'close'
   if (/(మళ్లీ|మళ్ళీ|again|retake)/.test(s)) return 'again'
+  // Before 'photo': "choose a photo" must open the gallery, not the camera
+  if (/(అప్లోడ్|ఎంచుకో|ఎంపిక|గ్యాలరీ|గ్యాలరి|ఫైల్|ఫోన్లో|ఉన్న ఫ|రెండో|రెండవ|upload|gallery|choose|select|\bfile|browse|second)/.test(s)) return 'upload'
   if (/(ఫోటో|ఫొటో|కెమెరా|తీయ|తియ్|తీయి|photo|camera|picture|take)/.test(s)) return 'photo'
   return null
 }
