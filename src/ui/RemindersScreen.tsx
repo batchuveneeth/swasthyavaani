@@ -1,47 +1,73 @@
-import { useMemo, useState } from 'react'
-import { Bell, BellOff, Check, Clock, FastForward, Mic, SkipForward, TriangleAlert, Volume2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Bell, BellOff, Check, Clock, FastForward, SkipForward, TriangleAlert, Volume2 } from 'lucide-react'
 import type { Lang } from '../domain/types'
-import { NOTICES, t } from '../i18n/strings'
+import { t } from '../i18n/strings'
 import {
   applyDemoTimeSkip,
   buildLocalReminderGroups,
   computeLocalSummary,
+  doseDueAt,
   interpretReminderAnswer,
+  loadReminderLog,
+  saveReminderLog,
   type ClientSettings,
   type LocalReminderGroup,
 } from '../prescription/schedulerClient'
+import { timePhrase } from '../prescription/readAloud'
+import { isReplayCommand } from '../domain/answers'
 import type { ConfirmedPrescription } from '../prescription/types'
+import { ListenButton } from './components'
+import { useVoiceStep, type RxVoice } from './useVoiceStep'
 
 export function RemindersScreen({
   lang,
   rx,
   settings,
-  canReadAloud,
-  voiceAvailable,
-  onReadAloud,
-  onListenOnce,
+  voice,
 }: {
   lang: Lang
   rx: ConfirmedPrescription
   settings: ClientSettings
-  canReadAloud: boolean
-  voiceAvailable: boolean
-  onReadAloud: (text: string) => void
-  onListenOnce?: () => Promise<string | null>
+  voice: RxVoice
 }) {
   const initial = useMemo(() => {
     return buildLocalReminderGroups(rx, settings.meal_times)
   }, [rx, settings.meal_times])
 
-  const [groups, setGroups] = useState<LocalReminderGroup[]>(initial.groups)
+  // The sample prescription has no real clock; its first dose is simply asked about.
+  const live = !rx.is_demo
+  const [log] = useState(() => loadReminderLog(rx))
+  const [now, setNow] = useState(() => Date.now())
+  const [snoozedUntil, setSnoozedUntil] = useState<Record<string, number>>({})
+  const [rawGroups, setGroups] = useState<LocalReminderGroup[]>(() =>
+    live
+      ? initial.groups
+          .filter((g) => doseDueAt(g, log.start) >= new Date(log.start).getTime())
+          .map((g) => ({ ...g, status: log.status[g.group_key] ?? g.status }))
+      : initial.groups,
+  )
+  const dueAt = (g: LocalReminderGroup) => snoozedUntil[g.group_key] ?? doseDueAt(g, log.start)
+  const groups = rawGroups.map((g) =>
+    live && (g.status === 'pending' || g.status === 'snoozed') && now > dueAt(g) + settings.missed_window_minutes * 60_000
+      ? { ...g, status: 'missed' as const }
+      : g,
+  )
+
+  useEffect(() => {
+    if (!live) return
+    const timer = setInterval(() => setNow(Date.now()), 10_000)
+    return () => clearInterval(timer)
+  }, [live])
+
+  useEffect(() => {
+    if (live) saveReminderLog(rx, { start: log.start, status: Object.fromEntries(rawGroups.map((g) => [g.group_key, g.status])) })
+  }, [live, rx, log, rawGroups])
   const [skipHours, setSkipHours] = useState(0)
   const [pushState, setPushState] = useState<'idle' | 'enabled' | 'fallback'>('idle')
-  const [voiceMissed, setVoiceMissed] = useState(false)
-  const [sosLoggedCount, setSosLoggedCount] = useState(0)
+  const [answered, setAnswered] = useState(0)
+  const [sosCounts, setSosCounts] = useState<Record<string, number>>({})
 
-  const summary = useMemo(() => {
-    return computeLocalSummary(groups, rx, skipHours, settings.refill_lead_days)
-  }, [groups, rx, skipHours, settings.refill_lead_days])
+  const summary = computeLocalSummary(groups, rx, skipHours, settings.refill_lead_days)
 
   const activeGroup = groups.find((g) => g.status === 'pending' || g.status === 'snoozed') ?? null
 
@@ -87,7 +113,8 @@ export function RemindersScreen({
   }
 
   const respondGroup = async (groupKey: string, action: 'taken' | 'snooze' | 'skip', source: 'voice' | 'tap') => {
-    setVoiceMissed(false)
+    setAnswered((n) => n + 1)
+    if (action === 'snooze') setSnoozedUntil((prev) => ({ ...prev, [groupKey]: Date.now() + 15 * 60_000 }))
     setGroups((prev) =>
       prev.map((g) =>
         g.group_key === groupKey
@@ -118,15 +145,7 @@ export function RemindersScreen({
         // Ignore if constructor blocked in certain browsers
       }
     }
-    if (canReadAloud) onReadAloud(spoken)
-  }
-
-  const handleVoiceReminder = async () => {
-    if (!onListenOnce || !activeGroup) return
-    const spoken = await onListenOnce()
-    const action = spoken ? interpretReminderAnswer(spoken) : null
-    if (action) void respondGroup(activeGroup.group_key, action, 'voice')
-    else setVoiceMissed(true)
+    voice.convo?.say([spoken])
   }
 
   const doTimeSkip = async (hours: number) => {
@@ -140,27 +159,66 @@ export function RemindersScreen({
         body: JSON.stringify({ hours: nextHours }),
       }).catch(() => undefined)
     }
-    if (canReadAloud && nextHours >= 72) {
-      onReadAloud(t(lang, 'remCourseComplete'))
-    }
   }
 
   const statusLabel = (g: LocalReminderGroup) =>
     t(lang, ({ pending: 'remPending', snoozed: 'remLater', taken: 'remTaken', skipped: 'remSkipped', missed: 'remMissed' } as const)[g.status])
-  const dayLabel = (g: LocalReminderGroup) => `${t(lang, 'remDay')} ${g.day_index + 1} · ${g.local_time_hhmm}`
+  const dayLabel = (g: LocalReminderGroup) => `${t(lang, 'remDay')} ${g.day_index + 1} · ${timePhrase(g.local_time_hhmm, lang)}`
   const names = (g: LocalReminderGroup) => g.medicines.map((m) => m.name).join(', ')
   // Start the list at the next dose, so an old schedule never hides what is due.
   const from = activeGroup ? groups.indexOf(activeGroup) : Math.max(0, groups.length - 4)
 
+
+  const isDue = !!activeGroup && (live ? now >= dueAt(activeGroup) : answered === 0)
+  const when = activeGroup ? timePhrase(activeGroup.local_time_hhmm, lang) : ''
+  const step = summary.course_complete ? 'complete' : activeGroup ? `${activeGroup.group_key}:${activeGroup.status}:${isDue ? 'due' : 'next'}` : 'empty'
+  const say = summary.course_complete
+    ? [t(lang, 'remCourseComplete')]
+    : !activeGroup
+      ? [t(lang, 'remTitle')]
+      : isDue
+        ? [`${t(lang, 'remVNow')}: ${names(activeGroup)}.`, t(lang, 'remVAsk')]
+        : [`${t(lang, 'remVNext')}: ${names(activeGroup)}, ${when}.`, t(lang, 'remVWill')]
+  useVoiceStep(
+    voice,
+    step,
+    say,
+    (text) => {
+      if (isReplayCommand(text)) {
+        voice.convo?.replay()
+        return true
+      }
+      const action = activeGroup ? interpretReminderAnswer(text) : null
+      if (!action || !activeGroup) return false
+      void respondGroup(activeGroup.group_key, action, 'voice')
+      return true
+    },
+    isDue,
+  )
+
+  // The dose time arrived while the app is open: also show a notification if allowed
+  const dueBody = live && isDue ? `${t(lang, 'remVNow')}: ${names(activeGroup)}` : null
+  useEffect(() => {
+    if (!dueBody || !('Notification' in window) || Notification.permission !== 'granted') return
+    try {
+      new Notification('SwasthyaVaani · స్వాస్థ్యవాణి', { body: dueBody })
+    } catch {
+      // some phones allow notifications only from the service worker; the spoken reminder still plays
+    }
+  }, [dueBody])
+
   return (
     <section className="screen" data-testid="reminders-screen">
-      <h2 className="screen-title">{t(lang, 'remTitle')}</h2>
+      <div className="assistant">
+        {voice.canSpeak && <ListenButton label={t(lang, 'listenNow')} speaking={voice.speaking} onClick={() => voice.convo?.replay()} />}
+        <h2 className="screen-title">{t(lang, 'remTitle')}</h2>
+      </div>
 
       {activeGroup && (
         <div className="card live-reminder-card" data-testid="live-reminder-card">
           <p className="small">{dayLabel(activeGroup)}</p>
           <h3 className="card-title">
-            {names(activeGroup)} — {t(lang, 'remAsk')}
+            {live && !isDue ? `${t(lang, 'remVNext')}: ${names(activeGroup)}` : `${names(activeGroup)} — ${t(lang, 'remAsk')}`}
           </h3>
           <button
             type="button"
@@ -188,16 +246,6 @@ export function RemindersScreen({
               <SkipForward size={18} aria-hidden="true" /> {t(lang, 'remSkip')}
             </button>
           </div>
-          {voiceAvailable && onListenOnce && (
-            <button type="button" className="big-btn ghost" onClick={() => void handleVoiceReminder()} data-testid="rem-voice-btn">
-              <Mic size={20} aria-hidden="true" /> {t(lang, 'micSpeak')}
-            </button>
-          )}
-          {voiceMissed && (
-            <p className="small warn-text" role="status">
-              {NOTICES.reask[lang]}
-            </p>
-          )}
         </div>
       )}
 
@@ -214,8 +262,8 @@ export function RemindersScreen({
       {summary.course_complete && (
         <div className="notice notice-info course-complete-banner" role="status" data-testid="course-complete-banner">
           <strong>{t(lang, 'remCourseComplete')}</strong>
-          {canReadAloud && (
-            <button type="button" className="pill-btn" onClick={() => onReadAloud(t(lang, 'remCourseComplete'))} aria-label={t(lang, 'listenNow')}>
+          {voice.canSpeak && (
+            <button type="button" className="pill-btn" onClick={() => voice.convo?.say([t(lang, 'remCourseComplete')])} aria-label={t(lang, 'listenNow')}>
               <Volume2 size={18} aria-hidden="true" />
             </button>
           )}
@@ -247,8 +295,8 @@ export function RemindersScreen({
               <span>
                 {m.name} {m.strength}
               </span>
-              <button type="button" className="pill-btn" onClick={() => setSosLoggedCount((c) => c + 1)} data-testid={`sos-log-${m.id}`}>
-                {t(lang, 'remTaken')} ({sosLoggedCount})
+              <button type="button" className="pill-btn" onClick={() => setSosCounts((c) => ({ ...c, [m.id]: (c[m.id] ?? 0) + 1 }))} data-testid={`sos-log-${m.id}`}>
+                {t(lang, 'remTaken')} ({sosCounts[m.id] ?? 0})
               </button>
             </div>
           ))}

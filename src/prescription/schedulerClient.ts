@@ -169,10 +169,47 @@ export function computeLocalSummary(groups: LocalReminderGroup[], rx: ConfirmedP
 export function interpretReminderAnswer(raw: string): 'taken' | 'snooze' | 'skip' | null {
   const s = raw.trim().toLowerCase()
   if (!s) return null
-  if (/(taken|yes|done|వేసుకున్నా|అవును|తీసుకున్నా|సరే)/.test(s)) return 'taken'
-  if (/(later|snooze|15|తర్వాత|కొంచెం సేపు)/.test(s)) return 'snooze'
-  if (/(skip|no|వద్దు|లేదు|ఆపు)/.test(s)) return 'skip'
+  // "Not yet" and "not taken" come first: a dose must never be recorded as taken by mistake
+  if (/(later|snooze|not yet|15|ఇంకా|తర్వాత|తరువాత|కొంచెం సేపు)/.test(s)) return 'snooze'
+  if (/(\bskip|\bno\b|\bnot\b|n't\b|వద్దు|లేదు|లేను|ఆపు)/.test(s)) return 'skip'
+  if (/(\btaken\b|\btook\b|\byes\b|\bdone\b|వేసుకున్నా|అవును|తీసుకున్నా|సరే)/.test(s)) return 'taken'
   return null
+}
+
+/** What was answered for one prescription, kept on this device so the same dose is never asked about twice. */
+export interface ReminderLog {
+  /** When reminders began: earlier doses are not asked about. */
+  start: string
+  status: Record<string, ReminderStatus>
+}
+
+const LOG_KEY = 'swasthyavaani.reminder_log.v1.'
+
+export function loadReminderLog(rx: ConfirmedPrescription): ReminderLog {
+  try {
+    const raw = localStorage.getItem(LOG_KEY + rx.prescription_id)
+    if (raw) return JSON.parse(raw) as ReminderLog
+  } catch {
+    // unreadable storage: start fresh
+  }
+  return { start: new Date().toISOString(), status: {} }
+}
+
+export function saveReminderLog(rx: ConfirmedPrescription, log: ReminderLog): void {
+  try {
+    localStorage.setItem(LOG_KEY + rx.prescription_id, JSON.stringify(log))
+  } catch {
+    // ignore quota errors
+  }
+}
+
+/** The clock time (ms) a dose is due, counting days from when reminders began. */
+export function doseDueAt(g: LocalReminderGroup, start: string): number {
+  const d = new Date(start)
+  const [h, m] = g.local_time_hhmm.split(':').map(Number)
+  d.setDate(d.getDate() + g.day_index)
+  d.setHours(h ?? 8, m ?? 0, 0, 0)
+  return d.getTime()
 }
 
 export function loadLocalRxLibrary(): ConfirmedPrescription[] {

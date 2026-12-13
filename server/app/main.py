@@ -277,7 +277,14 @@ def create_app(
         )
 
         preferred_primary = cfg.primary_reader if reader_mode in ("auto", "local_only") else reader_mode
-        if not effective_local_only and cfg.secondary_reader != preferred_primary:
+        preferred_secondary = cfg.secondary_reader
+        # The user allowed the cloud for this photo: Gemini reads it and the main local reader cross-checks.
+        gemini = readers.get("gemini")
+        if not effective_local_only and reader_mode == "auto" and gemini is not None and gemini.is_available():
+            if preferred_primary != "gemini":
+                preferred_secondary = preferred_primary
+            preferred_primary = "gemini"
+        if not effective_local_only and preferred_secondary != preferred_primary:
             with ThreadPoolExecutor(max_workers=2) as pool:
                 fut_p = pool.submit(
                     run_with_fallback, readers, preferred_primary, processed_imgs, effective_local_only
@@ -285,7 +292,7 @@ def create_app(
                 fut_s = pool.submit(
                     run_with_fallback,
                     readers,
-                    cfg.secondary_reader,
+                    preferred_secondary,
                     processed_imgs,
                     effective_local_only,
                     {preferred_primary},
@@ -293,7 +300,15 @@ def create_app(
                 primary_res, prim_metrics, fb1 = fut_p.result()
                 secondary_res, sec_metrics, fb2 = fut_s.result()
                 if primary_res is not None and secondary_res is not None and secondary_res.reader_id == primary_res.reader_id:
-                    secondary_res = None
+                    # The preferred reader failed and fell back to the cross-checker: find another one to compare with.
+                    secondary_res, more_metrics, _ = run_with_fallback(
+                        readers,
+                        cfg.secondary_reader,
+                        processed_imgs,
+                        effective_local_only,
+                        {preferred_primary, primary_res.reader_id},
+                    )
+                    sec_metrics = sec_metrics + more_metrics
         else:
             primary_res, prim_metrics, fb1 = run_with_fallback(
                 readers, preferred_primary, processed_imgs, local_only=effective_local_only

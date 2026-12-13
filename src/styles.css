@@ -1,27 +1,27 @@
 /* SwasthyaVaani — Complete Stitch Clinical Teal Design System */
 :root {
-  --bg: #f2fbfa;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-low: #ecf5f4;
-  --surface-container: #e7f0ee;
-  --surface-high: #e1eae8;
-  --ink: #151d1d;
-  --ink-soft: #3f4947;
-  --ink-muted: #57605f;
-  --line: #bec9c7;
-  --line-strong: #6f7978;
+  --surface-low: #fdf4ec;
+  --surface-container: #faeee3;
+  --surface-high: #f5e5d6;
+  --ink: #221a15;
+  --ink-soft: #54473e;
+  --ink-muted: #6b5d53;
+  --line: #ecdccd;
+  --line-strong: #94816f;
 
-  --primary: #004340;
-  --primary-dark: #003734;
-  --primary-mid: #0f5c58;
-  --primary-50: #ecf5f4;
-  --primary-100: #dae5e3;
+  --primary: #b4500f;
+  --primary-dark: #8f3d08;
+  --primary-mid: #cc6a1f;
+  --primary-50: #fdf1e6;
+  --primary-100: #fbdfc8;
 
   --secondary: #286676;
   --secondary-50: #daf5ff;
   --on-secondary-50: #001f27;
 
-  --accent: #9b4500;
+  --accent: #c2681a;
   --accent-50: #ffdbca;
   --on-accent-50: #331200;
 
@@ -40,7 +40,7 @@
 
   --mid: #9b4500;
   --mid-50: #ffdbca;
-  --neutral-50: #e7f0ee;
+  --neutral-50: #f6efe8;
 
   --nonurgent: #006a63;
   --nonurgent-50: #b2fff5;
@@ -60,14 +60,14 @@
   --radius-xl: 28px;
 
   --shadow: none;
-  --shadow-overlay: 0 6px 20px rgba(0, 67, 64, 0.12);
-  --focus: #004340;
+  --shadow-overlay: 0 6px 20px rgba(120, 60, 15, 0.12);
+  --focus: #8f3d08;
 
   --font-label: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --page-pad: 16px;
   --max-w: 1120px;
-  --shell-nav-h: 72px;
+  --shell-nav-h: 88px;
   --shell-voice-h: 78px;
 
   font-family: 'Noto Sans Telugu', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -2357,7 +2357,7 @@ svg {
 }
 
 .rx-med-col.active-speaking {
-  background: rgba(0, 67, 64, 0.04);
+  background: rgba(120, 60, 15, 0.04);
   border-radius: var(--radius);
   padding: 12px;
   box-shadow: inset 0 0 0 1.5px var(--primary);
@@ -3575,4 +3575,280 @@ html[data-reduced-motion='true'] *::after {
   background: var(--line-strong);
   color: #ffffff;
   opacity: 0.6;
+}
+
+/* ------------------------------------------------------------ Phone look */
+.banner-bar {
+  background: var(--surface);
+  border-bottom: none;
+}
+
+.banner {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.header {
+  border-bottom: none;
+}
+
+.brand-name {
+  font-size: 1.5rem;
+  color: #a96410;
+}
+
+.brand-name em {
+  font-style: normal;
+  color: #b8431a;
+}
+
+.card,
+.tile,
+.home-action {
+  border: 1px solid #f3e7db;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(120, 60, 15, 0.1);
+}
+
+.big-btn {
+  border-radius: 16px;
+}
+
+.home-action {
+  color: var(--ink);
+}
+
+.home-label {
+  flex: 1;
+}
+
+.home-action > svg,
+.tile-go {
+  flex-shrink: 0;
+  color: var(--line-strong);
+}
+
+.tile-copy {
+  flex: 1;
+}
+
+.home-picture {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 22px;
+  background: #fdeedd;
+  font-size: 3.6rem;
+}
+
+.home-action-primary ~ .home-action .home-picture {
+  background: #e3f4e8;
+}
+
+/* Conversation bubbles */
+.bubble {
+  margin: 0;
+  padding: 16px 18px;
+  border: none;
+  font-size: 1.15rem;
+}
+
+.bubble-user {
+  align-self: flex-end;
+  max-width: 88%;
+  border-radius: 18px 18px 4px 18px;
+  background: #f9dccb;
+  color: #7a2f0d;
+}
+
+.bubble-app {
+  align-self: flex-start;
+  max-width: 94%;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(120, 60, 15, 0.12);
+}
+
+/* Moves while the app talks or listens */
+.wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 22px;
+}
+
+.wave i {
+  flex: 1;
+  max-width: 4px;
+  max-height: 4px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+.wave-speaking i,
+.wave-listening i {
+  max-height: none;
+  background: var(--accent);
+  animation: bar 0.9s ease-in-out infinite;
+}
+
+.wave-listening i {
+  background: var(--emergency);
+}
+
+/* Pill menu; the mic sits in the middle of it whenever the screen can listen */
+.bottom-nav {
+  left: 14px;
+  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  height: 64px;
+  padding: 5px;
+  border: 2px solid #e2a15c;
+  border-radius: 999px;
+}
+
+.app:has(.voice-dock) .bottom-nav {
+  grid-template-columns: 1fr 76px 1fr;
+}
+
+.app:has(.voice-dock) .bottom-nav-item:last-child {
+  grid-column: 3;
+}
+
+.bottom-nav-item {
+  border-radius: 999px;
+  line-height: 1.3;
+}
+
+.bottom-nav-item.active {
+  background: #fdeedd;
+  color: var(--primary-dark);
+}
+
+.voice-dock {
+  border-top: none;
+  border-radius: 24px 24px 0 0;
+  padding: 10px var(--page-pad) 14px;
+  box-shadow: 0 -6px 18px rgba(120, 60, 15, 0.1);
+}
+
+.voice-dock-text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.app .voice-dock {
+  z-index: 36;
+}
+
+.voice-dock-mic {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  width: 76px;
+  height: 76px;
+  transform: translateX(-50%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 2px #e2a15c, 0 6px 16px rgba(120, 60, 15, 0.3);
+}
+
+.main:has(.voice-dock) {
+  padding-bottom: 100px;
+}
+
+/* The "tell me" screen: dark and quiet, only the voice matters */
+.app:has(.screen-voice) {
+  --bg: #17100d;
+  --surface: #17100d;
+  --surface-low: #2a1f1a;
+  --surface-container: #33261f;
+  --ink: #ffffff;
+  --ink-soft: #e9dcd2;
+  --ink-muted: #cdbdb1;
+  --line: #4b3a30;
+  --line-strong: #a08c7d;
+  --primary-50: #33261f;
+  color: var(--ink);
+  background: radial-gradient(circle at 80% 30%, #4a2012 0%, transparent 45%), radial-gradient(circle at 15% 70%, #13333a 0%, transparent 45%), #17100d;
+}
+
+.app:has(.screen-voice) .brand-name {
+  color: #f0a94b;
+}
+
+.app:has(.screen-voice) .brand-name em {
+  color: #f0834f;
+}
+
+.app:has(.screen-voice) .demo-link,
+.app:has(.screen-voice) .banner svg {
+  color: #f0a94b;
+}
+
+.app:has(.screen-voice) .bottom-nav-item.active {
+  background: #3d2a1e;
+  color: #ffd9ae;
+}
+
+.screen-voice .screen-title {
+  font-size: 1.8rem;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.screen-voice .wave {
+  height: 64px;
+  margin: 6px 0;
+}
+
+.screen-voice .wave i {
+  max-width: 5px;
+  background: #ffffff;
+}
+
+.screen-voice .mic-caption {
+  color: #ffffff;
+}
+
+.screen-voice .transcript {
+  border: none;
+  border-left: 3px solid #f0a94b;
+  border-radius: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1.3rem;
+}
+
+.screen-voice .transcript::placeholder {
+  color: #cdbdb1;
+}
+
+.demo-note {
+  margin: 0 0 14px;
+}
+
+.in-phone .header {
+  padding-top: 34px;
+}
+
+/* Plain strip behind the floating menu, so scrolled text does not show around it */
+.app--with-shell::after {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 34;
+  height: var(--shell-nav-h);
+  background: var(--bg);
+}
+
+.mic-giant {
+  box-shadow: 0 0 0 8px rgba(240, 169, 75, 0.35);
+}
+
+.screen-voice .reveal-btn {
+  color: #f0a94b;
 }

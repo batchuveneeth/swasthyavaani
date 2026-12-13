@@ -9,11 +9,12 @@ import {
   type ClientSettings,
 } from '../prescription/schedulerClient'
 import type { ConfirmedPrescription, ExtractionResult, ParsedSchedule } from '../prescription/types'
-import type { SpeakOptions } from '../speech/types'
 import { CaptureScreen } from './CaptureScreen'
 import { PrescriptionReadAloud } from './PrescriptionReadAloud'
 import { RemindersScreen } from './RemindersScreen'
 import { ReviewScreen } from './ReviewScreen'
+import { VoiceDock } from './components'
+import type { RxVoice } from './useVoiceStep'
 
 interface BackendPrescriptionList {
   prescriptions: Array<{
@@ -41,22 +42,12 @@ export function PrescriptionWorkspace({
   lang,
   settings,
   initialDemo = false,
-  canReadAloud,
-  voiceAvailable,
-  speaking,
-  onSpeakSentences,
-  onStop,
-  onListenOnce,
+  voice,
 }: {
   lang: Lang
   settings: ClientSettings
   initialDemo?: boolean
-  canReadAloud: boolean
-  voiceAvailable: boolean
-  speaking: boolean
-  onSpeakSentences: (sentences: string[], options?: SpeakOptions) => void
-  onStop: () => void
-  onListenOnce?: () => Promise<string | null>
+  voice: RxVoice
 }) {
   const [subTab, setSubTab] = useState<'scan' | 'reminders'>('scan')
   const [stage, setStage] = useState<'capture' | 'review' | 'confirmed'>(() => (initialDemo ? 'review' : 'capture'))
@@ -154,7 +145,7 @@ export function PrescriptionWorkspace({
       )}
 
       {scriptedDemoActive && (
-        <p className="small with-icon" data-testid="scripted-demo-banner">
+        <p className="small with-icon demo-note" data-testid="scripted-demo-banner">
           <Clapperboard size={14} aria-hidden="true" /> <strong>{t(lang, 'demoGuideTitle')}</strong>
         </p>
       )}
@@ -162,8 +153,7 @@ export function PrescriptionWorkspace({
       {subTab === 'scan' && stage === 'capture' && (
         <CaptureScreen
           lang={lang}
-          canReadAloud={canReadAloud}
-          onReadAloud={(text) => onSpeakSentences([text])}
+          voice={voice}
           initialFiles={capturedFiles}
           onExtracted={(res, files) => {
             setExtraction(res)
@@ -177,10 +167,7 @@ export function PrescriptionWorkspace({
         <ReviewScreen
           key={extraction.prescription_id}
           lang={lang}
-          canReadAloud={canReadAloud}
-          voiceAvailable={voiceAvailable}
-          onReadAloud={(text) => onSpeakSentences([text])}
-          onListenOnce={onListenOnce}
+          voice={voice}
           extraction={extraction}
           onRetake={() => {
             setCapturedFiles([])
@@ -196,10 +183,7 @@ export function PrescriptionWorkspace({
         <PrescriptionReadAloud
           lang={lang}
           rx={confirmed}
-          canReadAloud={canReadAloud}
-          speaking={speaking}
-          onSpeakSentences={(sentences) => onSpeakSentences(sentences, { rate: settings.voice_speed })}
-          onStop={onStop}
+          voice={voice}
           onReminders={() => setSubTab('reminders')}
           onNewScan={() => {
             setExtraction(null)
@@ -215,12 +199,15 @@ export function PrescriptionWorkspace({
           lang={lang}
           rx={confirmed}
           settings={settings}
-          canReadAloud={canReadAloud}
-          voiceAvailable={voiceAvailable}
-          onReadAloud={(text) => onSpeakSentences([text], { rate: settings.voice_speed })}
-          onListenOnce={onListenOnce}
+          voice={voice}
         />
       )}
+      {voice.message && (
+        <p className="notice notice-info" role="status" data-testid="rx-voice-message">
+          {voice.message}
+        </p>
+      )}
+      <VoiceDock lang={lang} available={voice.micAvailable} listening={voice.listening} speaking={voice.speaking} interim={voice.interim} onMic={() => voice.convo?.tapMic()} />
     </div>
   )
 }

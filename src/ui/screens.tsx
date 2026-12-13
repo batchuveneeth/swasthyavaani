@@ -6,6 +6,7 @@ import {
   Brain,
   CalendarDays,
   Check,
+  ChevronRight,
   CircleHelp,
   HeartPulse,
   MapPin,
@@ -30,7 +31,7 @@ import {
   symptomLabel,
   t,
 } from '../i18n/strings'
-import { Assistant, BigButton, Call108, IconGrid, ListenButton, MicButton, ScreenTitle, TierHero, Tile, type Tone } from './components'
+import { Assistant, BigButton, Call108, IconGrid, ListenButton, MicButton, ScreenTitle, TierHero, Tile, Waveform, type Tone } from './components'
 
 // The users are mostly elderly: each screen asks one thing, with large answers and no helper text.
 
@@ -76,11 +77,13 @@ export function WelcomeScreen({
       )}
       <button type="button" className="home-action home-action-primary" onClick={onStartCheck} data-testid="start-check">
         <span className="home-picture" aria-hidden="true">🤒</span>
-        <span>{t(lang, 'homeHelp')}</span>
+        <span className="home-label">{t(lang, 'homeHelp')}</span>
+        <ChevronRight size={28} aria-hidden="true" />
       </button>
       <button type="button" className="home-action" onClick={onPrescription} data-testid="start-rx">
         <span className="home-picture" aria-hidden="true">💊</span>
-        <span>{t(lang, 'homeRx')}</span>
+        <span className="home-label">{t(lang, 'homeRx')}</span>
+        <ChevronRight size={28} aria-hidden="true" />
       </button>
     </section>
   )
@@ -132,8 +135,9 @@ export function DescribeScreen({
 }) {
   const shown = voice.listening && voice.interim ? voice.interim : draft
   return (
-    <section className="screen">
+    <section className="screen screen-voice">
       <Prompt lang={lang} voice={voice} title={t(lang, 'describeQ')} />
+      <Waveform active={voice.listening ? 'listening' : voice.speaking ? 'speaking' : null} />
       {voice.available && <MicButton lang={lang} listening={voice.listening} onClick={voice.onMic} giant />}
       <div className="type-card">
         <label className="sr-only" htmlFor="transcript">
@@ -179,7 +183,12 @@ export function ConfirmScreen({
   return (
     <section className="screen">
       <Prompt lang={lang} voice={voice} title={t(lang, 'confirmQ')} />
-      <div className="heard-card">
+      {state.transcript && (
+        <p className="bubble bubble-user" lang={lang}>
+          {state.transcript}
+        </p>
+      )}
+      <div className="heard-card bubble bubble-app">
         <p className="readback" data-testid="readback">
           {readBack(state.symptoms, state.uncertainPain, state.answers.duration, lang)}
         </p>

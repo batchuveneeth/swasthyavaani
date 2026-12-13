@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, Camera, FilePlus2, Image, RotateCcw, TriangleAlert, Volume2, X } from 'lucide-react'
+import { BookOpen, Camera, FilePlus2, Image, RotateCcw, TriangleAlert, X } from 'lucide-react'
 import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { ApiError, extractPrescriptionFiles, preprocessFiles } from '../prescription/api'
+import { interpretReviewAnswer, interpretCaptureCommand } from '../prescription/voiceCommands'
+import { useVoiceStep, type RxVoice } from './useVoiceStep'
+import { ListenButton } from './components'
 import type { ExtractionResult, PageQuality, RetakeReason } from '../prescription/types'
 
 const RETAKE_TEXT: Record<RetakeReason, 'rxRetakeDark' | 'rxRetakeBlurry' | 'rxRetakeGlare' | 'rxRetakeCropped'> = {
@@ -14,14 +17,12 @@ const RETAKE_TEXT: Record<RetakeReason, 'rxRetakeDark' | 'rxRetakeBlurry' | 'rxR
 
 export function CaptureScreen({
   lang,
-  canReadAloud,
-  onReadAloud,
+  voice,
   onExtracted,
   initialFiles = [],
 }: {
   lang: Lang
-  canReadAloud: boolean
-  onReadAloud: (text: string) => void
+  voice: RxVoice
   onExtracted: (result: ExtractionResult, files: File[]) => void
   initialFiles?: File[]
 }) {
@@ -45,6 +46,10 @@ export function CaptureScreen({
 
   useEffect(() => stopCamera, [])
 
+  useEffect(() => {
+    if (cameraOpen && videoRef.current) videoRef.current.srcObject = streamRef.current
+  }, [cameraOpen])
+
   const openCamera = async () => {
     setErrorMsg(null)
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -52,12 +57,12 @@ export function CaptureScreen({
       return
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      const stream = await navigator.mediaDevices.getUserMedia({
+        // Small writing needs a sharp photo; without a size browsers give 640x480
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } },
+      })
       streamRef.current = stream
       setCameraOpen(true)
-      requestAnimationFrame(() => {
-        if (videoRef.current) videoRef.current.srcObject = stream
-      })
     } catch {
       setErrorMsg(lang === 'te' ? 'కెమెరా అనుమతి లభించలేదు.' : 'Camera permission was denied.')
     }
@@ -65,10 +70,10 @@ export function CaptureScreen({
 
   const capturePhoto = () => {
     const video = videoRef.current
-    if (!video) return
+    if (!video || !video.videoWidth) return // the camera is still starting
     const canvas = document.createElement('canvas')
-    canvas.width = video.videoWidth || 1280
-    canvas.height = video.videoHeight || 720
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
@@ -108,15 +113,16 @@ export function CaptureScreen({
     void runPreprocess(next)
   }
 
-  const onExtract = async () => {
+  const onExtract = async (cloud = cloudAllowed) => {
     if (files.length === 0) return
     setBusy(true)
+    voice.convo?.say([t(lang, 'rxVReading')])
     setErrorMsg(null)
     try {
       const result = await extractPrescriptionFiles(
         files,
-        cloudAllowed,
-        cloudAllowed ? 'auto' : 'local_only',
+        cloud,
+        cloud ? 'auto' : 'local_only',
       )
       onExtracted(result, files)
     } catch (err) {
@@ -134,9 +140,46 @@ export function CaptureScreen({
 
   const retakeReasons = [...new Set(previews.flatMap((p) => p.retake_reasons))]
 
+  const retakeText = retakeReasons.map((r) => t(lang, RETAKE_TEXT[r]))
+
+  const step = cameraOpen ? 'camera' : files.length === 0 ? 'start' : 'ready'
+  const prompt = { camera: 'rxVCamera', start: 'rxVCapture', ready: 'rxVCloud' } as const
+  // While busy the key stays the same, so "Reading your prescription" is not cut off
+  const [spokenStep, setSpokenStep] = useState<string>(step)
+  const nextStep = busy ? spokenStep : `${step}:${files.length}:${errorMsg ?? ''}`
+  if (nextStep !== spokenStep) setSpokenStep(nextStep)
+  useVoiceStep(
+    voice,
+    spokenStep,
+    [...(errorMsg ? [errorMsg] : []), ...(step === 'ready' ? retakeText : []), t(lang, prompt[step])],
+    (text) => {
+      if (busy) return true
+      const cmd = interpretCaptureCommand(text)
+      if (step === 'ready') {
+        if (cmd === 'again') {
+          onResetPages()
+          return true
+        }
+        const answer = interpretReviewAnswer(text)?.kind
+        if (answer !== 'yes' && answer !== 'no') return false
+        setCloudAllowed(answer === 'yes')
+        void onExtract(answer === 'yes')
+        return true
+      }
+      if (step === 'camera' && cmd === 'close') stopCamera()
+      else if (cmd !== 'photo') return false
+      else if (step === 'camera') capturePhoto()
+      else void openCamera()
+      return true
+    },
+  )
+
   return (
     <section className="screen" data-testid="rx-capture-screen">
-      <h2 className="screen-title">{t(lang, 'rxCaptureTitle')}</h2>
+      <div className="assistant">
+        {voice.canSpeak && <ListenButton label={t(lang, 'listenNow')} speaking={voice.speaking} onClick={() => voice.convo?.replay()} />}
+        <h2 className="screen-title">{t(lang, 'rxCaptureTitle')}</h2>
+      </div>
 
       <input
         ref={fileInputRef}
@@ -181,17 +224,6 @@ export function CaptureScreen({
             <Image size={34} aria-hidden="true" />
             <span>{t(lang, 'rxUploadBtn')}</span>
           </button>
-          {canReadAloud && (
-            <button
-              type="button"
-              className="big-btn ghost"
-              onClick={() => onReadAloud(t(lang, 'rxCaptureSpoken'))}
-              data-testid="rx-capture-read"
-            >
-              <Volume2 size={20} aria-hidden="true" />
-              <span>{t(lang, 'listenNow')}</span>
-            </button>
-          )}
         </>
       )}
 
@@ -208,7 +240,7 @@ export function CaptureScreen({
           {retakeReasons.length > 0 && (
             <div className="notice notice-error" role="status" data-testid="retake-reasons">
               <TriangleAlert size={20} aria-hidden="true" />
-              <span>{retakeReasons.map((r) => t(lang, RETAKE_TEXT[r])).join(' ')}</span>
+              <span>{retakeText.join(' ')}</span>
             </div>
           )}
           <label className="check-row">

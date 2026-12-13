@@ -3,27 +3,39 @@ import type { Lang } from '../domain/types'
 import { t } from '../i18n/strings'
 import { medicineReadAloudSentence, prescriptionReadAloudLines } from '../prescription/readAloud'
 import type { ConfirmedPrescription } from '../prescription/types'
-import type { SpeakOptions } from '../speech/types'
+import { interpretReviewAnswer } from '../prescription/voiceCommands'
+import { useVoiceStep, type RxVoice } from './useVoiceStep'
 
 export function PrescriptionReadAloud({
   lang,
   rx,
-  canReadAloud,
-  speaking,
-  onSpeakSentences,
-  onStop,
+  voice,
   onReminders,
   onNewScan,
 }: {
   lang: Lang
   rx: ConfirmedPrescription
-  canReadAloud: boolean
-  speaking: boolean
-  onSpeakSentences: (sentences: string[], options?: SpeakOptions) => void
-  onStop: () => void
+  voice: RxVoice
   onReminders: () => void
   onNewScan: () => void
 }) {
+  const canReadAloud = voice.canSpeak
+  useVoiceStep(voice, 'medicines', [...prescriptionReadAloudLines(rx, lang), t(lang, 'rxVAfterRead')], (text) => {
+    if (/(రిమైండ|గుర్తు|remind)/i.test(text)) {
+      onReminders()
+      return true
+    }
+    if (/(కొత్త|\bnew\b)/i.test(text)) {
+      onNewScan()
+      return true
+    }
+    const answer = interpretReviewAnswer(text)?.kind
+    if (answer === 'yes') onReminders()
+    else if (answer === 'replay') voice.convo?.replay()
+    else if (answer !== 'no') return false
+    return true
+  })
+
   return (
     <section className="screen" data-testid="rx-confirmed-screen">
       <h2 className="screen-title">{t(lang, 'rxConfirmedTitle')}</h2>
@@ -33,8 +45,8 @@ export function PrescriptionReadAloud({
           <VolumeX size={18} aria-hidden="true" /> {t(lang, 'voiceMissing')}
         </p>
       )}
-      {speaking ? (
-        <button type="button" className="big-btn primary" onClick={onStop} data-testid="rx-stop">
+      {voice.speaking ? (
+        <button type="button" className="big-btn primary" onClick={() => voice.convo?.stop()} data-testid="rx-stop">
           <Square size={20} aria-hidden="true" />
           <span>{t(lang, 'rxStop')}</span>
         </button>
@@ -42,7 +54,7 @@ export function PrescriptionReadAloud({
         <button
           type="button"
           className="big-btn primary"
-          onClick={() => onSpeakSentences(prescriptionReadAloudLines(rx, lang))}
+          onClick={() => voice.convo?.replay()}
           disabled={!canReadAloud}
           data-testid="rx-read-all"
         >
@@ -61,7 +73,7 @@ export function PrescriptionReadAloud({
             <button
               type="button"
               className="med-listen"
-              onClick={() => onSpeakSentences([sentence])}
+              onClick={() => voice.convo?.say([sentence])}
               disabled={!canReadAloud}
               aria-label={`${t(lang, 'listenNow')}: ${med.name}`}
               data-testid={`read-med-${idx}`}

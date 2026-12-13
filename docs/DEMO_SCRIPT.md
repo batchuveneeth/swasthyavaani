@@ -10,8 +10,8 @@
    - Tap **Demo** → **Everyday phrasing** (needs the AI): an emergency the word list cannot recognise.
    - Tap **Demo** → **Negation check**: "no chest pain" is understood as no.
 2. **1:15–2:15 — Prescription:**
-   - Tap **మందుల చీటీ** → choose `rx_01_printed_fever.png` (tick the Gemini box to allow cloud reading) → **చీటీ చదవండి**.
-   - Show that **అన్నీ సరిగ్గా ఉన్నాయి** stays disabled until the doubtful field is checked → confirm → **అన్నీ చదివి వినిపించు**.
+   - Tap **మందుల చీటీ** → choose `rx_01_printed_fever.png` → answer **అవును** by voice to let Gemini read it (**కాదు** keeps it on our server).
+   - Show that **అన్నీ సరిగ్గా ఉన్నాయి** stays disabled until the doubtful medicine is checked → say **అవును** → **అవును** to save → it reads every medicine aloud.
 3. **2:15–3:00 — Reminders:**
    - Tap **మందుల రిమైండర్లు** → answer **వేసుకున్నాను** by tap or voice.
    - With the sample prescription only: **డెమో: కోర్సు చివరికి వెళ్ళు** shows the course-complete message.

@@ -456,7 +456,7 @@ export function SymptomWorkspace() {
       {state.step === 'result' && !awaitingAi && (
         <ResultScreen lang={lang} state={state} onReplay={voice.onReadAloud} onRestart={onRestart} onMisheard={onMisheard} />
       )}
-      {showVoiceDock && <VoiceDock lang={lang} available={recognitionSupported} listening={listening} interim={interim} onMic={onMic} />}
+      {showVoiceDock && <VoiceDock lang={lang} available={recognitionSupported} listening={listening} speaking={speaking} interim={interim} onMic={onMic} />}
     </>
   )
 }

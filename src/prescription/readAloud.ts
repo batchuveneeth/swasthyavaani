@@ -27,6 +27,25 @@ function foodLabel(food: string, lang: Lang): string {
   return map[food]?.[lang] ?? ''
 }
 
+/** "1 Tab" → "1 మాత్ర"; anything else is read as written. */
+function dosePhraseTe(dose: string): string {
+  const m = /^([\d./½]+)\s*(tab|cap)[a-z]*\.?$/i.exec(dose.trim())
+  if (!m) return dose
+  const n = m[1] === '1/2' || m[1] === '½' ? 'అర' : m[1]!
+  const many = Number(n) > 1
+  return m[2]!.toLowerCase() === 'tab' ? `${n} ${many ? 'మాత్రలు' : 'మాత్ర'}` : `${n} ${many ? 'క్యాప్సూల్స్' : 'క్యాప్సూల్'}`
+}
+
+/** "20:30" → "రాత్రి 8:30" / "8:30 at night" */
+export function timePhrase(hhmm: string, lang: Lang): string {
+  const [h = 0, m = 0] = hhmm.split(':').map(Number)
+  const clock = `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}`
+  const i = h < 12 ? 0 : h < 16 ? 1 : h < 19 ? 2 : 3
+  return lang === 'te'
+    ? `${['ఉదయం', 'మధ్యాహ్నం', 'సాయంత్రం', 'రాత్రి'][i]} ${clock} గంటలకు`
+    : `${clock} ${['in the morning', 'in the afternoon', 'in the evening', 'at night'][i]}`
+}
+
 function frequencyPhrase(med: ConfirmedMedicine, lang: Lang): string {
   const s = med.parsed_schedule
   if (med.frequency === UNREADABLE || s.kind === 'unparsed') {
@@ -88,7 +107,7 @@ export function medicineReadAloudSentence(med: ConfirmedMedicine, lang: Lang): s
   const durText = durationPhrase(med.duration_days, lang)
 
   if (lang === 'te') {
-    const parts = [`${med.name}${strengthPart}`, doseText, freqText, foodText, durText].filter(Boolean)
+    const parts = [`${med.name}${strengthPart}`, dosePhraseTe(doseText), freqText, foodText, durText].filter(Boolean)
     return `${parts.join(', ')} వేసుకోండి.`
   }
 
